@@ -480,7 +480,7 @@ function ResultSheet({
   );
 }
 
-function StandingsTable({ standings, finished }: { standings: Standing[]; finished: boolean }) {
+export function StandingsTable({ standings, finished }: { standings: Standing[]; finished: boolean }) {
   return (
     <section className="stack">
       <h3>{finished ? 'Endstand' : 'Tabelle'}</h3>
@@ -539,7 +539,7 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
  * nacheinander (3., 2., 1.), danach fällt Konfetti in den Deckfarben des Siegers. Mit
  * „Bewegung reduzieren“ des Systems steht alles sofort still da.
  */
-function Ceremony({ standings, entries }: { standings: Standing[]; entries: Tournament['entries'] }) {
+export function Ceremony({ standings, entries }: { standings: Standing[]; entries: Tournament['entries'] }) {
   const place = (s: Standing) => s.final_place ?? s.rank;
   const podium = standings.filter((s) => place(s) <= 3).sort((a, b) => place(a) - place(b));
   const colorsOf = (id: string) => entries.find((e) => e.player_id === id)?.colors ?? null;

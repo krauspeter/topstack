@@ -250,6 +250,14 @@ export interface GuestLink {
   expires_at: string;
 }
 
+/** Zuschauer-Link eines Turniers (Phase 5, AP-7). */
+export interface SpectatorLink {
+  token: string;
+  url: string;
+  expires_at: string;
+  can_revoke: boolean;
+}
+
 export interface GuestInfo {
   group_name: string;
   set_code: string;

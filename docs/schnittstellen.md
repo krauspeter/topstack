@@ -79,6 +79,8 @@ Turnier-Antworten enthalten `actions`: was der angemeldete Nutzer im aktuellen S
 | POST | `/tournaments/{tid}/guest-link` | QR-Code-/Link-Token für Gäste, 12 Stunden gültig; App-Seite `/gast/<token>` | UC-05 |
 | GET | `/guest/{token}` | Öffentlich: Gruppe, Set, ob die Anmeldung offen ist | UC-05 |
 | POST | `/guest/{token}` | Gast tritt mit Namen bei (`{display_name}`), ohne Konto; Antwort mit `claim_url`: persönlicher Link (30 Tage), mit dem er sich ein Profil anlegt und seine Ergebnisse behält | UC-05, UC-18 |
+| GET · POST · DELETE | `/tournaments/{tid}/spectator-link` | Zuschauer-Link (AP-7, ADR-0022): holen (`null`, wenn keiner gilt), anlegen oder den gültigen bekommen (`201`/`200`), sperren (Ersteller, Admin; `204`). Antwort `{token, url, expires_at, can_revoke}`, gültig bis 6 Uhr am nächsten Morgen; App-Seite `/zuschauen/<token>`. Nur Mitglieder, nicht die Zuschauer der Gruppe | F-15 |
+| GET | `/spectate/{token}` | Öffentlich, ohne Anmeldung: Turnierstand wie `GET /tournaments/{tid}`, aber ohne Aktionen, „ich“, nächsten Gegner und Abbruch-Abstimmung, nur Wesen statt Fotos; `404` unbekannt, `410` abgelaufen oder gesperrt | F-15 |
 | POST | `/tournaments/{tid}/seating` | Draftplätze auslosen (erneut = neu auslosen); Antwort enthält `seating.seed` und `seating.draw` für die gleiche Animation auf allen Handys | UC-06 |
 | POST | `/tournaments/{tid}/draft` | Draft beginnen (`seated` → `drafting`) | – |
 | PUT | `/tournaments/{tid}/entries/{pid}/colors` | Farben melden, z. B. `"UB"`, farblos `""`; für Gäste und vorgemerkte Spieler auch durch Starter oder Admin | UC-07 |
@@ -157,7 +159,7 @@ Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Bei einer neuen Runde b
 
 ## 2. WebSocket
 
-Pfad `/ws`, Anmeldung über das Sitzungs-Cookie; ohne gültige Sitzung schließt der Server mit Code `4401`. Gäste ohne Konto haben keinen WebSocket. Nachrichten sind JSON mit `type`.
+Pfad `/ws`, Anmeldung über das Sitzungs-Cookie; ohne gültige Sitzung schließt der Server mit Code `4401`. Gäste ohne Konto haben keinen WebSocket. Ausnahme Zuschauer-Link (AP-7): `/ws?zuschauer=<token>` ohne Cookie darf genau `tournament:<id>` des Links abonnieren, solange er gilt; ein ungültiger Token schließt ebenfalls mit `4401`. Nachrichten sind JSON mit `type`.
 
 Client → Server:
 

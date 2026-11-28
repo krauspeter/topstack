@@ -21,6 +21,7 @@ from topstack.api import (
     passkeys,
     problems,
     push,
+    spectator,
     tournaments,
 )
 from topstack.api.deps import Db
@@ -112,6 +113,7 @@ api.include_router(groups.router)
 api.include_router(imports.router)
 api.include_router(invitations.router)
 api.include_router(tournaments.router)
+api.include_router(spectator.router)
 api.include_router(push.router)
 api.include_router(leaderboard.router)
 api.include_router(feedback.router)

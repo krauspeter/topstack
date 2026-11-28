@@ -504,3 +504,90 @@ test('Spieler hinzufügen passt auf ein schmales Handy (360 px)', async ({ page 
   expect(tooWide).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+/* ---------- Zuschauer-Link (Phase 5, AP-7) ---------- */
+
+test('Zuschauer-Link: QR-Code zeigen und sperren', async ({ page }) => {
+  await mockBase(page);
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, runningState()));
+  const calls: string[] = [];
+  await page.route(`**/api/v1/tournaments/${TID}/spectator-link`, (route) => {
+    calls.push(route.request().method());
+    if (route.request().method() === 'DELETE') return route.fulfill({ status: 204 });
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(6, 0, 0, 0);
+    return json(route, 201, {
+      token: 'zuschau123',
+      url: 'https://topstack.win/zuschauen/zuschau123',
+      expires_at: tomorrow.toISOString(),
+      can_revoke: true,
+    });
+  });
+
+  await page.goto(`/turnier/${TID}`);
+  await page.getByRole('button', { name: 'Zuschauer-Link' }).click();
+  const share = page.getByRole('region', { name: 'Zuschauer-Link' });
+  await expect(share.getByRole('img', { name: 'QR-Code für Zuschauer' })).toBeVisible();
+  await expect(share.getByText('Gültig bis morgen 06:00. Ohne Anmeldung, nur ansehen.')).toBeVisible();
+  await expect(share.getByText('https://topstack.win/zuschauen/zuschau123')).toBeVisible();
+
+  // Ohne Chromecast: Anleitung für Fernseher
+  await share.getByRole('button', { name: 'Auf Fernseher zeigen' }).click();
+  await expect(share.getByRole('note', { name: 'Auf den Fernseher bringen' })).toContainText('Bildschirmsynchronisierung');
+
+  await share.getByRole('button', { name: 'Link sperren' }).click();
+  await share.getByRole('button', { name: 'Sperren', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Zuschauer-Link gesperrt');
+  expect(calls).toEqual(['POST', 'DELETE']);
+});
+
+test('Zuschauer ohne Konto: Handy hochkant und Arena quer (TC-155)', async ({ page }) => {
+  const live = runningState({ status: 'running', game_no: 2, life_a: 4, life_b: 13, games_a: 1, tracker_mode: 'shared' });
+  const view = {
+    ...live,
+    actions: [],
+    my_player_id: null,
+    entries: live.entries.map((e) => ({ ...e, is_me: false })),
+    rounds: (live.rounds as { matches: Record<string, unknown>[] }[]).map((r) => ({ ...r, matches: r.matches.map((m) => ({ ...m, mine: false, can_report: false })) })),
+  };
+  let wsUrl = '';
+  await page.routeWebSocket('**/ws**', (ws) => {
+    wsUrl = ws.url();
+  });
+  await page.route('**/api/v1/spectate/zuschau123', (route) => json(route, 200, view));
+
+  await page.goto('/zuschauen/zuschau123');
+  const spectate = page.getByTestId('spectate');
+  await expect(spectate.getByRole('heading', { name: 'DSK' })).toBeVisible();
+  await expect(spectate.getByText('Draft-Runde · Runde 1 von 3 · Freilos: Chris')).toBeVisible();
+  const m = spectate.getByTestId('arena-match');
+  await expect(m).toHaveCount(1);
+  await expect(m).toContainText('4');
+  await expect(m).toContainText('13');
+  await expect(m).toContainText('Spiel 2');
+  await expect(spectate.getByText('Du schaust zu.')).toBeVisible();
+  // Nur ansehen: keine Knöpfe
+  await expect(spectate.getByRole('button')).toHaveCount(0);
+  await expect.poll(() => wsUrl).toContain('zuschauer=zuschau123');
+
+  // Quer (wie am Fernseher): Matches links, Tabelle rechts, QR-Code zum Mitschauen
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(spectate.getByRole('img', { name: 'QR-Code zum Mitschauen auf dem Handy' })).toBeVisible();
+  const matchBox = (await m.boundingBox())!;
+  const tableBox = (await spectate.getByRole('table', { name: 'Turniertabelle' }).boundingBox())!;
+  expect(tableBox.x).toBeGreaterThan(matchBox.x + matchBox.width - 1);
+});
+
+test('Abgelaufener Zuschauer-Link', async ({ page }) => {
+  await page.route('**/api/v1/spectate/alt', (route) =>
+    route.fulfill({
+      status: 410,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({ status: 410, title: 'Gone', detail: 'Dieser Zuschauer-Link ist abgelaufen. Frag am Tisch nach einem neuen.' }),
+    }),
+  );
+  await page.goto('/zuschauen/alt');
+  await expect(page.getByRole('heading', { name: 'Link abgelaufen' })).toBeVisible();
+  await expect(page.getByText('Frag am Tisch nach einem neuen.')).toBeVisible();
+});

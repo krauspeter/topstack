@@ -627,3 +627,27 @@ class Feedback(Base):
     issue_number: Mapped[int | None] = mapped_column(Integer)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     last_error: Mapped[str | None] = mapped_column(Text)
+
+
+# ---------------------------------------------------------------------------
+# Zuschauer-Link (Phase 5, AP-7)
+# ---------------------------------------------------------------------------
+
+
+class SpectatorLink(Base):
+    """Öffentliche, nur lesende Live-Ansicht eines Turniers bis 6 Uhr am nächsten Morgen.
+
+    Der Token steht im Klartext, damit jedes Mitglied denselben QR-Code zeigen kann.
+    """
+
+    __tablename__ = "spectator_link"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    tournament_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("tournament.id", "CASCADE"), nullable=False, index=True
+    )
+    token: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "SET NULL"))
+    created_at: Mapped[datetime] = created_at()
+    expires_at: Mapped[datetime] = mapped_column(TZ, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(TZ)

@@ -334,3 +334,38 @@ test('Siegerehrung', async ({ page }) => {
   await page.waitForTimeout(3000);
   await shoot(page, 'siegerehrung');
 });
+
+test('Zuschauer: Arena am Fernseher', async ({ page }) => {
+  const t = liveTournament();
+  const view = {
+    ...t,
+    actions: [],
+    my_player_id: null,
+    entries: t.entries.map((e) => ({ ...e, is_me: false })),
+    rounds: t.rounds.map((r) => ({ ...r, matches: r.matches.map((m) => ({ ...m, mine: false, can_report: false })) })),
+  };
+  await page.route('**/api/v1/spectate/zuschau', (route) => json(route, view));
+  await page.routeWebSocket('**/ws**', () => undefined);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/zuschauen/zuschau');
+  await expect(page.getByTestId('arena-match').first()).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/zuschauer-arena.png` });
+});
+
+test('Zuschauer: Link teilen', async ({ page }) => {
+  await signedIn(page);
+  const t = liveTournament();
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, t));
+  await page.routeWebSocket('**/ws', () => undefined);
+  await page.route(`**/api/v1/tournaments/${TID}/spectator-link`, (route) =>
+    json(route, { token: 'zuschau', url: 'https://topstack.win/zuschauen/zuschau', expires_at: '2026-12-29T05:00:00Z', can_revoke: true }),
+  );
+  await page.goto(`/turnier/${TID}`);
+  await page.getByRole('button', { name: 'Zuschauer-Link' }).click();
+  const share = page.getByRole('region', { name: 'Zuschauer-Link' });
+  await expect(share.getByRole('img', { name: 'QR-Code für Zuschauer' })).toBeVisible();
+  await share.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await share.screenshot({ path: `${OUT}/zuschauer-link.png` });
+});

@@ -13,6 +13,7 @@ import { ManaPips } from '../ManaPips';
 import { customRulesText } from './TournamentRulesForm';
 import { QrCode } from '../QrCode';
 import { TournamentPlay } from './TournamentPlay';
+import { SpectatorShare } from './SpectatorShare';
 
 /** Ohne WebSocket alle 5 s nachladen, mit WebSocket nur zur Sicherheit alle 30 s. */
 const POLL_MS = 5000;
@@ -129,6 +130,8 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay }: Props) {
 
   const can = (a: Tournament['actions'][number]) => t.actions.includes(a);
   const isAdmin = me.groups.some((g) => g.id === t.group_id && g.role === 'admin');
+  // Zuschauer-Link teilen dürfen Mitglieder, nicht die Zuschauer der Gruppe (AP-7)
+  const isMember = me.groups.some((g) => g.id === t.group_id && g.role !== 'viewer');
   const isStarter = t.my_player_id !== null && t.started_by === t.my_player_id;
   const mine = t.entries.find((e) => e.is_me);
   const accepted = t.entries.filter((e) => e.status === 'accepted');
@@ -294,6 +297,8 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay }: Props) {
           onPlay={onPlay}
         />
       )}
+
+      {isMember && ['seated', 'drafting', 'running', 'paused'].includes(t.status) && <SpectatorShare tournamentId={t.id} />}
 
       {t.status === 'seated' && (
         <p className="muted small">Die Farben trägt jeder nach dem Draft beim Deckbau ein.</p>

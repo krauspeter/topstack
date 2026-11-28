@@ -538,3 +538,62 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 .name-cell { display: inline-flex; align-items: center; gap: 8px; }
 .match-names .avatar { vertical-align: middle; margin-right: 4px; }
 .duel-board .avatar { margin: 0 auto 6px; }
+
+/* ---------- Zuschauer-Link (Phase 5, AP-7) ---------- */
+.btn .icon { width: 20px; height: 20px; flex: none; margin-right: 8px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.center-text { text-align: center; }
+.spectator-qr { width: min(240px, 100%); justify-self: center; align-self: center; }
+.spectator-qr .qr { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); }
+.tv-help { display: grid; gap: 8px; font-size: 0.88rem; background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px; }
+.badge.live::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 5px; vertical-align: 1px; animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .badge.live::before { animation: none; } }
+
+/* Hochkant am Handy: alles untereinander wie die Turnier-Ansicht */
+.spectate {
+  min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space);
+  padding: calc(env(safe-area-inset-top) + var(--space)) max(var(--space), env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + var(--space)) max(var(--space), env(safe-area-inset-left));
+}
+.spectate-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.spectate-title { font-family: var(--font-display); font-weight: 800; font-size: 2rem; letter-spacing: 0.02em; line-height: 1; }
+.spectate-meta { color: var(--muted); flex: 1 1 12rem; min-width: 0; }
+.spectate-head .badge { margin-left: 0; }
+.spectate-qr { display: none; }
+.spectate-band { background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 12px; }
+.spectate-final { display: grid; gap: var(--space); }
+.arena { display: grid; gap: var(--space); }
+.arena-matches { display: grid; gap: 10px; align-content: start; }
+.arena-match { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 10px; }
+.arena-match.finished { opacity: 0.6; }
+.arena-side { display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; }
+.arena-side strong { overflow-wrap: anywhere; }
+.arena-life { font-family: var(--font-display); font-weight: 800; font-size: 2.8rem; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.arena-life.low { color: var(--danger); }
+.arena-mid { display: grid; justify-items: center; gap: 2px; }
+.arena-games { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+
+/* Quer oder am Fernseher: „Arena“ (Entwurf A), Größen am Bildschirm ausgerichtet; Fernseher und Chromecast sind immer quer und breit genug */
+@media (min-width: 900px) and (orientation: landscape) {
+  .spectate { max-width: none; padding: 2.2vw 2.6vw; gap: 1.6vw; font-size: 1.3vw; }
+  .spectate-title { font-size: 3.4vw; }
+  .spectate-meta { font-size: 1.5vw; flex: 0 1 auto; }
+  .spectate-head .badge { font-size: 1vw; align-self: center; }
+  .spectate-qr { display: flex; align-items: center; gap: 0.8vw; margin-left: auto; font-size: 1vw; align-self: center; }
+  .spectate-qr .qr { width: 6vw; height: auto; border-radius: 0.5vw; }
+  .spectate-band { display: none; }
+  .arena { grid-template-columns: 1.55fr 1fr; gap: 2.2vw; align-items: start; }
+  .arena-matches { gap: 1.4vw; }
+  .arena-match { border-radius: 1.2vw; padding: 1.4vw 1.8vw; gap: 1vw; }
+  .arena-match .avatar { --av-size: 5vw !important; }
+  .arena-side { gap: 0.5vw; }
+  .arena-side strong { font-size: 1.5vw; }
+  .arena-life { font-size: 6.4vw; }
+  .arena-match.finished .arena-life { font-size: 3.4vw; }
+  .arena-games { font-size: 2vw; }
+  .arena-mid .small { font-size: 1.05vw; }
+  .arena-table .standings { font-size: 1.45vw; }
+  .arena-table .avatar { --av-size: 2.6vw !important; }
+  .arena-table h3 { font-size: 1.3vw; color: var(--muted); }
+  .spectate-final { grid-template-columns: 1.2fr 1fr; align-items: start; gap: 2.2vw; }
+}

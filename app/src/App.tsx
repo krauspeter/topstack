@@ -10,6 +10,8 @@ import { Login } from './screens/account/Login';
 import { Profile } from './screens/account/Profile';
 import { RedeemLink } from './screens/account/RedeemLink';
 import { GuestJoin } from './screens/tournament/GuestJoin';
+import { Spectate } from './screens/tournament/Spectate';
+import { tokenFromPath } from './domain/spectator';
 import { TournamentHome } from './screens/tournament/TournamentHome';
 import { TournamentView } from './screens/tournament/TournamentView';
 import { ChooseStarter, MatchEnd } from './screens/Between';
@@ -105,6 +107,11 @@ export function App() {
         onBack={home}
       />
     );
+  }
+
+  if (url.pathname.startsWith('/zuschauen/')) {
+    // Zuschauer-Link (AP-7): ohne Anmeldung, nur lesen
+    return <Spectate token={tokenFromPath(url.pathname)} />;
   }
 
   if (url.pathname.startsWith('/gast/')) {
