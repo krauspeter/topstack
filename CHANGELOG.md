@@ -13,8 +13,15 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+## [1.1.0-rc.1] - 2026-11-28
+
 ### Changed
 
+- One access check for all group endpoints; viewers see the live view,
+  leaderboard and stats but no player lists, and cannot start tournaments
+  (#188)
+- Invitations into archived or deleted groups are refused; members who left a
+  group rejoin with their old player and results (#188)
 - CI has a summary check "alles-gruen" that fails when any CI job failed or
   was cancelled; it is meant as the single required check on main (#212)
 - Feedback from beta.topstack.win becomes a GitHub issue too, labelled "beta"
@@ -100,14 +107,6 @@ section into a release; a short German "Was ist neu" for the app lives in
 - Legacy data import for group admins (ADR-0019): CSV with preview and error
   list, a form for single paper tournaments, and undo per import run; imported
   tournaments are marked and count in the leaderboard (#192)
-
-### Changed
-
-- One access check for all group endpoints; viewers see the live view,
-  leaderboard and stats but no player lists, and cannot start tournaments
-  (#188)
-- Invitations into archived or deleted groups are refused; members who left a
-  group rejoin with their old player and results (#188)
 
 ## [1.0.1] - 2026-11-25
 
@@ -271,7 +270,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.1.0-rc.1...HEAD
+[1.1.0-rc.1]: https://github.com/krauspeter/topstack/compare/v1.0.1...v1.1.0-rc.1
 [1.0.1]: https://github.com/krauspeter/topstack/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/krauspeter/topstack/compare/v0.9.0...v1.0.0
 [1.0.0-rc.1]: https://github.com/krauspeter/topstack/compare/v0.9.0...v1.0.0-rc.1
