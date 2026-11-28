@@ -383,3 +383,19 @@ CREATE TABLE spectator_link (
     revoked_at     timestamptz
 );
 CREATE INDEX spectator_link_tournament_id_idx ON spectator_link (tournament_id);
+
+-- ---------------------------------------------------------------------------
+-- Phase 5: Ruhe im Match (AP-13, N-06). Push-Nachrichten an Spieler, deren
+-- Match läuft (ab Rundenstart bis zum Ergebnis), warten hier und kommen nach
+-- dem Match als eine Sammelnachricht. Ausnahmen: Rundenstart, Abbruch.
+-- ---------------------------------------------------------------------------
+CREATE TABLE held_push (
+    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    app_user_id  uuid NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
+    event        text NOT NULL,
+    title        text NOT NULL,
+    body         text NOT NULL,
+    url          text NOT NULL DEFAULT '/',
+    created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX held_push_app_user_id_idx ON held_push (app_user_id);

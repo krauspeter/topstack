@@ -280,11 +280,11 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-13 · Ruhe im Match (ca. 4 h) · Branch `feat/p5-quiet-match` · N-06, ergänzt am 28.11.2026
 
-- [ ] Server hält Push-Nachrichten an ein Konto zurück, solange dessen Match läuft, und schickt sie nach Matchende gesammelt; Ausnahme: Abbruch beantragt
-- [ ] Hinweis „Nicht stören einschalten?“ beim Matchstart mit Anleitung für Android und iPhone, „Nicht mehr zeigen“
-- [ ] Bildschirm bleibt in der Turnier-Ansicht an, solange man im laufenden Turnier mitspielt; Hinweis, wenn das Handy die Sperre verweigert
-- [ ] Life-Tracker ohne Tasten im oberen Rand (Banner anderer Apps)
-- [ ] Tests: zurückgehaltene Push-Nachricht kommt nach Matchende, Hinweis nur einmal
+- [x] Server hält Push-Nachrichten an ein Konto zurück, solange dessen Match läuft (ab Rundenstart bis zum Ergebnis), und schickt sie nach Matchende als eine Sammelnachricht; Ausnahmen: Rundenstart („Du bist dran“, „Neue Runde“) und Abbruch beantragt. Tabelle `held_push` (Migration 0010); Turnierende und Abbruch geben Wartendes frei, älter als 6 Stunden verfällt
+- [x] Hinweis „Nicht stören einschalten?“ beim Start eines Turnier-Matches mit Anleitung für Android und iPhone (eigenes Gerät zuerst), einmal pro Match, „Nicht mehr zeigen“
+- [x] Bildschirm bleibt in der Turnier-Ansicht an, solange man im laufenden Turnier mitspielt (ab der Auslosung); Hinweis, wenn das Handy die Sperre verweigert
+- [x] Life-Tracker ohne Tasten im oberen Rand: 64 px Streifen für Banner anderer Apps
+- [x] Tests: zurückgehaltene Push-Nachricht kommt nach Matchende als Sammelnachricht, Abbruch kommt sofort, Hinweis einmal pro Match und „Nicht mehr zeigen“, Streifen oben, Hinweis bei verweigerter Bildschirmsperre (TC-172 bis TC-174)
 
 **Fertig, wenn:** Während eines Matches kommt keine Nachricht von TopStack, und der Bildschirm bleibt im ganzen Turnier an.
 
@@ -343,6 +343,9 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 | TC-169 | Eigenes Profilbild | PNG oder JPEG hochladen, Ausschnitt wählen → 256 px, auf allen Geräten sichtbar; GIF oder zu große Dateien abgelehnt | AP-15 | hoch |
 | TC-170 | Spieler ohne Konto | Admin wählt für einen vorgemerkten Spieler ein Wesen; Gäste zeigen Initialen | AP-15 | mittel |
 | TC-171 | Bild entfernen | Bild löschen → Initialen; die Datei ist auf dem Server weg | AP-15 | mittel |
+| TC-172 | Push im Match | Während des eigenen Matches kommt eine Einladung oder Korrektur nicht sofort; „Abbruch beantragt“ und der Rundenstart kommen sofort | AP-13 | hoch |
+| TC-173 | Sammelnachricht | Nach dem Ergebnis kommt eine Nachricht „Während deines Matches: …“ mit allem, was wartete | AP-13 | hoch |
+| TC-174 | Nicht stören und Bildschirm | Hinweis einmal pro Match, „Nicht mehr zeigen“ gilt fürs Gerät; Bildschirm bleibt im Turnier an, sonst Hinweis | AP-13 | mittel |
 
 ---
 
@@ -424,6 +427,14 @@ Befragung vom 27.11.2026:
 | Z2 | Profilbilder für Zuschauer? | Nur Wesen, keine hochgeladenen Fotos |
 | Z3 | Wie wird geteilt? | QR-Code, Teilen-Menü, Streamen vom Handy auf ein kompatibles Gerät |
 | Z4 | Vorzeitig sperren? | Ja, Ersteller und Admins |
+
+**Ruhe im Match** (Befragung vom 28.11.2026, AP-13, N-06):
+
+| Nr. | Frage | Entscheidung |
+| --- | --- | --- |
+| R1 | Wann läuft ein Match für die Push-Sperre? | Ab Rundenstart bis zum Ergebnis, auch ohne Tracker; der Rundenstart selbst kommt sofort |
+| R2 | Wie kommt das Zurückgehaltene an? | Als eine Sammelnachricht nach dem Match |
+| R3 | Rand oben im Life-Tracker | Schmaler Streifen (64 px) ohne Tasten |
 
 Aus der Roadmap übernommen (Befragung vom 22.11.2026): höchstens 5 Gruppen pro Nutzer, mehrere Admins, alle Mitglieder laden ein, Links 7 Tage, persönliche Links einmalig, Archivieren und Löschen mit 30 Tagen, Regeln ab der nächsten Saison, Zuschauer ohne Profile, zuletzt genutzte Gruppe mit Umschalter.
 

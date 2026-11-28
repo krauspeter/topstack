@@ -3,10 +3,16 @@ import { type PointerEvent, type MouseEvent, useEffect, useRef, useState } from 
 /**
  * Hält den Bildschirm an, solange `active` gilt (N-02). Wird nach dem Zurückkehren
  * in die App neu angefordert, weil der Browser die Sperre beim Verlassen freigibt.
+ * Gibt `true` zurück, wenn das Handy die Sperre verweigert oder nicht kann (AP-13).
  */
-export function useWakeLock(active: boolean): void {
+export function useWakeLock(active: boolean): boolean {
+  const [refused, setRefused] = useState(false);
   useEffect(() => {
-    if (!active || !('wakeLock' in navigator)) return;
+    if (!active) return;
+    if (!('wakeLock' in navigator)) {
+      setRefused(true);
+      return;
+    }
     let sentinel: WakeLockSentinel | null = null;
     let stopped = false;
 
@@ -14,8 +20,10 @@ export function useWakeLock(active: boolean): void {
       try {
         if (document.visibilityState !== 'visible' || stopped) return;
         sentinel = await navigator.wakeLock.request('screen');
+        setRefused(false);
       } catch {
-        // z. B. Energiesparmodus: dann bleibt es beim normalen Verhalten
+        // z. B. Energiesparmodus: dann bleibt es beim normalen Verhalten, mit Hinweis
+        if (!stopped) setRefused(true);
       }
     };
     const onVisible = () => void request();
@@ -28,6 +36,7 @@ export function useWakeLock(active: boolean): void {
       void sentinel?.release().catch(() => undefined);
     };
   }, [active]);
+  return active && refused;
 }
 
 /** Aktuelle Zeit, die sich alle `intervalMs` aktualisiert (für Timer und das Ausblenden der letzten Änderung). */
