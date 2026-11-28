@@ -7,6 +7,12 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.1.0': [
+    'Profilbilder: Such dir im Profil ein Fantasy-Wesen aus oder lade ein eigenes Bild hoch.',
+    'Rangliste mit Elo und „Duelle“: deine Bilanz gegen jeden Gegner, samt Angstgegner.',
+    'Zuschauer-Link: Freunde und der Fernseher schauen ohne Konto live zu.',
+    'Ruhe im Match: TopStack meldet sich erst nach deinem Match, der Bildschirm bleibt an.',
+  ],
   '1.0.1': [
     'Neue Siegerehrung: Podest, Krone und Konfetti in den Deckfarben des Siegers.',
     'Kleinere Verbesserungen im Hintergrund für den Draftabend.',

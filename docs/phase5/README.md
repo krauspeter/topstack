@@ -115,7 +115,7 @@ AP-1 kommt zuerst, weil fast alles danach die aktive Gruppe und die Rechteprüfu
 - [x] „Neue Gruppe“ und Papierkorb mit „Wiederherstellen“ im Profil
 - [x] Zuschauer und archivierte Gruppen: kein Turnier-Start, keine Spielerliste
 - [x] Unit-Tests (`domain/activeGroup.test.ts`), E2E `e2e/groups.spec.ts`: umschalten, archiviert, Gruppe anlegen mit Regeln und Rollen, Mitglied ohne Verwaltung. Turnier in zwei Gruppen gleichzeitig prüft der API-Test TC-133
-- [ ] Auf Beta ausprobiert (nach dem Merge)
+- [x] Auf Beta ausprobiert (Peter, 28.11.2026)
 
 **Fertig, wenn:** Ein Nutzer legt eine zweite Gruppe an, schaltet um und startet dort ein Turnier, während in der „Draft-Runde“ eins läuft.
 
@@ -127,7 +127,7 @@ AP-1 kommt zuerst, weil fast alles danach die aktive Gruppe und die Rechteprüfu
 - [x] Spieler zusammenführen (Admin, im Bildschirm „Gruppe“, erst Vorschau): Gast, Vorgemerkter oder Ehemaliger geht in einen anderen Spieler auf. Einträge, Matches, Spiele, Ereignisse, Korrekturen und Awards wechseln; verweigert, wenn beide im selben Turnier stehen oder der Spieler, der aufgeht, ein Konto hat
 - [x] Zusammenführen auch als `admin.sh merge-player <von> <nach> [--apply]`, mit Backup vorher
 - [x] Tests: `tests/api/test_players.py` (TC-140 bis TC-144), E2E in `e2e/groups.spec.ts`
-- [ ] Auf Beta ausprobiert (nach dem Merge)
+- [x] Auf Beta ausprobiert (Peter, 28.11.2026)
 
 **Fertig, wenn:** Ein Gast aus einem Turnier wird zu einem Profil und steht mit seinem Ergebnis in der Rangliste; zwei doppelte Spieler sind zusammengeführt.
 
@@ -137,7 +137,7 @@ AP-1 kommt zuerst, weil fast alles danach die aktive Gruppe und die Rechteprüfu
 - [x] Abweichungen in der Turnier-Ansicht sichtbar („Eigene Regeln: Best-of-1 · 30 Leben“)
 - [x] Spielplan (Zeitlimit), Tabelle (Matchpunkte), Life-Tracker (Startleben, Matchende), Ergebnisprüfung, Ranglistenpunkte und die Matchpunkte der Rangliste nutzen die Regeln des Turniers (`services/tournaments.rules_for`)
 - [x] Tests: `tests/api/test_tournament_rules.py` (TC-145), Rangliste mit eigenen Matchpunkten, Unit-Tests für Ergebnis-Auswahl und Abweichungen, E2E „Turnier mit eigenen Regeln starten“
-- [ ] Auf Beta ausprobiert (nach dem Merge)
+- [x] Auf Beta ausprobiert (Peter, 28.11.2026)
 
 **Fertig, wenn:** Ein Turnier mit Best-of-1 und 30 Leben läuft durch und zählt richtig.
 
@@ -248,7 +248,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 - [ ] `v1.1.0-rc.1` auf Beta, Testturnier in zwei Gruppen
 - [ ] „Was ist neu“ für v1.1.0
 - [ ] Release `v1.1.0`, Produktion holt es selbst
-- [ ] Abnahme G5: Altdaten in der Produktion (AP-4), Testgruppe mit zwei Testkonten spielt ein Turnier und sieht nichts von der „Draft-Runde“, die „Draft-Runde“ sieht nichts von ihr; danach die Testgruppe archivieren
+- [ ] Abnahme G5 (geteilt, E9): Testgruppe mit zwei Testkonten spielt ein Turnier und sieht nichts von der „Draft-Runde“, die „Draft-Runde“ sieht nichts von ihr; danach die Testgruppe archivieren
+- [ ] Abnahme G5, Teil Altdaten: Altdaten in der Produktion (AP-4), nach dem Import
 
 **Fertig, wenn:** G5 ist abgenommen.
 
@@ -384,6 +385,7 @@ Befragung vom 27.11.2026:
 | E6 | Google-Login, Benutzername und Passwort? | Gestrichen, niemand braucht es; Issue bleibt im Backlog |
 | E7 | Wie läuft der Import? | In der App für Admins: CSV mit Vorschau und Rücknahme, Formular für einzelne Turniere |
 | E8 | Backlog auf GitHub? | Komplett aufräumen: Doppelte schließen, Meilensteine nach Versionsplan, ein Issue pro Arbeitspaket |
+| E9 | Gate G5, wenn die Altdaten erst in einigen Wochen kommen (28.11.2026) | G5 wird geteilt: Teil „zweite Gruppe“ mit dem Release v1.1.0 abnehmen, Teil „Altdaten in der Produktion“ nach dem Import. v1.1.0 wartet nicht auf die Altdaten, der Import ist enthalten |
 
 **Frontend-Design** (Befragung vom 28.11.2026, 30 Fragen, festgehalten in [ADR-0020](../adr/0020-frontend-design.md)):
 

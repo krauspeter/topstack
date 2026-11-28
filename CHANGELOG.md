@@ -17,6 +17,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Changed
 
+- One access check for all group endpoints; viewers see the live view,
+  leaderboard and stats but no player lists, and cannot start tournaments
+  (#188)
+- Invitations into archived or deleted groups are refused; members who left a
+  group rejoin with their old player and results (#188)
 - CI has a summary check "alles-gruen" that fails when any CI job failed or
   was cancelled; it is meant as the single required check on main (#212)
 - Feedback from beta.topstack.win becomes a GitHub issue too, labelled "beta"
@@ -102,14 +107,6 @@ section into a release; a short German "Was ist neu" for the app lives in
 - Legacy data import for group admins (ADR-0019): CSV with preview and error
   list, a form for single paper tournaments, and undo per import run; imported
   tournaments are marked and count in the leaderboard (#192)
-
-### Changed
-
-- One access check for all group endpoints; viewers see the live view,
-  leaderboard and stats but no player lists, and cannot start tournaments
-  (#188)
-- Invitations into archived or deleted groups are refused; members who left a
-  group rejoin with their old player and results (#188)
 
 ## [1.0.1] - 2026-11-25
 
