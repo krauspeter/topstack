@@ -83,6 +83,10 @@ jobs:
         timeout-minutes: 12
         # Browser passend zur installierten Playwright-Version, ohne apt (steckt im Image)
         run: npx playwright install chromium webkit && npm run test:e2e
+      - name: Screenshots fürs README (nur prüfen, Bilder legt der Workflow „Screenshots“ ab)
+        # Hier, damit ein kaputter Screenshot-Test den Merge blockiert: „Screenshots“ ist kein Pflicht-Check
+        timeout-minutes: 5
+        run: SCREENSHOTS=1 npx playwright test screenshots --project=android
       - uses: actions/upload-artifact@v4
         with: { name: app-dist, path: app/dist }
 
