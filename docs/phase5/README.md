@@ -160,7 +160,8 @@ AP-1 kommt zuerst, weil fast alles danach die aktive Gruppe und die Rechteprüfu
 
 **Altdaten (Peter)**
 
-- [ ] Excel und Sheets in die CSV-Vorlage bringen, auf Beta probeweise importieren
+- [x] Werkzeug für die Übertragung (28.11.2026): Excel-Vorlage mit Blättern für Namen, Sets und offene Fragen, `scripts/altdaten.py` (Vorlage erzeugen, füllen, als CSV ausgeben), Prüfskript `topstack.scripts.check_legacy` (mit ähnlichen Namen), Befehl `/altdaten` für Claude, Probelauf mit erfundenen, unordentlichen Demo-Unterlagen; siehe [`docs/vorlagen/README.md`](../vorlagen/README.md). Ordner `altdaten/` bleibt lokal (`.gitignore`)
+- [ ] Unterlagen vom Mitspieler (kommen in einigen Wochen) mit `/altdaten` übertragen, auf Beta probeweise importieren
 - [ ] In der Produktion importieren, Ehemalige mit Konten zusammenführen
 - [ ] Papier-Turniere von Hand eintragen (bis Ende von Phase 5)
 

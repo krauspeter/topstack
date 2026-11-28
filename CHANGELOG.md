@@ -44,6 +44,10 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Tools for legacy data (Phase 5, AP-4): an Excel template with sheets for
+  tournaments, matches, name and set mapping and open questions, a script to
+  create, fill and export it as CSV, a CSV check with similar-name hints, and the
+  Claude Code command /altdaten; tried on made-up messy demo data (#215)
 - Quiet during a match (Phase 5, AP-13): while your own match runs, TopStack
   holds its push messages and sends them as one summary afterwards (round start
   and cancel requests still come at once); a hint at the start of a tournament

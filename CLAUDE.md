@@ -127,7 +127,7 @@ Ohne `--apply` zeigt `admin.sh` nur, was passieren würde; mit `--apply` macht e
 
 ## Eine neue Phase beginnen
 
-Kurzbefehl: `/phase <Nummer>` (in `.claude/commands/phase.md`). Für Releases gibt es `/release X.Y.Z`.
+Kurzbefehl: `/phase <Nummer>` (in `.claude/commands/phase.md`). Für Releases gibt es `/release X.Y.Z`, für Altdaten `/altdaten` (Vorlagen und Ablauf in [`docs/vorlagen/README.md`](docs/vorlagen/README.md)).
 
 Jede Phase hatte bisher denselben Ablauf; halte ihn ein:
 

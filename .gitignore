@@ -10,3 +10,6 @@ __pycache__/
 
 # Claude Code: persönliche Einstellungen bleiben lokal
 .claude/settings.local.json
+
+# Altdaten mit echten Namen (Phase 5, AP-4): nur lokal, nie ins Repo
+altdaten/

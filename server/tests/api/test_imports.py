@@ -1,6 +1,7 @@
 """Altdaten importieren (Phase 5, AP-4, ADR-0019), Testfälle TC-146 bis TC-150."""
 
 from datetime import date
+from pathlib import Path
 
 from sqlalchemy import func, select
 
@@ -144,3 +145,25 @@ async def test_only_admins_import(client, session):
     r = await client.post(f"/api/v1/groups/{group.id}/imports/csv", json={"tournaments_csv": CSV})
     assert is_problem(r, 403)
     assert is_problem(await client.get(f"/api/v1/groups/{group.id}/imports"), 403)
+
+
+async def test_demo_altdaten_from_template(client, session):
+    """Mit /altdaten übertragene Demo-Unterlagen (docs/vorlagen/demo) gehen durch den Import."""
+
+    demo = Path(__file__).resolve().parents[3] / "docs" / "vorlagen" / "demo"
+    group, _, _ = await admin_group(client, session)
+    body = await preview(
+        client,
+        group,
+        tournaments_csv=(demo / "turniere.csv").read_text(encoding="utf-8"),
+        matches_csv=(demo / "matches.csv").read_text(encoding="utf-8"),
+        apply=True,
+        source="altdaten-demo",
+    )
+    assert body["problems"] == [] and body["applied"] is True
+    assert len(body["tournaments"]) == 7
+    assert sorted(body["new_players"]) == ["Anna", "Ben", "Chris", "Dana", "Eli", "Finn", "Greta"]
+    # Die ewige Tabelle enthält die Altdaten: Ben war bei allen sieben Abenden dabei
+    board = (await client.get(f"/api/v1/groups/{group.id}/leaderboard")).json()
+    ben = next(r for r in board["rows"] if r["display_name"] == "Ben")
+    assert ben["tournaments"] == 7
