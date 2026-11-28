@@ -20,3 +20,33 @@ export function validUntil(expiresAt: string, now: Date = new Date()): string {
 export function tokenFromPath(pathname: string): string {
   return decodeURIComponent(pathname.slice('/zuschauen/'.length).split('/')[0] ?? '');
 }
+
+/** Ergebnis von „Auf Fernseher zeigen“ (Presentation API in Chrome). */
+export type CastOutcome = 'started' | 'unsupported' | 'none' | 'aborted';
+
+/**
+ * Fehler der Presentation API einordnen: `NotFoundError` = kein Fernseher gefunden,
+ * `NotAllowedError`/`AbortError` = Auswahl geschlossen, alles andere = Browser kann es nicht.
+ */
+export function castOutcome(error: unknown): CastOutcome {
+  const name = typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : '';
+  if (name === 'NotFoundError') return 'none';
+  if (name === 'NotAllowedError' || name === 'AbortError') return 'aborted';
+  return 'unsupported';
+}
+
+/** Kurzer Text zum Ergebnis; `installed` = TopStack läuft als installierte App vom Startbildschirm. */
+export function castMessage(outcome: CastOutcome, installed: boolean): string {
+  switch (outcome) {
+    case 'started':
+      return 'Läuft auf dem Fernseher.';
+    case 'none':
+      return 'Kein Fernseher gefunden. Google TV oder Chromecast einschalten, im selben WLAN sein und noch einmal tippen, oder einen der Wege unten nehmen.';
+    case 'aborted':
+      return 'Abgebrochen.';
+    case 'unsupported':
+      return installed
+        ? 'Die installierte App kann nicht direkt streamen. Nimm einen der Wege unten oder öffne den Link in Chrome.'
+        : 'Dieser Browser kann nicht direkt streamen. Nimm einen der Wege unten.';
+  }
+}

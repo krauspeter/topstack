@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tokenFromPath, validUntil } from './spectator';
+import { castMessage, castOutcome, tokenFromPath, validUntil } from './spectator';
 
 describe('Zuschauer-Link (AP-7)', () => {
   it('nennt heute, morgen oder das Datum', () => {
@@ -11,5 +11,24 @@ describe('Zuschauer-Link (AP-7)', () => {
 
   it('liest den Token aus der Adresse', () => {
     expect(tokenFromPath('/zuschauen/a%2Db')).toBe('a-b');
+  });
+});
+
+describe('Auf Fernseher zeigen (AP-7)', () => {
+  const err = (name: string) => Object.assign(new Error(name), { name });
+
+  it('ordnet die Fehler von Chrome ein', () => {
+    expect(castOutcome(err('NotFoundError'))).toBe('none');
+    expect(castOutcome(err('NotAllowedError'))).toBe('aborted');
+    expect(castOutcome(err('AbortError'))).toBe('aborted');
+    expect(castOutcome(err('NotSupportedError'))).toBe('unsupported');
+    expect(castOutcome({ name: 'NotFoundError' })).toBe('none');
+    expect(castOutcome('kaputt')).toBe('unsupported');
+  });
+
+  it('sagt, was zu tun ist', () => {
+    expect(castMessage('none', false)).toContain('Kein Fernseher gefunden');
+    expect(castMessage('unsupported', true)).toContain('installierte App');
+    expect(castMessage('unsupported', false)).toContain('Dieser Browser');
   });
 });

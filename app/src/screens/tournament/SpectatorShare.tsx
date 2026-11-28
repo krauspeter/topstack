@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { SpectatorLink } from '../../api/types';
-import { validUntil } from '../../domain/spectator';
+import { type CastOutcome, castMessage, castOutcome, validUntil } from '../../domain/spectator';
 import { QrCode } from '../QrCode';
 
 /** Presentation API (Chrome mit Chromecast/Google TV); fehlt in den TypeScript-Typen. */
@@ -20,6 +20,7 @@ export function SpectatorShare({ tournamentId }: { tournamentId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [tvHelp, setTvHelp] = useState(false);
+  const [cast, setCast] = useState<CastOutcome | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const path = `/tournaments/${tournamentId}/spectator-link`;
   const canShare = 'share' in navigator;
@@ -57,21 +58,24 @@ export function SpectatorShare({ tournamentId }: { tournamentId: string }) {
     }
   };
 
-  const cast = async () => {
+  /** Chrome mit Google TV/Chromecast: Seite direkt auf den Fernseher; sonst sagen, warum nicht. */
+  const toTv = async () => {
     if (!link) return;
     const Request = (window as unknown as { PresentationRequest?: PresentationRequestCtor }).PresentationRequest;
+    let outcome: CastOutcome = 'unsupported';
     if (Request) {
       try {
         await new Request([link.url]).start();
-        setNote('Läuft auf dem Fernseher.');
-        setTvHelp(false);
-        return;
-      } catch {
-        // kein Gerät gefunden oder abgebrochen: Anleitung zeigen
+        outcome = 'started';
+      } catch (err) {
+        outcome = castOutcome(err);
       }
     }
-    setTvHelp(true);
+    setCast(outcome);
+    if (outcome === 'none' || outcome === 'unsupported') setTvHelp(true);
+    if (outcome === 'started') setTvHelp(false);
   };
+  const installed = typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches;
 
   const revoke = async () => {
     setBusy(true);
@@ -137,7 +141,7 @@ export function SpectatorShare({ tournamentId }: { tournamentId: string }) {
               Kopieren
             </button>
           </div>
-          <button className="btn" onClick={() => void cast()}>
+          <button className="btn" onClick={() => void toTv()}>
             <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...ICON}>
               <rect x="2" y="4" width="20" height="13" rx="2" />
               <path d="M8 21h8" />
@@ -145,17 +149,26 @@ export function SpectatorShare({ tournamentId }: { tournamentId: string }) {
             </svg>
             Auf Fernseher zeigen
           </button>
+          {cast && (
+            <p className="small" role="status" data-testid="cast-result">
+              {castMessage(cast, installed)}
+            </p>
+          )}
           {tvHelp && (
             <div className="tv-help" role="note" aria-label="Auf den Fernseher bringen">
               <p>
-                <strong>Android mit Chrome:</strong> Chromecast oder Google TV im selben WLAN einschalten und den Knopf noch einmal tippen.
+                <strong>Vom PC mit Chrome:</strong> diese Seite öffnen, dann Chrome-Menü ⋮ → „Streamen, speichern und teilen“ → „Streamen …“ →
+                Google TV oder Chromecast wählen. Der Tab bleibt offen, sonst ist der PC frei.
               </p>
               <p>
-                <strong>iPhone:</strong> Kontrollzentrum öffnen, „Bildschirmsynchronisierung“ wählen und das Handy quer halten; dann zeigt
-                es die Großbild-Ansicht.
+                <strong>Vom Android-Handy:</strong> Schnelleinstellungen von oben herunterwischen → „Bildschirm übertragen“ (auch „Smart View“
+                oder „Streamen“) → Fernseher wählen, dann die Zuschauer-Seite öffnen und das Handy quer halten. Das Handy bleibt dabei belegt.
               </p>
               <p>
-                <strong>Smart-TV mit Browser:</strong> diese Adresse dort öffnen: <span className="break">{link.url}</span>
+                <strong>Vom iPhone:</strong> Kontrollzentrum → „Bildschirmsynchronisierung“ → Apple TV oder AirPlay-Fernseher, Handy quer halten.
+              </p>
+              <p>
+                <strong>Fernseher mit Browser:</strong> diese Adresse dort öffnen: <span className="break">{link.url}</span>
               </p>
             </div>
           )}
