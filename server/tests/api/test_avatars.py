@@ -24,13 +24,14 @@ async def test_preset_shows_everywhere(client, session):  # TC-168
     assert next(s for s in view["standings"] if s["player_id"] == mine["player_id"])["avatar"] == (
         "preset:drache"
     )
-    m = next(
-        x
-        for x in current_matches(view)
-        if mine["player_id"] in (x["player_a_id"], x["player_b_id"])
-    )
-    side = "avatar_a" if m["player_a_id"] == mine["player_id"] else "avatar_b"
-    assert m[side] == "preset:drache"
+    # Die Auslosung ist zufällig, mit Freilos hat man in Runde 1 kein Match: deshalb alle Matches
+    # gegen die Bilder der Teilnehmer prüfen statt nur das eigene
+    pics = {e["player_id"]: e["avatar"] for e in view["entries"]}
+    matches = current_matches(view)
+    assert matches
+    for m in matches:
+        assert m["avatar_a"] == pics[m["player_a_id"]]
+        assert m["avatar_b"] == pics[m["player_b_id"]]
     players = (await client.get(f"/api/v1/groups/{group.id}/players")).json()
     assert {p["avatar"] for p in players if p["is_me"]} == {"preset:drache"}
     assert me["display_name"]
