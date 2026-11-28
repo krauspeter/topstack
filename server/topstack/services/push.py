@@ -4,6 +4,10 @@ Abos pro Gerät in ``push_subscription``, Einstellungen pro Ereignis in
 ``notification_pref`` (fehlt eine Zeile, ist das Ereignis an). Gesendet wird nach dem
 Speichern im Hintergrund, damit keine Antwort an die App auf Push-Dienste wartet.
 Abgelaufene Abos (404/410) werden beim Senden entfernt.
+
+Ruhe im Match (Phase 5, AP-13, N-06): Läuft das Match eines Spielers (ab Rundenstart bis zum
+Ergebnis), warten Nachrichten in ``held_push`` und kommen danach als eine Sammelnachricht.
+Rundenstart und „Abbruch beantragt“ kommen sofort.
 """
 
 import asyncio
@@ -14,13 +18,23 @@ import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from topstack.config import settings
-from topstack.db.models import NotificationPref, PushSubscription
+from topstack.db.models import (
+    HeldPush,
+    Match,
+    NotificationPref,
+    Player,
+    PushSubscription,
+    Round,
+    Tournament,
+)
 from topstack.db.session import get_sessionmaker
+from topstack.domain.quiet import NEVER_HOLD, Held, summary
 
 log = logging.getLogger(__name__)
 
@@ -170,8 +184,30 @@ async def set_pref(db: AsyncSession, user_id: uuid.UUID, event: str, on: bool) -
 # ---------------------------------------------------------------------------
 
 
+async def busy(db: AsyncSession, users: set[uuid.UUID]) -> set[uuid.UUID]:
+    """Konten, deren Match gerade läuft: Runde gestartet, Ergebnis noch offen."""
+    if not users:
+        return set()
+    rows = await db.scalars(
+        select(Player.app_user_id)
+        .join(Match, or_(Match.player_a_id == Player.id, Match.player_b_id == Player.id))
+        .join(Round, Round.id == Match.round_id)
+        .join(Tournament, Tournament.id == Round.tournament_id)
+        .where(
+            Player.app_user_id.in_(users),
+            Tournament.status == "running",
+            Round.status == "running",
+            Match.status != "finished",
+        )
+    )
+    return {u for u in rows if u is not None}
+
+
 async def send(db: AsyncSession, items: list[tuple[uuid.UUID, str, Message]]) -> list[Delivery]:
-    """Nachrichten an Nutzer; abgeschaltete Ereignisse fallen weg. Zustellung im Hintergrund."""
+    """Nachrichten an Nutzer; abgeschaltete Ereignisse fallen weg. Zustellung im Hintergrund.
+
+    Wer gerade im Match ist, bekommt die Nachricht erst danach (``release``).
+    """
     if not items or not enabled():
         return []
     users = {u for u, _, _ in items}
@@ -183,22 +219,81 @@ async def send(db: AsyncSession, items: list[tuple[uuid.UUID, str, Message]]) ->
             )
         )
     }
+    wanted = [(u, e, m) for u, e, m in items if (u, e) not in off]
+    quiet = await busy(db, {u for u, e, _ in wanted if e not in NEVER_HOLD})
+
+    def waits(user: uuid.UUID, event: str) -> bool:
+        return event not in NEVER_HOLD and user in quiet
+
+    held = [(u, e, m) for u, e, m in wanted if waits(u, e)]
+    for user, event, msg in held:
+        db.add(HeldPush(app_user_id=user, event=event, title=msg.title, body=msg.body, url=msg.url))
+    if held:
+        await db.commit()
+    subs = await _subscriptions(db, users)
+    deliveries = [
+        Delivery(s.id, s.endpoint, s.p256dh, s.auth, msg.payload())
+        for user, event, msg in wanted
+        if not waits(user, event)
+        for s in subs.get(user, [])
+    ]
+    _queue(deliveries)
+    return deliveries
+
+
+async def release(db: AsyncSession, users: list[uuid.UUID]) -> list[Delivery]:
+    """Nach dem Match: Wartendes als eine Sammelnachricht; älter als die TTL verfällt."""
+    if not users or not enabled():
+        return []
+    free = set(users) - await busy(db, set(users))
+    if not free:
+        return []
+    rows = list(
+        await db.scalars(
+            select(HeldPush).where(HeldPush.app_user_id.in_(free)).order_by(HeldPush.created_at)
+        )
+    )
+    if not rows:
+        return []
+    cutoff = datetime.now(UTC) - timedelta(seconds=TTL_S)
+    waiting: dict[uuid.UUID, list[Held]] = {}
+    for r in rows:
+        if r.created_at > cutoff:
+            waiting.setdefault(r.app_user_id, []).append(Held(r.title, r.body, r.url))
+    await db.execute(delete(HeldPush).where(HeldPush.id.in_([r.id for r in rows])))
+    await db.commit()
+    subs = await _subscriptions(db, set(waiting))
+    deliveries: list[Delivery] = []
+    for user, held in waiting.items():
+        s = summary(held)
+        if s is None:
+            continue
+        payload = Message(s.title, s.body, s.url, tag="held").payload()
+        deliveries += [
+            Delivery(x.id, x.endpoint, x.p256dh, x.auth, payload) for x in subs.get(user, [])
+        ]
+    _queue(deliveries)
+    return deliveries
+
+
+async def _subscriptions(
+    db: AsyncSession, users: set[uuid.UUID]
+) -> dict[uuid.UUID, list[PushSubscription]]:
     subs: dict[uuid.UUID, list[PushSubscription]] = {}
+    if not users:
+        return subs
     for s in await db.scalars(
         select(PushSubscription).where(PushSubscription.app_user_id.in_(users))
     ):
         subs.setdefault(s.app_user_id, []).append(s)
-    deliveries = [
-        Delivery(s.id, s.endpoint, s.p256dh, s.auth, msg.payload())
-        for user, event, msg in items
-        if (user, event) not in off
-        for s in subs.get(user, [])
-    ]
+    return subs
+
+
+def _queue(deliveries: list[Delivery]) -> None:
     if deliveries:
         task = asyncio.create_task(_deliver(deliveries))
         _pending.add(task)
         task.add_done_callback(_pending.discard)
-    return deliveries
 
 
 async def send_direct(db: AsyncSession, user_id: uuid.UUID, msg: Message) -> int:
@@ -207,10 +302,7 @@ async def send_direct(db: AsyncSession, user_id: uuid.UUID, msg: Message) -> int
         await db.scalars(select(PushSubscription).where(PushSubscription.app_user_id == user_id))
     )
     deliveries = [Delivery(s.id, s.endpoint, s.p256dh, s.auth, msg.payload()) for s in subs]
-    if deliveries:
-        task = asyncio.create_task(_deliver(deliveries))
-        _pending.add(task)
-        task.add_done_callback(_pending.discard)
+    _queue(deliveries)
     return len(deliveries)
 
 

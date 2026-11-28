@@ -169,6 +169,12 @@ async function rollAndStart(page: Page) {
     await expect(start).toBeEnabled({ timeout: 2500 });
   }).toPass({ timeout: 30_000 });
   await start.click();
+  await dismissDnd(page);
+}
+
+/** Turnier-Match: Hinweis „Nicht stören“ beim Start wegklicken (AP-13). */
+async function dismissDnd(page: Page) {
+  await page.getByRole('dialog', { name: 'Nicht stören einschalten?' }).getByRole('button', { name: 'Verstanden' }).click();
 }
 
 const lifeOf = (server: { events: ApiEvent[] }, player: string) =>
@@ -181,6 +187,9 @@ test('Turnier-Match mit einem Handy: Ereignisse und Ergebnis landen auf dem Serv
   await page.getByRole('dialog', { name: 'Match spielen' }).getByRole('button', { name: 'Ein Handy für beide' }).click();
   await expect(page).toHaveURL(/\/$/);
   await rollAndStart(page);
+  // Nach „Verstanden“ kommt der Hinweis für dieses Match nicht wieder, auch nicht nach dem Neuladen
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Nicht stören einschalten?' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Ben −1' }).click();
   await page.getByRole('button', { name: 'Ben −1' }).click();
@@ -248,6 +257,7 @@ test('Zweites Handy koppeln: zählt nur den eigenen Spieler und sieht den Gegner
   const server = await mockServer(page, { mode: 'dual', initial: [other('e1', 'game_start', BEN, 1)] });
   await page.goto(`/turnier/${TID}`);
   await page.getByTestId('match').getByRole('button', { name: 'Spielen' }).click();
+  await dismissDnd(page);
   // Spiel läuft schon: kein Modus wählen, Peter zählt automatisch sich selbst
   await expect(page.getByTestId('score')).toContainText('Spiel 1');
   await expect(page.getByRole('button', { name: 'Ben −1' })).toHaveCount(0);
@@ -333,4 +343,36 @@ test('Jeder sein Handy: Platz schon belegt, auf dieses Handy übernehmen', async
   await page.getByRole('button', { name: 'Auf dieses Handy übernehmen' }).click();
   await expect(page.getByTestId('opponent-status')).toContainText('Warte auf Ben');
   expect(server.seats[PETER]).not.toBe('altes-handy');
+});
+
+test('Hinweis „Nicht stören“ beim Turnier-Match, „Nicht mehr zeigen“ gilt fürs Gerät (AP-13)', async ({ page }) => {
+  await mockServer(page);
+  await page.goto(`/turnier/${TID}`);
+  await page.getByTestId('match').getByRole('button', { name: 'Spielen' }).click();
+  await page.getByRole('button', { name: 'Ein Handy für beide' }).click();
+  const peter = page.getByRole('button', { name: 'Peter würfelt' });
+  const ben = page.getByRole('button', { name: 'Ben würfelt' });
+  const start = page.getByRole('button', { name: 'Ich beginne' });
+  await expect(async () => {
+    if (await peter.isEnabled()) await peter.click();
+    if (await ben.isEnabled()) await ben.click();
+    await expect(start).toBeEnabled({ timeout: 2500 });
+  }).toPass({ timeout: 30_000 });
+  await start.click();
+
+  const hint = page.getByRole('dialog', { name: 'Nicht stören einschalten?' });
+  await expect(hint).toContainText('TopStack schickt dir während des Matches nichts.');
+  await expect(hint.getByRole('listitem')).toHaveCount(2);
+  await hint.getByRole('button', { name: 'Nicht mehr zeigen' }).click();
+  await expect(hint).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('topstack.dnd-hint'))).toBe('off');
+  // Oben bleibt ein Streifen ohne Tasten für Banner anderer Apps
+  const top = await page.locator('.table > .half').first().boundingBox();
+  const minus = await page.getByRole('button', { name: 'Peter −1' }).boundingBox();
+  const plus = await page.getByRole('button', { name: 'Peter +1' }).boundingBox();
+  expect(top && minus && plus).toBeTruthy();
+  if (top && minus && plus) {
+    // Obere Hälfte ist gedreht: Peter sitzt oben, seine Tasten beginnen erst unter dem Streifen
+    expect(Math.min(minus.y, plus.y)).toBeGreaterThanOrEqual(top.y + 60);
+  }
 });

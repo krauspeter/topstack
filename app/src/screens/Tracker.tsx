@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { dndHintSeen, dndHintWanted, dndSteps, hideDndHint, platformOf } from '../domain/quiet';
 import type { EndReason, GameEvent } from '../domain/lifeEvents';
 import {
   EXTRA_TURNS,
@@ -53,6 +54,8 @@ export function Tracker({ config, state, events, onChange, onUndo, onWin, onAbor
   const [drawConfirm, setDrawConfirm] = useState(false);
   // Hinweis „Zeit abgelaufen“ einmal pro Spiel zeigen
   const [timeNoticeSeen, setTimeNoticeSeen] = useState<string | null>(null);
+  // Turnier-Match: einmal „Nicht stören einschalten?“ (AP-13, N-06), bis „Nicht mehr zeigen“
+  const [dndHint, setDndHint] = useState(() => (config.remote ? dndHintWanted(config.remote.matchId) : false));
 
   const game = state.current;
   if (!game) return null;
@@ -160,6 +163,39 @@ export function Tracker({ config, state, events, onChange, onUndo, onWin, onAbor
         </button>
       </div>
 
+      {dndHint && (
+        <div className="overlay" role="dialog" aria-label="Nicht stören einschalten?">
+          <div className="sheet dnd-hint">
+            <h2>Nicht stören einschalten?</h2>
+            <p>TopStack schickt dir während des Matches nichts. Andere Apps schon: Mit „Nicht stören“ bleibt es ruhig am Tisch.</p>
+            <ul className="dnd-steps">
+              {dndSteps(platformOf(navigator.userAgent)).map((s) => (
+                <li key={s.device}>
+                  <strong>{s.device}:</strong> {s.text}
+                </li>
+              ))}
+            </ul>
+            <button
+              className="btn primary big"
+              onClick={() => {
+                if (config.remote) dndHintSeen(config.remote.matchId);
+                setDndHint(false);
+              }}
+            >
+              Verstanden
+            </button>
+            <button
+              className="btn ghost"
+              onClick={() => {
+                hideDndHint();
+                setDndHint(false);
+              }}
+            >
+              Nicht mehr zeigen
+            </button>
+          </div>
+        </div>
+      )}
       {showSuggestion && (
         <div className="overlay" role="dialog" aria-label="Sieg vorschlagen">
           <div className="sheet">

@@ -210,6 +210,15 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
     )
 
 
+async def _over(db: Db, out: TournamentOut) -> TournamentOut:
+    """Abgebrochen: Was in laufenden Matches wartete, geht jetzt raus (AP-13)."""
+    if out.status == "cancelled":
+        t = await db.get(Tournament, out.id)
+        if t is not None:
+            await notify.tournament_over(db, t)
+    return out
+
+
 def _me(ctx: svc.Context) -> uuid.UUID | None:
     return ctx.my_player.id if ctx.my_player else None
 
@@ -433,7 +442,7 @@ async def delete_tournament(tid: uuid.UUID, user: CurrentUser, db: Db) -> None:
 async def cancel(tid: uuid.UUID, user: CurrentUser, db: Db) -> TournamentOut:
     async with errors():
         await svc.cancel(db, await svc.load(db, tid, user, lock=True))
-        return await reload(db, tid, user)
+        return await _over(db, await reload(db, tid, user))
 
 
 # ---------------------------------------------------------------------------
@@ -495,6 +504,8 @@ async def report_result(
         out = await reload(db, tid, user)
         if correction:
             await notify.result_corrected(db, ctx.tournament, match, _me(ctx))
+        else:
+            await notify.match_over(db, match)
         return out
 
 
@@ -528,6 +539,7 @@ async def finish(tid: uuid.UUID, user: CurrentUser, db: Db) -> TournamentOut:
         await rounds.finish(db, ctx)
         out = await reload(db, tid, user)
         await notify.tournament_finished(db, ctx.tournament, _me(ctx))
+        await notify.tournament_over(db, ctx.tournament)
         return out
 
 
@@ -547,7 +559,7 @@ async def vote_cancel(tid: uuid.UUID, user: CurrentUser, db: Db) -> TournamentOu
     """Abbruch bestätigen; bei mehr als der Hälfte der Teilnehmer ist das Turnier abgebrochen."""
     async with errors():
         await rounds.vote_cancel(db, await svc.load(db, tid, user, lock=True), yes=True)
-        return await reload(db, tid, user)
+        return await _over(db, await reload(db, tid, user))
 
 
 @router.delete("/tournaments/{tid}/cancel-request/vote")
@@ -572,7 +584,7 @@ async def vote_cancel_for(
     async with errors():
         ctx = await svc.load(db, tid, user, lock=True)
         await rounds.vote_cancel(db, ctx, yes=True, player_id=pid)
-        return await reload(db, tid, user)
+        return await _over(db, await reload(db, tid, user))
 
 
 @router.delete("/tournaments/{tid}/cancel-request/votes/{pid}")

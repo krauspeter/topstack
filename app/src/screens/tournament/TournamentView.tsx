@@ -1,4 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useWakeLock } from '../../hooks';
 import { ApiError, api, errorText } from '../../api/client';
 import { useLive } from '../../api/live';
 import type { Entry, GroupPlayer, GuestLink, Me, Tournament } from '../../api/types';
@@ -83,6 +84,12 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay }: Props) {
   }, [id]);
 
   const connected = useLive(id, () => void load());
+  // Wer im laufenden Turnier mitspielt, hat den Bildschirm den ganzen Abend an (AP-13, N-06)
+  const playing =
+    t !== null &&
+    ['seated', 'drafting', 'running', 'paused'].includes(t.status) &&
+    t.entries.some((e) => e.is_me && e.status === 'accepted');
+  const wakeRefused = useWakeLock(playing);
 
   useEffect(() => {
     void load();
@@ -296,6 +303,12 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay }: Props) {
           onAct={act}
           onPlay={onPlay}
         />
+      )}
+
+      {wakeRefused && (
+        <p className="muted small" role="note" data-testid="wake-refused">
+          Dein Handy lässt den Bildschirm hier nicht an. Stell die automatische Bildschirmsperre für den Abend länger, damit du nichts verpasst.
+        </p>
       )}
 
       {isMember && ['seated', 'drafting', 'running', 'paused'].includes(t.status) && <SpectatorShare tournamentId={t.id} />}

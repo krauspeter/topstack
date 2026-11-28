@@ -155,7 +155,7 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested` |
 | POST | `/push/test` | Testnachricht an alle eigenen Geräte; `503`, wenn VAPID fehlt |
 
-Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Bei einer neuen Runde bekommt jeder Spieler mit Match „Du bist dran“ (mit Gegner), wer Pause hat „Neue Runde“. Abgelaufene Abos (404/410 vom Push-Dienst) werden beim Senden gelöscht.
+Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Bei einer neuen Runde bekommt jeder Spieler mit Match „Du bist dran“ (mit Gegner), wer Pause hat „Neue Runde“. Abgelaufene Abos (404/410 vom Push-Dienst) werden beim Senden gelöscht. **Ruhe im Match (AP-13, 28.11.2026):** Läuft das eigene Match (Runde gestartet, Ergebnis offen), wartet jede Nachricht außer „Du bist dran“, „Neue Runde“ und „Abbruch beantragt“ in `held_push`. Nach dem Ergebnis, dem Turnierende oder dem Abbruch kommt alles als eine Nachricht „Während deines Matches: …“ (Tag `held`); was älter als 6 Stunden ist, verfällt.
 
 ## 2. WebSocket
 
