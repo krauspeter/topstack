@@ -20,6 +20,10 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Fixed
 
+- CI runs the README screenshot test in the required "app" job, so a broken
+  screenshot test blocks the merge; the test mocks the service worker events the
+  update check needs; the Screenshots workflow no longer commits to PR branches,
+  which would leave the bot commit without required checks (#211)
 - Award ceremony: names on the podium had the size of the life tracker buttons
   because both used the class "step"; they now show in text size and wrap at
   word boundaries on narrow phones (#208, feedback #203)

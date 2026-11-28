@@ -283,7 +283,14 @@ test('Anleitung: Push', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
-      value: { getRegistration: async () => undefined, ready: new Promise(() => undefined) },
+      value: {
+        getRegistration: async () => undefined,
+        getRegistrations: async () => [],
+        ready: new Promise(() => undefined),
+        // Die Update-Prüfung (AP-14) lauscht auf „controllerchange“; ohne diese Methoden stürzt die App ab
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
     });
     const w = window as unknown as Record<string, unknown>;
     w.PushManager ??= function PushManager() {};

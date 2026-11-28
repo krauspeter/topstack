@@ -1,9 +1,11 @@
 name: Screenshots
 
 # Screenshots fürs README (Phase 4, AP-6) aus app/e2e/screenshots.spec.ts, mit erfundenen Daten.
-# Läuft von selbst in PRs, die die Screenshot-Datei ändern, sonst von Hand: Actions → Screenshots →
-# Run workflow → Branch wählen. Die Bilder werden als Commit „docs: update README screenshots“ auf
-# denselben Branch gelegt (nie direkt auf main) und zusätzlich als Artefakt hochgeladen.
+# Läuft von selbst in PRs, die die Screenshot-Datei ändern, und lädt die Bilder dann nur als Artefakt
+# hoch: Ein Commit des Bots würde keine CI auslösen, die Pflicht-Checks fehlten und Auto-Merge hinge.
+# Die Bilder aus dem Artefakt kommen per normalem Commit in den PR. Von Hand (Actions → Screenshots →
+# Run workflow → Branch wählen) legt er sie als Commit „docs: update README screenshots“ auf den Branch
+# (nie direkt auf main); danach braucht der Branch noch einen eigenen Push, damit die CI läuft.
 on:
   workflow_dispatch:
   pull_request:
@@ -28,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: screenshots, path: docs/img }
       - name: Auf den Branch legen
-        if: (github.head_ref || github.ref_name) != 'main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
         working-directory: .
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
