@@ -11,7 +11,7 @@ from tests.api.helpers import is_problem
 from tests.api.test_rounds import current_matches, four_member_tournament, report
 from tests.api.test_tournaments import admin_group, as_user, start
 from tests.db.factories import make_user
-from topstack.db.models import PushSubscription
+from topstack.db.models import HeldPush, PushSubscription
 from topstack.db.repo import groups
 from topstack.scripts.vapid_keys import generate
 from topstack.services import push
@@ -167,3 +167,41 @@ async def test_correction_and_cancel_request_push(client, session, outbox):  # U
         "dora",
     }
     assert to(outbox, "ben")[0]["title"] == "Abbruch beantragt"
+
+
+async def test_quiet_during_match(client, session, outbox):  # TC-172, TC-173
+    """Ruhe im Match (AP-13): Nachrichten warten bis nach dem eigenen Match, als eine."""
+    _, _, (t, users) = await four_member_tournament(client, session)
+    by_name = {u.display_name.lower(): u for u in users}
+    for name, u in by_name.items():
+        await subscribe(client, session, u, name)
+    m = current_matches(t)[0]
+    a = by_name[m["player_a"].lower()]
+    other = next(x for x in current_matches(t) if x["id"] != m["id"])
+    c = by_name[other["player_a"].lower()]
+
+    msg = push.Message
+    await push.send(
+        session,
+        [
+            (a.id, "invitation", msg("Einladung zum Draft", "Komm vorbei.", "/turnier/x")),
+            (a.id, "result_corrected", msg("Ergebnis korrigiert", "1:2", "/turnier/y")),
+            (a.id, "cancel_requested", msg("Abbruch beantragt", "Bestätigen?", "/turnier/z")),
+        ],
+    )
+    await push.drain()
+    # Im Match: nur „Abbruch beantragt“ kommt sofort, der Rest wartet
+    assert [x["title"] for x in to(outbox, a.display_name.lower())] == ["Abbruch beantragt"]
+    assert len((await session.scalars(select(HeldPush))).all()) == 2
+
+    outbox.clear()
+    await as_user(client, session, users[0])
+    await report(client, t, m, 2, 0)
+    await push.drain()
+    got = to(outbox, a.display_name.lower())
+    assert [x["title"] for x in got] == ["Während deines Matches: 2 Nachrichten"]
+    assert got[0]["body"] == "Einladung zum Draft, Ergebnis korrigiert"
+    assert got[0]["url"] == "/turnier/y"
+    assert (await session.scalars(select(HeldPush))).all() == []
+    # Der andere Tisch spielt noch und bekommt nichts
+    assert to(outbox, c.display_name.lower()) == []

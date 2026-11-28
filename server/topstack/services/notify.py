@@ -1,7 +1,8 @@
 """Wann wer welche Push-Nachricht bekommt (F-17, AP-8).
 
 Nur Spieler mit Konto bekommen Push; Gäste und Spieler ohne Konto haben kein Handy-Abo.
-Wer etwas selbst auslöst, bekommt dazu keine Nachricht.
+Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Im laufenden Match warten
+Nachrichten bis danach (Phase 5, AP-13, siehe ``push``).
 """
 
 import uuid
@@ -148,3 +149,15 @@ async def cancel_requested(db: AsyncSession, t: Tournament, by: uuid.UUID | None
     await push.send(
         db, [(user, "cancel_requested", msg) for pid, user in accounts.items() if pid != by]
     )
+
+
+async def match_over(db: AsyncSession, match: Match) -> None:
+    """Ergebnis steht: Was während des Matches kam, geht jetzt an beide Spieler."""
+    accounts = await _accounts(db, [match.player_a_id, match.player_b_id])
+    await push.release(db, list(accounts.values()))
+
+
+async def tournament_over(db: AsyncSession, t: Tournament) -> None:
+    """Turnier beendet oder abgebrochen: Wartendes an alle Teilnehmer."""
+    accounts = await _accounts(db, await _participants(db, t.id))
+    await push.release(db, list(accounts.values()))

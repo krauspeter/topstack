@@ -48,6 +48,12 @@ section into a release; a short German "Was ist neu" for the app lives in
   tournaments, matches, name and set mapping and open questions, a script to
   create, fill and export it as CSV, a CSV check with similar-name hints, and the
   Claude Code command /altdaten; tried on made-up messy demo data (#215)
+- Quiet during a match (Phase 5, AP-13): while your own match runs, TopStack
+  holds its push messages and sends them as one summary afterwards (round start
+  and cancel requests still come at once); a hint at the start of a tournament
+  match explains "Nicht stören" on Android and iPhone; the screen stays on in
+  the tournament view while you play; the life tracker keeps a 64 px strip at
+  the top free of buttons for banners of other apps (#214)
 - Spectator link (Phase 5, AP-7): members share a read-only live view of a
   running tournament by QR code, share menu or link, valid until 6 am the next
   morning; creators and admins can revoke it. Without an account the view shows

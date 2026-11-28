@@ -651,3 +651,19 @@ class SpectatorLink(Base):
     created_at: Mapped[datetime] = created_at()
     expires_at: Mapped[datetime] = mapped_column(TZ, nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(TZ)
+
+
+class HeldPush(Base):
+    """Push-Nachricht, die bis nach dem eigenen Match wartet (Phase 5, AP-13, N-06)."""
+
+    __tablename__ = "held_push"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    app_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("app_user.id", "CASCADE"), nullable=False, index=True
+    )
+    event: Mapped[str] = mapped_column(Text, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    url: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'/'"))
+    created_at: Mapped[datetime] = created_at()

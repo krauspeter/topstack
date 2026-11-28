@@ -591,3 +591,25 @@ test('Abgelaufener Zuschauer-Link', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Link abgelaufen' })).toBeVisible();
   await expect(page.getByText('Frag am Tisch nach einem neuen.')).toBeVisible();
 });
+
+test('Bildschirm bleibt im Turnier an, Hinweis wenn das Handy nicht will (AP-13)', async ({ page }) => {
+  await mockBase(page);
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, runningState()));
+  let asked = 0;
+  await page.exposeFunction('wakeAsked', () => asked++);
+  // Handy verweigert die Sperre (z. B. Energiesparmodus)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', {
+      configurable: true,
+      value: {
+        request: async () => {
+          (window as unknown as { wakeAsked: () => void }).wakeAsked();
+          throw new Error('NotAllowedError');
+        },
+      },
+    });
+  });
+  await page.goto(`/turnier/${TID}`);
+  await expect(page.getByTestId('wake-refused')).toContainText('Dein Handy lässt den Bildschirm hier nicht an.');
+  expect(asked).toBeGreaterThan(0);
+});
