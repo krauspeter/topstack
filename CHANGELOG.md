@@ -44,6 +44,10 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Tools for legacy data (Phase 5, AP-4): an Excel template with sheets for
+  tournaments, matches, name and set mapping and open questions, a script to
+  create, fill and export it as CSV, a CSV check with similar-name hints, and the
+  Claude Code command /altdaten; tried on made-up messy demo data (#215)
 - Spectator link (Phase 5, AP-7): members share a read-only live view of a
   running tournament by QR code, share menu or link, valid until 6 am the next
   morning; creators and admins can revoke it. Without an account the view shows
