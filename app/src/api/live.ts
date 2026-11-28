@@ -20,6 +20,8 @@ const MAX_BACKOFF_MS = 10_000;
 
 class LiveSocket {
   private ws: WebSocket | null = null;
+  /** Zuschauer ohne Konto (AP-7): Token des Zuschauer-Links statt Sitzungs-Cookie. */
+  spectator: string | null = null;
   private listeners = new Map<string, Set<Listener>>();
   private status = new Set<(connected: boolean) => void>();
   private backoff = 1000;
@@ -63,7 +65,8 @@ class LiveSocket {
   private ensure() {
     if (this.ws || this.retry !== null || typeof WebSocket === 'undefined') return;
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${proto}//${location.host}/ws`);
+    const query = this.spectator ? `?zuschauer=${encodeURIComponent(this.spectator)}` : '';
+    const ws = new WebSocket(`${proto}//${location.host}/ws${query}`);
     this.ws = ws;
     ws.onopen = () => {
       this.backoff = 1000;
@@ -135,7 +138,7 @@ const live = new LiveSocket();
  * nach dem Wiederverbinden; mehrere schnelle Hinweise werden zusammengefasst.
  * Gibt zurück, ob der WebSocket gerade verbunden ist (sonst bleibt nur das Nachladen).
  */
-export function useLive(tournamentId: string | null, onChange: (msg: LiveMessage) => void, debounceMs = 150): boolean {
+export function useLive(tournamentId: string | null, onChange: (msg: LiveMessage) => void, debounceMs = 150, spectator: string | null = null): boolean {
   const [connected, setConnected] = useState(live.connected);
   const handler = useRef(onChange);
   handler.current = onChange;
@@ -144,6 +147,7 @@ export function useLive(tournamentId: string | null, onChange: (msg: LiveMessage
 
   useEffect(() => {
     if (!tournamentId) return;
+    live.spectator = spectator;
     let timer: number | null = null;
     let last: LiveMessage | null = null;
     const off = live.subscribe(`tournament:${tournamentId}`, (msg) => {
@@ -158,7 +162,7 @@ export function useLive(tournamentId: string | null, onChange: (msg: LiveMessage
       if (timer !== null) window.clearTimeout(timer);
       off();
     };
-  }, [tournamentId, debounceMs]);
+  }, [tournamentId, debounceMs, spectator]);
 
   return connected;
 }

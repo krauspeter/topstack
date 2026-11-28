@@ -366,3 +366,20 @@ CREATE TABLE feedback (
     last_error       text
 );
 CREATE INDEX feedback_app_user_id_created_at_idx ON feedback (app_user_id, created_at);
+
+-- ---------------------------------------------------------------------------
+-- Phase 5: Zuschauer-Link (AP-7). Öffentliche, nur lesende Live-Ansicht eines
+-- Turniers ohne Anmeldung, gültig bis 6 Uhr am nächsten Morgen. Der Token steht
+-- im Klartext, damit alle Mitglieder denselben QR-Code zeigen können; er gibt
+-- nur Lesen frei und läuft von selbst ab.
+-- ---------------------------------------------------------------------------
+CREATE TABLE spectator_link (
+    id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    tournament_id  uuid NOT NULL REFERENCES tournament(id) ON DELETE CASCADE,
+    token          text NOT NULL UNIQUE,
+    created_by     uuid REFERENCES app_user(id) ON DELETE SET NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    expires_at     timestamptz NOT NULL,
+    revoked_at     timestamptz
+);
+CREATE INDEX spectator_link_tournament_id_idx ON spectator_link (tournament_id);

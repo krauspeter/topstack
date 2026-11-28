@@ -44,6 +44,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Spectator link (Phase 5, AP-7): members share a read-only live view of a
+  running tournament by QR code, share menu or link, valid until 6 am the next
+  morning; creators and admins can revoke it. Without an account the view shows
+  matches with life points and the standings, on TV or a phone held sideways as
+  "Arena" with a QR code to join; Chrome can cast it to Chromecast (#213)
 - Profile pictures (Phase 5, AP-15): pick one of 16 fantasy creatures or upload
   your own PNG or JPEG, cropped to a 256 px circle; admins give players without
   an account a creature. Pictures show on the podium, in standings, match list,

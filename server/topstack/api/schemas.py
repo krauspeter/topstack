@@ -629,3 +629,12 @@ class AvatarBody(BaseModel):
 
 class PlayerAvatarBody(BaseModel):
     preset: str | None = Field(default=None, max_length=40)
+
+
+class SpectatorLinkOut(BaseModel):
+    """Zuschauer-Link eines Turniers (Phase 5, AP-7)."""
+
+    token: str
+    url: str
+    expires_at: datetime
+    can_revoke: bool

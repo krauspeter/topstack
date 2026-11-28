@@ -234,10 +234,11 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-7 · Zuschauer-Link (ca. 3 h) · Branch `feat/p5-spectator`
 
-- [ ] Mitglieder erzeugen für ein laufendes Turnier einen Zuschauer-Link (`invitation.kind = 'spectator'`), gültig bis 6 Uhr am nächsten Morgen
-- [ ] Öffentliche, nur lesende Live-Ansicht ohne Anmeldung: Tabelle, laufende Matches, Lebenspunkte; keine Profile, keine Knöpfe
-- [ ] WebSocket-Thema `tournament:<id>` auch für Zuschauer-Token, nur lesend
-- [ ] Tests: abgelaufener Link, Schreibversuch mit Zuschauer-Token, QR-Code
+- [x] Mitglieder erzeugen für ein laufendes Turnier einen Zuschauer-Link (eigene Tabelle `spectator_link`, ADR-0022), gültig bis 6 Uhr am nächsten Morgen; Ersteller und Admins sperren ihn
+- [x] Öffentliche, nur lesende Live-Ansicht ohne Anmeldung: Tabelle, laufende Matches, Lebenspunkte; keine Profile, keine Knöpfe, nur Wesen statt Fotos; quer und am Fernseher als „Arena“
+- [x] WebSocket-Thema `tournament:<id>` auch für Zuschauer-Token, nur lesend
+- [x] Teilen per QR-Code, Teilen-Menü, Kopieren und „Auf Fernseher zeigen“ (Chromecast über Chrome, sonst Anleitung)
+- [x] Tests: abgelaufener und gesperrter Link, Schreibversuch ohne Sitzung, Rechte, WebSocket, Ablauf um 6 Uhr inkl. Zeitumstellung, E2E Teilen und Ansicht
 
 **Fertig, wenn:** Ein Handy ohne Konto verfolgt das Turnier live über den Link.
 
@@ -414,6 +415,15 @@ Befragung vom 27.11.2026:
 | F28 | Leere Zustände | Mit nächstem Schritt, kein Onboarding |
 | F29 | Prüfung | Screenshots im PR und visuelle Regressionstests |
 | F30 | Tonfall | Du, freundlich-knapp |
+
+**Zuschauer-Link** (Befragung vom 28.11.2026, AP-7, [ADR-0022](../adr/0022-zuschauer-link.md)):
+
+| Nr. | Frage | Entscheidung |
+| --- | --- | --- |
+| Z1 | Wo läuft die Ansicht? | Handy und Fernseher; am Fernseher Entwurf A „Arena“ (Matches links groß, Tabelle rechts) |
+| Z2 | Profilbilder für Zuschauer? | Nur Wesen, keine hochgeladenen Fotos |
+| Z3 | Wie wird geteilt? | QR-Code, Teilen-Menü, Streamen vom Handy auf ein kompatibles Gerät |
+| Z4 | Vorzeitig sperren? | Ja, Ersteller und Admins |
 
 Aus der Roadmap übernommen (Befragung vom 22.11.2026): höchstens 5 Gruppen pro Nutzer, mehrere Admins, alle Mitglieder laden ein, Links 7 Tage, persönliche Links einmalig, Archivieren und Löschen mit 30 Tagen, Regeln ab der nächsten Saison, Zuschauer ohne Profile, zuletzt genutzte Gruppe mit Umschalter.
 
