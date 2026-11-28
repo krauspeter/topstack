@@ -378,3 +378,25 @@ jobs:
             success|skipped) exit 0 ;;
             *) echo "::error::Image-Builds nicht erfolgreich ($RESULT)"; exit 1 ;;
           esac
+
+  alles-gruen:
+    # Einziger Pflicht-Check im Branch-Schutz von main: grün nur, wenn kein Job dieser CI fehlschlug
+    # oder abgebrochen wurde. Übersprungen (z. B. Firmware, wenn sich nichts an ihr änderte) zählt
+    # als in Ordnung. Ein neuer Job in dieser Datei gehört in die Liste unter „needs“, sonst bremst
+    # er den Merge nicht. Prüfungen außerhalb dieser Datei zählen nicht mit.
+    name: alles-gruen
+    needs: [changes, app, server, schema, firmware, smoke, images, images-result]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ergebnisse aller Jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "$RESULTS" | grep -E '"[a-z-]+": \{|"result"' || true
+          if [ "$FAILED" = "true" ]; then
+            echo "::error::Mindestens ein Job ist rot oder abgebrochen, der PR darf nicht gemergt werden."
+            exit 1
+          fi
+          echo "Alle Jobs grün oder zu Recht übersprungen."

@@ -15,6 +15,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Changed
 
+- CI has a summary check "alles-gruen" that fails when any CI job failed or
+  was cancelled; it is meant as the single required check on main (#212)
 - Feedback from beta.topstack.win becomes a GitHub issue too, labelled "beta"
   and titled "[Beta] …", once the staging .env has the token (#201)
 
