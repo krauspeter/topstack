@@ -509,6 +509,9 @@ test('Spieler hinzufügen passt auf ein schmales Handy (360 px)', async ({ page 
 
 test('Zuschauer-Link: QR-Code zeigen und sperren', async ({ page }) => {
   await mockBase(page);
+  await page.addInitScript(() => {
+    delete (window as unknown as { PresentationRequest?: unknown }).PresentationRequest;
+  });
   await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, runningState()));
   const calls: string[] = [];
   await page.route(`**/api/v1/tournaments/${TID}/spectator-link`, (route) => {
@@ -532,9 +535,13 @@ test('Zuschauer-Link: QR-Code zeigen und sperren', async ({ page }) => {
   await expect(share.getByText('Gültig bis morgen 06:00. Ohne Anmeldung, nur ansehen.')).toBeVisible();
   await expect(share.getByText('https://topstack.win/zuschauen/zuschau123')).toBeVisible();
 
-  // Ohne Chromecast: Anleitung für Fernseher
+  // Browser ohne Streamen: sagt es und zeigt die anderen Wege
   await share.getByRole('button', { name: 'Auf Fernseher zeigen' }).click();
-  await expect(share.getByRole('note', { name: 'Auf den Fernseher bringen' })).toContainText('Bildschirmsynchronisierung');
+  await expect(share.getByTestId('cast-result')).toHaveText('Dieser Browser kann nicht direkt streamen. Nimm einen der Wege unten.');
+  const help = share.getByRole('note', { name: 'Auf den Fernseher bringen' });
+  await expect(help).toContainText('„Streamen …“');
+  await expect(help).toContainText('„Bildschirm übertragen“');
+  await expect(help).toContainText('Bildschirmsynchronisierung');
 
   await share.getByRole('button', { name: 'Link sperren' }).click();
   await share.getByRole('button', { name: 'Sperren', exact: true }).click();
@@ -612,4 +619,35 @@ test('Bildschirm bleibt im Turnier an, Hinweis wenn das Handy nicht will (AP-13)
   await page.goto(`/turnier/${TID}`);
   await expect(page.getByTestId('wake-refused')).toContainText('Dein Handy lässt den Bildschirm hier nicht an.');
   expect(asked).toBeGreaterThan(0);
+});
+
+test('Auf Fernseher zeigen: kein Fernseher gefunden, dann läuft es', async ({ page }) => {
+  await mockBase(page);
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, runningState()));
+  await page.route(`**/api/v1/tournaments/${TID}/spectator-link`, (route) =>
+    json(route, 201, { token: 'zuschau123', url: 'https://topstack.win/zuschauen/zuschau123', expires_at: '2026-12-29T05:00:00Z', can_revoke: false }),
+  );
+  // Nachgebautes Chrome: erst findet es keinen Fernseher, beim zweiten Mal startet es
+  await page.addInitScript(() => {
+    let calls = 0;
+    class FakeRequest {
+      constructor(readonly urls: string[]) {}
+      start() {
+        calls += 1;
+        (window as unknown as { castUrls: string[] }).castUrls = this.urls;
+        return calls === 1 ? Promise.reject(Object.assign(new Error('Kein Gerät'), { name: 'NotFoundError' })) : Promise.resolve({});
+      }
+    }
+    (window as unknown as { PresentationRequest: unknown }).PresentationRequest = FakeRequest;
+  });
+  await page.goto(`/turnier/${TID}`);
+  await page.getByRole('button', { name: 'Zuschauer-Link' }).click();
+  const share = page.getByRole('region', { name: 'Zuschauer-Link' });
+  await share.getByRole('button', { name: 'Auf Fernseher zeigen' }).click();
+  await expect(share.getByTestId('cast-result')).toContainText('Kein Fernseher gefunden.');
+  await expect(share.getByRole('note', { name: 'Auf den Fernseher bringen' })).toBeVisible();
+  await share.getByRole('button', { name: 'Auf Fernseher zeigen' }).click();
+  await expect(share.getByTestId('cast-result')).toHaveText('Läuft auf dem Fernseher.');
+  await expect(share.getByRole('note', { name: 'Auf den Fernseher bringen' })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { castUrls: string[] }).castUrls)).toEqual(['https://topstack.win/zuschauen/zuschau123']);
 });
