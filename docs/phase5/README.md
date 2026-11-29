@@ -246,10 +246,10 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-8 · Release v1.1.0 und Gate G5 (ca. 2 h)
 
-- [ ] `v1.1.0-rc.1` auf Beta, Testturnier in zwei Gruppen
-- [ ] „Was ist neu“ für v1.1.0
-- [ ] Release `v1.1.0`, Produktion holt es selbst
-- [ ] Abnahme G5 (geteilt, E9): Testgruppe mit zwei Testkonten spielt ein Turnier und sieht nichts von der „Draft-Runde“, die „Draft-Runde“ sieht nichts von ihr; danach die Testgruppe archivieren
+- [x] `v1.1.0-rc.1` auf Beta (28.11.2026, #217); Testturnier in zwei Gruppen verschoben (E10)
+- [x] „Was ist neu“ für v1.1.0
+- [x] Release `v1.1.0` (29.11.2026), Produktion holt es selbst
+- [ ] Abnahme G5 (geteilt, E9, verschoben nach E10): Testgruppe mit zwei Testkonten spielt ein Turnier und sieht nichts von der „Draft-Runde“, die „Draft-Runde“ sieht nichts von ihr; danach die Testgruppe archivieren
 - [ ] Abnahme G5, Teil Altdaten: Altdaten in der Produktion (AP-4), nach dem Import
 
 **Fertig, wenn:** G5 ist abgenommen.
@@ -387,6 +387,7 @@ Befragung vom 27.11.2026:
 | E7 | Wie läuft der Import? | In der App für Admins: CSV mit Vorschau und Rücknahme, Formular für einzelne Turniere |
 | E8 | Backlog auf GitHub? | Komplett aufräumen: Doppelte schließen, Meilensteine nach Versionsplan, ein Issue pro Arbeitspaket |
 | E9 | Gate G5, wenn die Altdaten erst in einigen Wochen kommen (28.11.2026) | G5 wird geteilt: Teil „zweite Gruppe“ mit dem Release v1.1.0 abnehmen, Teil „Altdaten in der Produktion“ nach dem Import. v1.1.0 wartet nicht auf die Altdaten, der Import ist enthalten |
+| E10 | Testturnier in zwei Gruppen vor v1.1.0? (29.11.2026) | Verschoben: Es gibt nur die „Draft-Runde“, die Trennung der Gruppen prüfen die API-Tests je Rolle. Der Teil „zweite Gruppe“ von G5 wird abgenommen, sobald eine zweite Gruppe startet. v1.1.0 geht ohne ihn in die Produktion |
 
 **Frontend-Design** (Befragung vom 28.11.2026, 30 Fragen, festgehalten in [ADR-0020](../adr/0020-frontend-design.md)):
 

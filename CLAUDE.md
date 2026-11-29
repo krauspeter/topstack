@@ -2,7 +2,7 @@
 
 TopStack ist eine selbst gehostete App für eine Magic-the-Gathering-Spielgruppe: Life-Tracker im Spiel (offline-fähige PWA), Draft-Turniere mit Live-Ansicht und eine dauerhafte Rangliste. Später kommen weitere Formate, KI und ein eigenes Steuergerät (ESP32) dazu. Das Repo ist öffentlich und Teil von Peters Portfolio.
 
-Stand dieser Datei: 27.11.2026. **v1.0.1 läuft in der Produktion, Phase 4 ist abgeschlossen. Phase 5 (v1.1: Gruppen & Altdaten) läuft ab 28.11.2026, Plan in [`docs/phase5/README.md`](docs/phase5/README.md).** Plan, Anforderungen und alle Festlegungen für die kommenden Phasen stehen in [`docs/roadmap.md`](docs/roadmap.md).
+Stand dieser Datei: 29.11.2026. **v1.1.0 geht in die Produktion (Gruppen, Elo, Duelle, Profilbilder, Zuschauer-Link, Ruhe im Match). Phase 5 läuft weiter mit v1.1.1 (Awards, Teilen-Bild, Tisch-Modus) und den Altdaten, Plan in [`docs/phase5/README.md`](docs/phase5/README.md).** Plan, Anforderungen und alle Festlegungen für die kommenden Phasen stehen in [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Mit wem du arbeitest
 
@@ -29,7 +29,7 @@ Peter ist Product Owner, Entwickler und Betreiber in einer Person. Er hat einen 
 | Ordner | Inhalt |
 | --- | --- |
 | `app/` | PWA: React 18, TypeScript, Vite, vite-plugin-pwa, Dexie (IndexedDB), Vitest, Playwright. Fachlogik ohne React in `app/src/domain/`, Bildschirme in `app/src/screens/`, API-Typen in `app/src/api/types.ts`, „Was ist neu“ in `app/src/whatsNew.ts` |
-| `server/` | API: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, pytest, Ruff. Fachlogik ohne Framework in `server/topstack/domain/`, Abläufe in `services/`, HTTP in `api/`, Modelle in `db/models.py`, Migrationen in `server/migrations/versions/` (aktuell bis `0004`), Betreiber-Skripte in `topstack/scripts/` |
+| `server/` | API: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, pytest, Ruff. Fachlogik ohne Framework in `server/topstack/domain/`, Abläufe in `services/`, HTTP in `api/`, Modelle in `db/models.py`, Migrationen in `server/migrations/versions/` (aktuell bis `0010`), Betreiber-Skripte in `topstack/scripts/` |
 | `infra/` | Docker Compose (`docker-compose.yml` Produktion, `docker-compose.staging.yml` Beta), Caddy, Backup-Image, Betriebsskripte in `infra/ops/` (`deploy.sh`, `backup.sh`, `restore.sh`, `admin.sh`, `install-timers.sh`) |
 | `firmware/` | ESP32-Grundgerüst (PlatformIO, Unity-Tests) für v3.0 |
 | `docs/` | `roadmap.md`, Pläne je Phase (`phase3/`, `phase4/`), ADRs (`adr/`), `architektur.md`, `datenmodell.md`, `schnittstellen.md`, `schema.sql` (muss zur migrierten Datenbank passen, die CI vergleicht) |
