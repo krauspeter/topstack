@@ -10,8 +10,9 @@ interface Props {
   onNewMatch(): void;
   onSeating(): void;
   onLogin(): void;
-  onTournaments(): void;
-  onLeaderboard(): void;
+  /** Seit Phase 6 (AP-1) über die Tab-Leiste; bleibt für ältere Aufrufer. */
+  onTournaments?(): void;
+  onLeaderboard?(): void;
   onProfile(): void;
   onFeedback(): void;
   onOpenTournament(id: string): void;
@@ -25,15 +26,12 @@ export function Home({
   onSeating,
   onLogin,
   onProfile,
-  onTournaments,
-  onLeaderboard,
   onFeedback,
   onOpenTournament,
   onRetry,
 }: Props) {
   const me = account.status === 'signed-in' ? account.me : null;
   const { cards, reload } = useHomeCards(me);
-  const inGroup = me !== null && me.groups.length > 0;
   // Gold (ADR-0011): im laufenden Turnier gehört es der Karte, sonst dem freien Match
   const matchPrimary = !cards.some((c) => c.hot || c.primary);
 
@@ -57,14 +55,7 @@ export function Home({
           <button className={matchPrimary ? 'btn primary big' : 'btn big'} onClick={onNewMatch}>
             Freies Match
           </button>
-          <div className="nav-pair">
-            <button className="btn big" onClick={onLeaderboard}>
-              Rangliste
-            </button>
-            <button className="btn big" onClick={onTournaments}>
-              Turniere
-            </button>
-          </div>
+          {/* Rangliste und Turniere sind seit Phase 6 (AP-1) in der Tab-Leiste */}
         </nav>
 
         <Footer account={account} onLogin={onLogin} onProfile={onProfile} onFeedback={onFeedback} onRetry={onRetry} />
@@ -89,16 +80,7 @@ export function Home({
         <button className="btn primary big" onClick={onNewMatch}>
           Freies Match
         </button>
-        {inGroup && (
-          <>
-            <button className="btn big" onClick={onTournaments}>
-              Turnier
-            </button>
-            <button className="btn big" onClick={onLeaderboard}>
-              Rangliste
-            </button>
-          </>
-        )}
+        {/* Angemeldet in einer Gruppe: Turnier und Rangliste in der Tab-Leiste (Phase 6, AP-1) */}
         <button className="btn big" onClick={onSeating}>
           Draftplätze auslosen
         </button>

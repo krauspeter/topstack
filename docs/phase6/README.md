@@ -81,11 +81,11 @@ AP-1 und AP-2 laufen unabhängig. Die Ausgaben hängen am Spieleabend, den AP-2 
 
 ### AP-1 · Untere Tab-Leiste (ca. 5 h) · Branch `feat/p6-tabbar`
 
-- [ ] Entwurf als Artifact, Peter wählt
-- [ ] Reiter Start, Termine, Turnier, Rangliste, Profil; Badge bei offener Umfrage ohne eigene Stimme
-- [ ] Im Life-Tracker, Tisch-Modus und Zuschauer-Link keine Leiste; Sicherheitsabstand unten (iPhone)
-- [ ] Startseite entschlacken, Zurück-Knöpfe wo die Leiste sie ersetzt
-- [ ] E2E: Navigation per Leiste, Leiste fehlt im Tracker
+- [x] Entwurf als Artifact, Peter wählt: A „Fünf gleiche Reiter“ (29.11.2026)
+- [x] Reiter Start, Termine, Turnier, Rangliste, Profil (#229); offen: Punkt an „Termine“ bei offener Umfrage ohne eigene Stimme (mit AP-3)
+- [x] Im Life-Tracker, Tisch-Modus und Zuschauer-Link keine Leiste, ohne Anmeldung auch nicht; Sicherheitsabstand unten (iPhone) (#229)
+- [x] Startseite entschlackt: Knöpfe „Rangliste“ und „Turnier“ fallen weg (#229); die „Zurück“-Knöpfe der Seiten bleiben vorerst
+- [x] E2E: Navigation per Leiste, Leiste fehlt beim Freien Match und ohne Anmeldung (TC-184) (#229)
 
 **Fertig, wenn:** Alle Hauptbereiche sind mit einem Tipp erreichbar, und der Tracker bleibt ohne Leiste.
 
