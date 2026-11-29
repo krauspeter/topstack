@@ -15,6 +15,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Table mode with arena stats (Phase 5, AP-11): members open "Tisch-Modus"
+  for a TV or tablet, the same arena as the spectator link; it shows the round
+  clock, the time left per match, a curve of the running game, the head-to-head
+  record and Elo of each pairing and an award ticker, the seating before round 1
+  and stays on, with a fullscreen button (#224)
 - Share image and life curve (Phase 5, AP-10): "Bild teilen" under the award
   ceremony draws a 1080 x 1350 picture in the phone (set, date, podium with
   profile pictures, up to four awards) and hands it to the share menu, or

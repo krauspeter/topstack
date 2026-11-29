@@ -392,12 +392,41 @@ test('Teilen-Bild', async ({ page }) => {
 
 test('Zuschauer: Arena am Fernseher', async ({ page }) => {
   const t = liveTournament();
+  const ago = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
   const view = {
     ...t,
     actions: [],
     my_player_id: null,
     entries: t.entries.map((e) => ({ ...e, is_me: false })),
-    rounds: t.rounds.map((r) => ({ ...r, matches: r.matches.map((m) => ({ ...m, mine: false, can_report: false })) })),
+    rounds: t.rounds.map((r) => ({
+      ...r,
+      started_at: r.number === 2 ? ago(27) : null,
+      matches: r.matches.map((m) => ({
+        ...m,
+        mine: false,
+        can_report: false,
+        ...(m.id === 'm3'
+          ? {
+              started_at: ago(44),
+              time_limit_min: 50,
+              curve: [[0, 20, 20], [140, 17, 20], [260, 17, 16], [400, 9, 16], [520, 8, 14]],
+              duel: { wins_a: 3, wins_b: 5, draws: 0, elo_a: 1012, elo_b: 1084 },
+            }
+          : m.id === 'm4'
+            ? {
+                started_at: ago(20),
+                time_limit_min: 50,
+                curve: [[0, 20, 20], [200, 20, 15], [330, 20, 11]],
+                duel: { wins_a: 0, wins_b: 0, draws: 0, elo_a: 998, elo_b: 1031 },
+              }
+            : {}),
+      })),
+    })),
+    ticker: [
+      { kind: 'unbeaten', names: ['Anna', 'Dana'], details: {}, possible: false },
+      { kind: 'blitz', names: ['Dana'], details: { seconds: 425 }, possible: false },
+      { kind: 'hammer', names: ['Eli'], details: { amount: 9 }, possible: false },
+    ],
   };
   await page.route('**/api/v1/spectate/zuschau', (route) => json(route, view));
   await page.routeWebSocket('**/ws**', () => undefined);

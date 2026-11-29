@@ -90,6 +90,28 @@ export interface MatchInfo {
   game_no: number | null;
   life_a: number | null;
   life_b: number | null;
+  /** Arena (AP-11): Start und Zeitlimit des Matches, Kurve des laufenden Spiels, Duell-Bilanz. */
+  started_at?: string | null;
+  time_limit_min?: number | null;
+  curve?: [number, number, number][] | null;
+  duel?: DuelInfo | null;
+}
+
+/** Bilanz der Paarung in der Gruppe bisher und Elo beider (AP-11). */
+export interface DuelInfo {
+  wins_a: number;
+  wins_b: number;
+  draws: number;
+  elo_a?: number | null;
+  elo_b?: number | null;
+}
+
+/** Award-Ticker während des Turniers (AP-11). */
+export interface TickerItem {
+  kind: string;
+  names: string[];
+  details: Record<string, unknown>;
+  possible: boolean;
 }
 
 /** Pause-Ansicht: nächster Gegner und meine Bilanz gegen ihn in der Gruppe. */
@@ -107,6 +129,7 @@ export interface RoundInfo {
   status: 'planned' | 'running' | 'finished';
   bye: string | null;
   matches: MatchInfo[];
+  started_at?: string | null;
 }
 
 export interface Standing {
@@ -197,6 +220,8 @@ export interface Tournament {
   awards?: AwardInfo[];
   /** Abstimmung „Spieler des Abends“ nach dem Abschluss (AP-9). */
   vote?: VoteInfo | null;
+  /** Award-Ticker während des Turniers (AP-11). */
+  ticker?: TickerItem[];
   /** Aus den Altdaten (AP-4). */
   imported?: boolean;
 }
