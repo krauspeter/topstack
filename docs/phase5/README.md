@@ -207,6 +207,7 @@ Anlass: Beta hing auf PC und Handy tagelang auf Update #164, weil Cloudflare Acc
 **Prüfung**
 
 - [x] E2E „veraltete App“ und „Access abgelaufen“ (TC-163, TC-164, TC-166); E2E-Builds tragen Update #100 (`vite --mode e2e`)
+- [x] Nachtrag 29.11.2026: Rückweg von Cloudflare Access (`/cdn-cgi/`) am Service Worker vorbei, sonst blieb man auf Beta abgemeldet; E2E mit echtem Service Worker (#218)
 - [x] Smoke-Test in der CI: `sw.js`, `index.html`, `/assets` im Staging-Stack mit den erwarteten Cache-Headern (TC-165)
 - [x] Anleitung in `docs/phase3/heimserver.md`, Abschnitt „Access nur vor der API“ (Access-Pfade, Monitor)
 

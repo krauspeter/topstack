@@ -13,6 +13,12 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Fixed
+
+- Beta: signing in again at Cloudflare did nothing, because the service worker
+  answered Cloudflare's return address /cdn-cgi/access/authorized with the
+  cached app, so the sign-in cookie was never set; it now goes to the network (#218)
+
 ## [1.1.0-rc.1] - 2026-11-28
 
 ### Changed
