@@ -7,6 +7,12 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.1.1': [
+    'Awards: Nach jedem Turnier gibt es Medaillen wie Phönix, Blitzsieg oder Dampfhammer, dazu wählt ihr den Spieler des Abends.',
+    'Im Profil zeigt ein Regal deine Awards und wer „Bester der letzten 3 Drafts“ ist.',
+    '„Bild teilen“ macht aus der Siegerehrung ein Bild für WhatsApp.',
+    'Tisch-Modus: Turnier groß auf Fernseher oder Tablet, mit Lebenspunkte-Kurve und Duell-Bilanz.',
+  ],
   '1.1.0': [
     'Profilbilder: Such dir im Profil ein Fantasy-Wesen aus oder lade ein eigenes Bild hoch.',
     'Rangliste mit Elo und „Duelle“: deine Bilanz gegen jeden Gegner, samt Angstgegner.',

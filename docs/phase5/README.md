@@ -293,8 +293,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-12 · Release v1.1.1 (ca. 1 h)
 
-- [ ] „Was ist neu“, Release `v1.1.1`
-- [ ] Roadmap und Plan auf „abgeschlossen“
+- [x] „Was ist neu“, Release `v1.1.1` (29.11.2026)
+- [ ] Roadmap und Plan auf „abgeschlossen“, sobald die offenen Punkte erledigt sind: Altdaten in der Produktion (AP-4, G5 Teil Altdaten), Testturnier in zwei Gruppen (G5 Teil zweite Gruppe, E10)
 
 **Fertig, wenn:** v1.1.1 läuft in der Produktion.
 
