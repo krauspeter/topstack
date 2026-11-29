@@ -234,6 +234,10 @@ class GroupRules(Base):
     match_time_limit_min: Mapped[int | None] = mapped_column(Integer)
     extra_turns: Mapped[int] = mapped_column(Integer, nullable=False, server_default="5")
     boosters_per_player: Mapped[int] = mapped_column(Integer, nullable=False, server_default="3")
+    # Abgeschaltete Awards der Gruppe (Phase 5, AP-9)
+    awards_off: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'")
+    )
 
 
 class Membership(Base):
@@ -518,7 +522,9 @@ class Award(Base):
         Uuid, fk("play_group.id", "CASCADE"), nullable=False
     )
     # NULL = Langzeit-Erfolg
-    tournament_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("tournament.id", "CASCADE"))
+    tournament_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, fk("tournament.id", "CASCADE"), index=True
+    )
     player_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("player.id", "CASCADE"), nullable=False)
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     details: Mapped[dict[str, Any]] = mapped_column(

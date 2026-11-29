@@ -10,6 +10,7 @@ from topstack.api.deps import CurrentUser, Db
 from topstack.api.problems import problem
 from topstack.api.schemas import (
     DeletedGroupOut,
+    GroupAwardsBody,
     GroupCreate,
     GroupImage,
     GroupOut,
@@ -25,6 +26,7 @@ from topstack.api.schemas import (
 )
 from topstack.db.models import AppUser, Player
 from topstack.db.repo import groups as repo
+from topstack.domain import awards as award_rules
 from topstack.domain.groups import PURGE_AFTER, InvalidRules, Permission
 from topstack.services import avatars, feedback, players
 from topstack.services import groups as svc
@@ -62,6 +64,7 @@ async def group_out(db: Db, a: svc.Access) -> GroupOut:
         can_invite=a.can(Permission.INVITE),
         can_play=a.can(Permission.PLAY),
         can_view_profiles=a.can(Permission.VIEW_PROFILES),
+        awards_off=list(rules.awards_off) if rules else [],
     )
 
 
@@ -313,3 +316,25 @@ async def put_player_avatar(
     except avatars.InvalidAvatar as exc:
         raise problem(422, str(exc)) from None
     await db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Awards an- und abschalten (Phase 5, AP-9)
+# ---------------------------------------------------------------------------
+
+
+@router.put("/groups/{gid}/awards")
+async def set_awards(gid: uuid.UUID, body: GroupAwardsBody, user: CurrentUser, db: Db) -> GroupOut:
+    """Admins schalten einzelne Awards ab; gilt ab dem nächsten Turnierabschluss."""
+    a = await _access(db, gid, user)
+    async with errors():
+        a.require(Permission.MANAGE)
+    unknown = sorted(set(body.off) - set(award_rules.KINDS))
+    if unknown:
+        raise problem(422, "Unbekannte Awards: " + ", ".join(unknown))
+    rules = await repo.get_rules(db, gid)
+    if rules is None:
+        raise problem(404, "Gruppe nicht gefunden.")
+    rules.awards_off = sorted(set(body.off))
+    await db.commit()
+    return await group_out(db, a)

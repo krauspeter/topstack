@@ -8,6 +8,7 @@ import { type ColorChoice, normalizeColors } from '../../domain/colors';
 import { choiceSurface } from '../../theme';
 import { ManaPips } from '../ManaPips';
 import { Avatar } from '../../Avatar';
+import { AwardsOfTheNight } from './Awards';
 import { configFromTracker, defaultSide, fromApi } from '../../domain/remote';
 import { bestOf, matchResults } from '../../domain/activeGroup';
 
@@ -51,7 +52,7 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
 
   return (
     <>
-      {finished && <Ceremony standings={t.standings} entries={t.entries} />}
+      {finished && <Ceremony standings={t.standings} entries={t.entries} awards={t.awards} />}
 
       {t.status === 'paused' && (
         <section className="card">
@@ -539,7 +540,15 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
  * nacheinander (3., 2., 1.), danach fällt Konfetti in den Deckfarben des Siegers. Mit
  * „Bewegung reduzieren“ des Systems steht alles sofort still da.
  */
-export function Ceremony({ standings, entries }: { standings: Standing[]; entries: Tournament['entries'] }) {
+export function Ceremony({
+  standings,
+  entries,
+  awards = [],
+}: {
+  standings: Standing[];
+  entries: Tournament['entries'];
+  awards?: Tournament['awards'];
+}) {
   const place = (s: Standing) => s.final_place ?? s.rank;
   const podium = standings.filter((s) => place(s) <= 3).sort((a, b) => place(a) - place(b));
   const colorsOf = (id: string) => entries.find((e) => e.player_id === id)?.colors ?? null;
@@ -570,7 +579,7 @@ export function Ceremony({ standings, entries }: { standings: Standing[]; entrie
         <path d="M18 8h28v10a14 14 0 0 1-28 0zM18 12H8a10 10 0 0 0 10 12M46 12h10a10 10 0 0 1-10 12M28 32h8v12h-8zM20 50h24v6H20z" />
       </svg>
       <h2>Siegerehrung</h2>
-      <ol className="podium">
+      <ol className="podium" aria-label="Podest">
         {podium.map((s) => {
           const colors = colorsOf(s.player_id);
           return (
@@ -595,6 +604,7 @@ export function Ceremony({ standings, entries }: { standings: Standing[]; entrie
           );
         })}
       </ol>
+      <AwardsOfTheNight awards={awards ?? []} entries={entries} />
     </section>
   );
 }

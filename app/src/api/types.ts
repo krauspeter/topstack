@@ -149,6 +149,15 @@ export interface Entry {
   is_me: boolean;
 }
 
+/** Award eines Turniers (Phase 5, AP-9); `details` je nach Art, Spieler als Namen. */
+export interface AwardInfo {
+  kind: string;
+  player_id: string;
+  display_name: string;
+  avatar?: string | null;
+  details: Record<string, unknown>;
+}
+
 export interface Tournament {
   id: string;
   group_id: string;
@@ -174,6 +183,8 @@ export interface Tournament {
   finished_at?: string | null;
   /** Gültige Regeln des Turniers (Phase 5, AP-3); `custom` nennt, was vom Gruppenstandard abweicht. */
   rules?: TournamentRules;
+  /** Awards nach dem Abschluss (Phase 5, AP-9). */
+  awards?: AwardInfo[];
   /** Aus den Altdaten (AP-4). */
   imported?: boolean;
 }
@@ -376,6 +387,8 @@ export interface GroupDetail {
   can_invite: boolean;
   can_play: boolean;
   can_view_profiles: boolean;
+  /** Abgeschaltete Awards (AP-9). */
+  awards_off?: string[];
 }
 
 export interface GroupRulesChanged {

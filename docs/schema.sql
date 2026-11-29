@@ -99,7 +99,8 @@ CREATE TABLE group_rules (
     games_to_win          int NOT NULL DEFAULT 2,            -- Best-of-3
     match_time_limit_min  int,                               -- NULL = aus
     extra_turns           int NOT NULL DEFAULT 5,
-    boosters_per_player   int NOT NULL DEFAULT 3
+    boosters_per_player   int NOT NULL DEFAULT 3,
+    awards_off            text[] NOT NULL DEFAULT '{}'      -- abgeschaltete Awards (AP-9)
 );
 
 CREATE TABLE membership (
@@ -294,6 +295,7 @@ CREATE TABLE award (
     details        jsonb NOT NULL DEFAULT '{}',
     awarded_at     timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX award_tournament_id_idx ON award (tournament_id);
 
 -- ---------------------------------------------------------------------------
 -- Benachrichtigungen

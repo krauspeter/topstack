@@ -412,6 +412,11 @@ test('Siegerehrung nach dem Abschluss', async ({ page }) => {
       done('p-chris', 'Christopher', 2, 3, 3),
       done('p-ben', 'Sebastian', 3, 0, 1),
     ],
+    awards: [
+      { kind: 'phoenix', player_id: ME_PLAYER, display_name: 'Maximilian', details: { low: 3 } },
+      { kind: 'marathon', player_id: 'p-chris', display_name: 'Christopher', details: { seconds: 2460, with: 'Sebastian' } },
+      { kind: 'marathon', player_id: 'p-ben', display_name: 'Sebastian', details: { seconds: 2460, with: 'Christopher' } },
+    ],
   });
   await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, state));
   // Schmales Handy und lange Namen (Feedback #203)
@@ -419,19 +424,25 @@ test('Siegerehrung nach dem Abschluss', async ({ page }) => {
   await page.goto(`/turnier/${TID}`);
   const ceremony = page.getByTestId('ceremony');
   await expect(ceremony.getByRole('heading', { name: 'Siegerehrung' })).toBeVisible();
-  await expect(ceremony.getByRole('listitem')).toHaveCount(3);
-  await expect(ceremony.getByRole('listitem').first()).toContainText('Maximilian');
+  const podium = ceremony.getByRole('list', { name: 'Podest' });
+  await expect(podium.getByRole('listitem')).toHaveCount(3);
+  await expect(podium.getByRole('listitem').first()).toContainText('Maximilian');
   // Profilbilder auf dem Podest: Wesen beim Sieger, Initialen bei den anderen (AP-15)
   await expect(ceremony.getByRole('img', { name: 'Maximilian: Drache' })).toBeVisible();
   await expect(ceremony.locator('.avatar.initials')).toHaveCount(2);
   // Namen in Textgröße, nicht in der Größe der Tasten des Life-Trackers (Klasse „step“ kollidierte)
-  const nameSize = await ceremony.getByText('Christopher').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const nameSize = await podium.getByText('Christopher').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
   expect(nameSize).toBeLessThan(20);
-  await expect(ceremony.getByRole('listitem').first()).toContainText('+5');
+  await expect(podium.getByRole('listitem').first()).toContainText('+5');
   // Podest 2-1-3: Platz 1 steht in der Mitte
-  const box = async (i: number) => (await ceremony.getByRole('listitem').nth(i).boundingBox())!.x;
+  const box = async (i: number) => (await podium.getByRole('listitem').nth(i).boundingBox())!.x;
   expect(await box(1)).toBeLessThan(await box(0));
   expect(await box(0)).toBeLessThan(await box(2));
+  // Awards des Abends (AP-9): Medaillen mit Begründung, gleiche Awards zusammengefasst
+  const awards = ceremony.getByRole('region', { name: 'Awards des Abends' });
+  await expect(awards.getByRole('listitem')).toHaveCount(2);
+  await expect(awards.getByRole('listitem', { name: 'Phönix: Maximilian' })).toContainText('von 3 Leben zurück');
+  await expect(awards.getByRole('listitem', { name: 'Marathon: Christopher und Sebastian' })).toContainText('41 min');
   await expect(page.getByRole('heading', { name: 'Endstand' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ergebnis' })).toHaveCount(0);
 });

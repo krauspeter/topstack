@@ -314,3 +314,24 @@ test('Admin gibt einem Spieler ohne Konto ein Wesen als Profilbild (TC-170)', as
   expect(chosen).toEqual({ preset: 'eule' });
   await expect(page.getByRole('img', { name: 'Dana: Eule' })).toBeVisible();
 });
+
+test('Admin schaltet einen Award ab (AP-9)', async ({ page }) => {
+  await mockMe(page, [A]);
+  let group = detail(A, { awards_off: [] });
+  let sent: unknown = null;
+  await page.route(`**/api/v1/groups/${A.id}`, (route) => json(route, group));
+  await page.route(`**/api/v1/groups/${A.id}/members`, (route) => json(route, []));
+  await page.route(`**/api/v1/groups/${A.id}/players`, (route) => json(route, []));
+  await page.route(`**/api/v1/groups/${A.id}/awards`, (route) => {
+    sent = route.request().postDataJSON();
+    group = detail(A, { awards_off: ['unlucky'] });
+    return json(route, group);
+  });
+  await page.goto(`/gruppe/${A.id}`);
+  const awards = page.getByRole('region', { name: 'Awards' });
+  await expect(awards.getByRole('checkbox')).toHaveCount(10);
+  await awards.getByRole('checkbox', { name: 'Pechvogel' }).click();
+  await expect.poll(() => sent).toEqual({ off: ['unlucky'] });
+  await expect(awards.getByRole('checkbox', { name: 'Pechvogel' })).not.toBeChecked();
+  await expect(awards.getByRole('checkbox', { name: 'Phönix' })).toBeChecked();
+});

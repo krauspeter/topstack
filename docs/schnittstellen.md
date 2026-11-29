@@ -80,6 +80,7 @@ Turnier-Antworten enthalten `actions`: was der angemeldete Nutzer im aktuellen S
 | GET | `/guest/{token}` | Öffentlich: Gruppe, Set, ob die Anmeldung offen ist | UC-05 |
 | POST | `/guest/{token}` | Gast tritt mit Namen bei (`{display_name}`), ohne Konto; Antwort mit `claim_url`: persönlicher Link (30 Tage), mit dem er sich ein Profil anlegt und seine Ergebnisse behält | UC-05, UC-18 |
 | GET · POST · DELETE | `/tournaments/{tid}/spectator-link` | Zuschauer-Link (AP-7, ADR-0022): holen (`null`, wenn keiner gilt), anlegen oder den gültigen bekommen (`201`/`200`), sperren (Ersteller, Admin; `204`). Antwort `{token, url, expires_at, can_revoke}`, gültig bis 6 Uhr am nächsten Morgen; App-Seite `/zuschauen/<token>`. Nur Mitglieder, nicht die Zuschauer der Gruppe | F-15 |
+| PUT | `/groups/{gid}/awards` | Abgeschaltete Awards der Gruppe (`{off: [...]}`, Arten wie unten); Antwort ist die Gruppe mit `awards_off`; gilt ab dem nächsten Abschluss (AP-9) | Admin |
 | GET | `/spectate/{token}` | Öffentlich, ohne Anmeldung: Turnierstand wie `GET /tournaments/{tid}`, aber ohne Aktionen, „ich“, nächsten Gegner und Abbruch-Abstimmung, nur Wesen statt Fotos; `404` unbekannt, `410` abgelaufen oder gesperrt | F-15 |
 | POST | `/tournaments/{tid}/seating` | Draftplätze auslosen (erneut = neu auslosen); Antwort enthält `seating.seed` und `seating.draw` für die gleiche Animation auf allen Handys | UC-06 |
 | POST | `/tournaments/{tid}/draft` | Draft beginnen (`seated` → `drafting`) | – |
@@ -219,3 +220,5 @@ Aus der Planung von [Phase 3](phase3/README.md) und ADR-0012 und ADR-0013. Sie w
 - Der WebSocket sendet alle 25 Sekunden `{ "type": "ping" }`; die App antwortet mit `pong`. Bleibt der Ping aus, baut die App neu auf.
 
 Neu in Phase 5, AP-15 (28.11.2026): Profilbilder. Spieler-, Turnier-, Ranglisten- und Duell-Antworten tragen `avatar` (bei Matches `avatar_a`/`avatar_b`): `preset:<wesen>` (eines der 16 Wesen der App), die Adresse eines eigenen Bildes oder `null`; dann zeigt die App Initialen. Spieler mit Konto haben das Bild ihres Kontos in allen Gruppen, Spieler ohne Konto das Wesen, das ein Admin gewählt hat.
+
+Neu in Phase 5, AP-9 (29.11.2026): Awards. Nach dem Abschluss trägt die Turnier-Antwort `awards`: Liste mit `kind` (`phoenix`, `unbeaten`, `tremble`, `blitz`, `marathon`, `hammer`, `lucky`, `unlucky`, `rainbow`, `purist`), `player_id`, `display_name`, `avatar` und `details` (z. B. `low`, `matches`, `seconds`, `amount`, `rolls`, `colors`; Gegner als Namen in `against`, `victim`, `with`). Berechnet beim Abschluss aus Tracker-Ereignissen, Ergebnissen und Farben; Regeln in `server/topstack/domain/awards.py`.

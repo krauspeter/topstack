@@ -36,6 +36,7 @@ from topstack.domain.tournament import (
     missing_colors,
     valid_result,
 )
+from topstack.services import awards
 from topstack.services.tournaments import (
     FOR_OTHERS_KINDS,
     Conflict,
@@ -398,6 +399,7 @@ async def finish(db: AsyncSession, ctx: Context) -> None:
     ctx.tournament.status = Status.FINISHED
     ctx.tournament.finished_at = now()
     await db.flush()
+    await awards.award(db, ctx.tournament)  # Phase 5, AP-9
 
 
 # ---------------------------------------------------------------------------

@@ -325,6 +325,15 @@ test('Siegerehrung', async ({ page }) => {
     actions: [],
     rounds: t.rounds.map((r) => ({ ...r, status: 'finished' })),
     standings: t.standings.map((s, i) => place(s, i + 1, [5, 3, 2, 1, 0][i])),
+    awards: [
+      { kind: 'phoenix', player_id: 'p-dana', display_name: 'Dana', details: { low: 3 } },
+      { kind: 'unbeaten', player_id: 'p-dana', display_name: 'Dana', details: { matches: 3 } },
+      { kind: 'blitz', player_id: ME, display_name: 'Anna', details: { seconds: 372, against: 'Chris' } },
+      { kind: 'marathon', player_id: 'p-ben', display_name: 'Ben', details: { seconds: 2460, with: 'Eli' } },
+      { kind: 'marathon', player_id: 'p-eli', display_name: 'Eli', details: { seconds: 2460, with: 'Ben' } },
+      { kind: 'hammer', player_id: 'p-eli', display_name: 'Eli', details: { amount: 14, victim: 'Ben' } },
+      { kind: 'unlucky', player_id: 'p-chris', display_name: 'Chris', details: { rolls: 4 } },
+    ],
   };
   await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, finished));
   await page.routeWebSocket('**/ws', () => undefined);
@@ -333,6 +342,8 @@ test('Siegerehrung', async ({ page }) => {
   // Das Podest baut sich nacheinander auf; erst das fertige Bild aufnehmen
   await page.waitForTimeout(3000);
   await shoot(page, 'siegerehrung');
+  await page.getByTestId('awards').scrollIntoViewIfNeeded();
+  await page.getByTestId('awards').screenshot({ path: `${OUT}/awards.png` });
 });
 
 test('Zuschauer: Arena am Fernseher', async ({ page }) => {
