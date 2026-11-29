@@ -8,7 +8,7 @@ import { type ColorChoice, normalizeColors } from '../../domain/colors';
 import { choiceSurface } from '../../theme';
 import { ManaPips } from '../ManaPips';
 import { Avatar } from '../../Avatar';
-import { AwardsOfTheNight } from './Awards';
+import { AwardsOfTheNight, VoteCard } from './Awards';
 import { configFromTracker, defaultSide, fromApi } from '../../domain/remote';
 import { bestOf, matchResults } from '../../domain/activeGroup';
 
@@ -52,6 +52,9 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
 
   return (
     <>
+      {finished && t.vote && (
+        <VoteCard vote={t.vote} entries={t.entries} busy={busy} onVote={(id) => void onAct('/vote', 'PUT', { player_id: id })} />
+      )}
       {finished && <Ceremony standings={t.standings} entries={t.entries} awards={t.awards} />}
 
       {t.status === 'paused' && (

@@ -149,6 +149,16 @@ export interface Entry {
   is_me: boolean;
 }
 
+/** Abstimmung „Spieler des Abends“ (Phase 5, AP-9); ohne Zwischenstand. */
+export interface VoteInfo {
+  open: boolean;
+  closes_at: string;
+  eligible: number;
+  voted: number;
+  can_vote: boolean;
+  my_vote: string | null;
+}
+
 /** Award eines Turniers (Phase 5, AP-9); `details` je nach Art, Spieler als Namen. */
 export interface AwardInfo {
   kind: string;
@@ -185,6 +195,8 @@ export interface Tournament {
   rules?: TournamentRules;
   /** Awards nach dem Abschluss (Phase 5, AP-9). */
   awards?: AwardInfo[];
+  /** Abstimmung „Spieler des Abends“ nach dem Abschluss (AP-9). */
+  vote?: VoteInfo | null;
   /** Aus den Altdaten (AP-4). */
   imported?: boolean;
 }

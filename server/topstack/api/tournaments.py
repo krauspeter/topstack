@@ -45,6 +45,8 @@ from topstack.api.schemas import (
     TrackerOut,
     TrackerPlayer,
     TrackerStart,
+    VoteBody,
+    VoteOut,
 )
 from topstack.config import settings
 from topstack.db.models import AppUser, Match, Tournament, TournamentEntry
@@ -52,6 +54,7 @@ from topstack.domain.groups import InvalidRules
 from topstack.domain.tournament import Status, allowed_actions
 from topstack.services import avatars, awards, invitations, notify, rounds, tracker
 from topstack.services import tournaments as svc
+from topstack.services import vote as ballots
 
 router = APIRouter(tags=["Turniere"])
 
@@ -133,6 +136,8 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
 
     vote = await rounds.cancel_vote_state(db, ctx)
     lives = await tracker.live_life(db, [m for m in ov.matches if m.status == "running"])
+    await ballots.settle(db, t)  # Abstimmung vorbei: Award „Spieler des Abends“ vergeben
+    ballot = await ballots.state(db, t, me)
     nxt = await rounds.next_opponent(db, ctx, ov) if playing else None
     return TournamentOut(
         id=t.id,
@@ -209,6 +214,7 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
             )
             for a in (await awards.of_tournament(db, t.id) if ctx.status == Status.FINISHED else [])
         ],
+        vote=VoteOut(**vars(ballot)) if ballot else None,
         rules=TournamentRulesOut(
             games_to_win=r.games_to_win,
             starting_life=r.starting_life,
@@ -745,3 +751,16 @@ async def roll_die(
         await db.commit()
         await live.tournament_changed(tid, "tracker_roll")
         return await tracker_out(db, await svc.load(db, tid, user), mid)
+
+
+# ---------------------------------------------------------------------------
+# Spieler des Abends (Phase 5, AP-9)
+# ---------------------------------------------------------------------------
+
+
+@router.put("/tournaments/{tid}/vote")
+async def cast_vote(tid: uuid.UUID, body: VoteBody, user: CurrentUser, db: Db) -> TournamentOut:
+    """Stimme für den „Spieler des Abends“; ändern geht, solange die Abstimmung läuft."""
+    async with errors():
+        await ballots.cast(db, await svc.load(db, tid, user, lock=True), body.player_id)
+        return await reload(db, tid, user)

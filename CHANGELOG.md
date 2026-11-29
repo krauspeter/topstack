@@ -15,6 +15,10 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- "Spieler des Abends" (Phase 5, AP-9): after a tournament every participant with
+  an account votes once, not for themselves, until 6 am the next morning or until
+  everyone voted; the vote can be changed while it runs, there is no interim
+  count, and the winner gets the award in the ceremony (#221)
 - Awards (Phase 5, AP-9): when a tournament ends, TopStack hands out Phoenix,
   Unbeaten, Close call, Blitz, Marathon, Sledgehammer, Lucky, Unlucky, Rainbow
   and Purist from the tracker events, results and deck colours; the award

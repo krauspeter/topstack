@@ -46,6 +46,7 @@ erDiagram
 - Ereignisart `Gift` und `Commander-Schaden` entfernt (keine Zähler in v1.0). Commander kommt in v2.0 als neue Ereignisart dazu.
 - Neu: Gruppe, Mitgliedschaft mit Rolle, Gruppenregeln, Spieleridentität pro Gruppe, Runde, Korrekturprotokoll, Einladung, Passkeys/Sitzungen, Push, Elo, Award, Terminumfrage.
 - Phase 5, AP-15 (28.11.2026): `app_user.avatar_url` ersetzt durch `avatar` (Schlüssel eines Wesens oder `image`), `avatar_image` (bytea, höchstens 300 kB), `avatar_image_type`, `avatar_updated_at`; `player.avatar` für Spieler ohne Konto (Migration 0008).
+- Phase 5, AP-9 (29.11.2026): neue Tabelle `award_vote` (Stimme je Teilnehmer und Turnier für den „Spieler des Abends“, Migration 0012).
 - Phase 5, AP-9 (29.11.2026): `group_rules.awards_off` (abgeschaltete Awards), Index `award_tournament_id_idx`; `award` wird beim Turnierabschluss gefüllt (Migration 0011).
 - Phase 5, AP-13 (28.11.2026): neue Tabelle `held_push` (Push-Nachrichten, die bis nach dem eigenen Match warten; Migration 0010).
 - Phase 5, AP-7 (28.11.2026): neue Tabelle `spectator_link` (Zuschauer-Link je Turnier, Token im Klartext, `expires_at` 6 Uhr am nächsten Morgen, `revoked_at`; Migration 0009, ADR-0022).

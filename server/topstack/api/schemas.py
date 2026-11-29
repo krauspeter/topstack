@@ -251,6 +251,21 @@ class TournamentRulesOut(BaseModel):
     custom: list[str]  # Schlüssel, die vom Gruppenstandard abweichen
 
 
+class VoteOut(BaseModel):
+    """Abstimmung „Spieler des Abends“; ohne Zwischenstand, bis sie vorbei ist."""
+
+    open: bool
+    closes_at: datetime
+    eligible: int
+    voted: int
+    can_vote: bool
+    my_vote: uuid.UUID | None = None
+
+
+class VoteBody(BaseModel):
+    player_id: uuid.UUID
+
+
 class AwardOut(BaseModel):
     """Award eines Turniers (Phase 5, AP-9); ``details`` je nach Art, Spieler als Namen."""
 
@@ -286,6 +301,7 @@ class TournamentOut(BaseModel):
     rules: TournamentRulesOut | None = None  # gültige Regeln (Phase 5, AP-3)
     imported: bool = False  # aus den Altdaten (AP-4, ADR-0019)
     awards: list[AwardOut] = []  # nach dem Abschluss (Phase 5, AP-9)
+    vote: VoteOut | None = None  # „Spieler des Abends“ (AP-9)
 
 
 class TournamentSummary(BaseModel):

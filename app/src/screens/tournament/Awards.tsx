@@ -1,4 +1,7 @@
-import type { AwardInfo, Entry } from '../../api/types';
+import { useState } from 'react';
+import type { AwardInfo, Entry, VoteInfo } from '../../api/types';
+import { Avatar } from '../../Avatar';
+import { validUntil } from '../../domain/spectator';
 import { AWARD_NAMES, awardReason, coinColor, groupAwards, names } from '../../domain/awards';
 
 /** Linien-Icons der Awards (eigene Zeichnung, Entwurf vom 29.11.2026), in currentColor. */
@@ -60,6 +63,71 @@ export function AwardsOfTheNight({ awards, entries }: { awards: readonly AwardIn
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/**
+ * Abstimmung „Spieler des Abends“ (AP-9): eine Stimme, nicht für sich selbst, änderbar bis
+ * 6 Uhr. Gold nur auf „stimmen“, solange die Auswahl noch nicht abgegeben ist.
+ */
+export function VoteCard({
+  vote,
+  entries,
+  busy,
+  onVote,
+}: {
+  vote: VoteInfo;
+  entries: readonly Entry[];
+  busy: boolean;
+  onVote(playerId: string): void;
+}) {
+  const [choice, setChoice] = useState<string | null>(vote.my_vote);
+  if (!vote.open) return null;
+  const others = entries.filter((e) => e.status === 'accepted' && !e.is_me);
+  const chosen = others.find((e) => e.player_id === choice) ?? null;
+  const mine = others.find((e) => e.player_id === vote.my_vote) ?? null;
+  const progress = `${vote.voted} von ${vote.eligible} haben abgestimmt.`;
+  if (!vote.can_vote) {
+    return (
+      <p className="muted small" data-testid="vote-progress">
+        Abstimmung „Spieler des Abends“ läuft {validUntil(vote.closes_at)}. {progress}
+      </p>
+    );
+  }
+  return (
+    <section className="card stack vote-card" aria-label="Spieler des Abends">
+      <div className="vote-head">
+        <AwardCoin kind="player_of_the_night" size={40} />
+        <h2>Spieler des Abends</h2>
+      </div>
+      <p className="muted small">
+        Eine Stimme, nicht für dich selbst. Läuft {validUntil(vote.closes_at)}, danach steht es in der Siegerehrung.
+      </p>
+      <div className="vote-grid" role="radiogroup" aria-label="Wen wählst du?">
+        {others.map((e) => (
+          <button
+            key={e.player_id}
+            type="button"
+            role="radio"
+            aria-checked={choice === e.player_id}
+            className={choice === e.player_id ? 'vote-option on' : 'vote-option'}
+            onClick={() => setChoice(e.player_id)}
+          >
+            <Avatar avatar={e.avatar} name={e.display_name} colors={e.colors} size={32} />
+            <span>{e.display_name}</span>
+          </button>
+        ))}
+      </div>
+      {chosen && choice !== vote.my_vote ? (
+        <button className="btn primary big" disabled={busy} onClick={() => onVote(chosen.player_id)}>
+          Für {chosen.display_name} stimmen
+        </button>
+      ) : null}
+      <p className="muted small" role="status">
+        {mine ? `Deine Stimme: ${mine.display_name}. ` : ''}
+        {progress} Das Ergebnis kommt, wenn alle abgestimmt haben.
+      </p>
     </section>
   );
 }
