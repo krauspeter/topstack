@@ -699,3 +699,34 @@ test('Spieler des Abends wählen (AP-9, TC-178)', async ({ page }) => {
   await expect(card.getByRole('status')).toContainText('Deine Stimme: Chris. 1 von 3 haben abgestimmt.');
   await expect(card.getByRole('button', { name: /stimmen$/ })).toHaveCount(0);
 });
+
+test('Teilen-Bild nach dem Turnier (AP-10)', async ({ page }) => {
+  await mockBase(page);
+  const done = (id: string, name: string, place: number) => standing(id, name, place, { final_place: place, ranking_points: 3 - place, played: 2, match_points: 6 - 2 * place });
+  const state = tournament('finished', PLAYERS, {
+    actions: [],
+    rounds: [{ number: 1, status: 'finished', bye: null, matches: [match('m1', PETER, BEN, { status: 'finished', games_a: 2 })] }],
+    standings: [{ ...done(ME_PLAYER, 'Peter', 1), avatar: 'preset:drache' }, done('p-chris', 'Chris', 2), done('p-ben', 'Ben', 3)],
+    awards: [{ kind: 'phoenix', player_id: ME_PLAYER, display_name: 'Peter', details: { low: 3 } }],
+  });
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, state));
+  // Teilen-Menü des Handys nachbauen: merkt sich die Datei
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared?: File };
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: { files: File[] }) => {
+        w.shared = data.files[0];
+      },
+    });
+  });
+  await page.goto(`/turnier/${TID}`);
+  await page.getByTestId('share-image').click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: File }).shared?.name ?? null)).toBe('topstack-dsk-2026-11-20.png');
+  const size = await page.evaluate(async () => {
+    const bmp = await createImageBitmap((window as unknown as { shared: File }).shared);
+    return [bmp.width, bmp.height];
+  });
+  expect(size).toEqual([1080, 1350]);
+});

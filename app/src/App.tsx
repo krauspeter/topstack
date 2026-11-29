@@ -324,6 +324,7 @@ export function App() {
           <ChooseStarter
             config={config}
             state={state}
+            events={record.events}
             onChoose={match.startNextGame}
             waiting={remote?.mode === 'dual' && state.chooser !== null && !controls(config, state.chooser)}
           />
@@ -333,6 +334,7 @@ export function App() {
           <MatchEnd
             config={config}
             state={state}
+            events={record.events}
             onRematch={() => {
               match.close();
               match.start({

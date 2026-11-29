@@ -5,6 +5,7 @@ import type { MatchInfo, Tournament } from '../../api/types';
 import { Avatar } from '../../Avatar';
 import { useWakeLock } from '../../hooks';
 import { QrCode } from '../QrCode';
+import { ShareImageButton } from './ShareImage';
 import { Ceremony, StandingsTable } from './TournamentPlay';
 
 /** Ohne WebSocket alle 5 s nachladen, mit nur zur Sicherheit alle 30 s. */
@@ -95,6 +96,7 @@ export function Spectate({ token }: { token: string }) {
       {finished ? (
         <div className="spectate-final">
           <Ceremony standings={t.standings} entries={t.entries} awards={t.awards} />
+          <ShareImageButton t={t} />
           <StandingsTable standings={t.standings} finished />
         </div>
       ) : (

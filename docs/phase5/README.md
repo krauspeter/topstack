@@ -267,9 +267,9 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-10 · Teilen-Bild und Lebenspunkte-Kurve (ca. 4 h) · Branch `feat/p5-share`
 
-- [ ] Teilen-Bild in der App (Canvas, kein Server): Podium, Set, Datum, Awards; „Teilen“ über die Web Share API, sonst Herunterladen
-- [ ] Lebenspunkte-Kurve je Spiel aus den Ereignissen, im Match-Verlauf und nach dem Spiel
-- [ ] Tests: Kurve aus Ereignissen mit Rückgängig, Bild in der E2E-Emulation
+- [x] Teilen-Bild in der App (Canvas, kein Server): Podium mit Profilbildern, Set, Datum, bis zu vier Awards; Format A 4:5 (1080 × 1350, V8); „Bild teilen“ unter der Siegerehrung, auch beim Zuschauer-Link, über die Web Share API, sonst Herunterladen (#223)
+- [x] Lebenspunkte-Kurve je Spiel aus den Ereignissen: zwischen den Spielen und am Matchende (je Spiel umschaltbar), Treppenlinie, zweiter Spieler gestrichelt, Antippen zeigt Zeit und Stand (V9) (#223); live in der Arena folgt mit AP-11
+- [x] Tests: Kurve aus Ereignissen mit Rückgängig, Bild in der E2E-Emulation (1080 × 1350 über das nachgebaute Teilen-Menü) (#223)
 
 **Fertig, wenn:** Das Teilen-Bild landet aus der App im Gruppenchat.
 
@@ -458,6 +458,8 @@ Befragung vom 27.11.2026:
 | V4 | Reihenfolge | AP-9 Awards → AP-10 Teilen-Bild und Kurve → AP-11 Tisch-Modus und Arena-Statistik |
 | V6 | Grenzen der Awards (Entwurf vom 29.11.2026) | Blitzsieg erst ab 3 Minuten; Dampfhammer: Abzüge desselben Spielers innerhalb von 5 Sekunden sind ein Schlag; Glückspilz und Pechvogel ab 3 Würfen; „Bester der letzten 3“ nur bei mindestens 2 der letzten 3 Drafts dabei |
 | V7 | Stil der Awards | A „Medaille“: runde Münze mit Goldrand, Icon in der Manafarbe des Gewinners |
+| V8 | Format des Teilen-Bilds | A „Podest“ 4:5, 1080 × 1350: Set, Datum, Podest, bis zu vier Awards |
+| V9 | Lebenspunkte-Kurve | Wie im Entwurf: Treppenlinie, zweiter Spieler gestrichelt, nach jedem Spiel und am Matchende, später live in der Arena |
 | V5 | Zuschauer-Link auf Beta streamen | Gestrichen: Auf Beta liegt `/api` hinter Cloudflare Access, in der Produktion funktioniert es (Peter, 29.11.2026) |
 
 Aus der Roadmap übernommen (Befragung vom 22.11.2026): höchstens 5 Gruppen pro Nutzer, mehrere Admins, alle Mitglieder laden ein, Links 7 Tage, persönliche Links einmalig, Archivieren und Löschen mit 30 Tagen, Regeln ab der nächsten Saison, Zuschauer ohne Profile, zuletzt genutzte Gruppe mit Umschalter.

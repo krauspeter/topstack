@@ -15,6 +15,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Share image and life curve (Phase 5, AP-10): "Bild teilen" under the award
+  ceremony draws a 1080 x 1350 picture in the phone (set, date, podium with
+  profile pictures, up to four awards) and hands it to the share menu, or
+  downloads it; between games and at the end of a match a step chart shows how
+  the life points went, tap for time and score (#223)
 - Award shelf (Phase 5, AP-9): the profile and a player's stats in the
   leaderboard count every award and show the title "Bester der letzten 3 Drafts"
   (best average place in the group's last three drafts, at least two played);

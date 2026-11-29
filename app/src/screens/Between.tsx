@@ -1,16 +1,22 @@
 import { useState } from 'react';
+import { lifeCurve } from '../domain/lifeCurve';
+import type { GameEvent } from '../domain/lifeEvents';
 import { type MatchConfig, type MatchState, formatDuration, gameDuration, isDrawn, opponentOf } from '../domain/match';
+import { playerColors } from '../theme';
+import { LifeCurve, lineColor } from './LifeCurve';
 
 interface ChooseProps {
   /** Jeder sein eigenes Handy: Nur das Handy des Verlierers wählt, die anderen warten. */
   waiting?: boolean;
   config: MatchConfig;
   state: MatchState;
+  /** Ereignisse des Matches für die Lebenspunkte-Kurve (AP-10). */
+  events?: readonly GameEvent[];
   onChoose(starter: string): void;
 }
 
 /** Nach einem Spiel entscheidet der Verlierer, wer das nächste beginnt (F-09). */
-export function ChooseStarter({ config, state, onChoose, waiting = false }: ChooseProps) {
+export function ChooseStarter({ config, state, events = [], onChoose, waiting = false }: ChooseProps) {
   const ids = config.players.map((p) => p.id);
   const chooser = state.chooser ?? ids[0];
   const other = opponentOf(ids, chooser);
@@ -32,6 +38,7 @@ export function ChooseStarter({ config, state, onChoose, waiting = false }: Choo
         ) : (
           <h2>{name(chooser)}, wer beginnt Spiel {(last?.number ?? 0) + 1}?</h2>
         )}
+        {last && <GameCurve config={config} events={events} gameId={last.gameId} title={`Spiel ${last.number}`} />}
         <div className="stack" hidden={waiting}>
           <button className="btn primary big" onClick={() => onChoose(chooser)}>
             Ich beginne
@@ -48,14 +55,17 @@ export function ChooseStarter({ config, state, onChoose, waiting = false }: Choo
 interface EndProps {
   config: MatchConfig;
   state: MatchState;
+  /** Ereignisse des Matches für die Lebenspunkte-Kurven (AP-10). */
+  events?: readonly GameEvent[];
   onRematch(): void;
   onDone(): void;
   /** Turnier-Match: Ergebnis bestätigen, falls der Server es nicht schon selbst abgeschlossen hat. */
   onConfirm?(): Promise<void>;
 }
 
-export function MatchEnd({ config, state, onRematch, onDone, onConfirm }: EndProps) {
+export function MatchEnd({ config, state, events = [], onRematch, onDone, onConfirm }: EndProps) {
   const [sending, setSending] = useState(false);
+  const [shown, setShown] = useState(state.games.length - 1);
   const [error, setError] = useState<string | null>(null);
   const remote = config.remote;
   const serverDone = remote?.server?.status === 'finished';
@@ -99,6 +109,18 @@ export function MatchEnd({ config, state, onRematch, onDone, onConfirm }: EndPro
             ))}
           </tbody>
         </table>
+        {state.games.length > 1 && (
+          <div className="segmented" role="tablist" aria-label="Verlauf zeigen">
+            {state.games.map((g, i) => (
+              <button key={g.gameId} role="tab" aria-selected={i === shown} className={i === shown ? 'on' : ''} onClick={() => setShown(i)}>
+                Spiel {g.number}
+              </button>
+            ))}
+          </div>
+        )}
+        {state.games[shown] && (
+          <GameCurve config={config} events={events} gameId={state.games[shown].gameId} title={`Verlauf Spiel ${state.games[shown].number}`} />
+        )}
         {remote ? (
           <div className="stack">
             {serverDone ? (
@@ -147,5 +169,20 @@ export function MatchEnd({ config, state, onRematch, onDone, onConfirm }: EndPro
         )}
       </div>
     </main>
+  );
+}
+
+/** Kurve eines Spiels, nur wenn es Lebenspunkt-Änderungen gab. */
+function GameCurve({ config, events, gameId, title }: { config: MatchConfig; events: readonly GameEvent[]; gameId: string; title: string }) {
+  const [a, b] = config.players;
+  const curve = lifeCurve(events, gameId, a.id, b.id, config.startingLife);
+  if (curve.points.length < 2) return null;
+  return (
+    <LifeCurve
+      curve={curve}
+      names={[a.name, b.name]}
+      colors={[lineColor(playerColors(a, 0), 0), lineColor(playerColors(b, 1), 1)]}
+      title={title}
+    />
   );
 }

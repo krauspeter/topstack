@@ -5,7 +5,7 @@ import { validUntil } from '../../domain/spectator';
 import { AWARD_NAMES, awardReason, coinColor, groupAwards, names } from '../../domain/awards';
 
 /** Linien-Icons der Awards (eigene Zeichnung, Entwurf vom 29.11.2026), in currentColor. */
-const PATHS: Record<string, string[]> = {
+export const AWARD_PATHS: Record<string, string[]> = {
   phoenix: [
     'M16 29c-5 0-8-3.5-8-8 0-4 3-6 3-10 2 2 3 4 3 6 1-3 3-6 2-11 4 3 8 8 8 14 0 5-3 9-8 9z',
     'M16 29c-2 0-3.5-1.6-3.5-3.6 0-2 1.5-3 1.5-5 1.5 1 3.5 2.7 3.5 5 0 2-.5 3.6-1.5 3.6z',
@@ -26,7 +26,7 @@ const PATHS: Record<string, string[]> = {
 export function AwardIcon({ kind }: { kind: string }) {
   return (
     <svg className="award-icon" viewBox="0 0 32 32" aria-hidden="true">
-      {(PATHS[kind] ?? PATHS.player_of_the_night).map((d) => (
+      {(AWARD_PATHS[kind] ?? AWARD_PATHS.player_of_the_night).map((d) => (
         <path key={d} d={d} />
       ))}
     </svg>
