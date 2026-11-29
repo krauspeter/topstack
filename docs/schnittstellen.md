@@ -168,6 +168,14 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | GET | `/public/polls/{code}` | Ohne Anmeldung: `{poll, member_poll_id, group_name}`. Mitglieder bekommen nur `member_poll_id`; Gäste die Umfrage ohne „wer fehlt noch“. Kopfzeile `X-Gast-Token` erkennt den Gast auf diesem Gerät |
 | PUT | `/public/polls/{code}/vote` | Gast stimmt ab (`{name, answers, set_id?}`); beim ersten Mal kommt `token` zurück, danach mit `X-Gast-Token` ohne Namen. Name schon vergeben (Gast oder Mitglied): `409` |
 | GET | `/u/{code}` (außerhalb von `/api/v1`) | HTML mit Open-Graph-Angaben für Link-Vorschauen (Titel, Termine, Frist, festes Bild, nie Namen von Abstimmenden), leitet nach `/umfrage/<code>` weiter |
+| GET | `/game-nights/{nid}/ics` | Spieleabend als .ics (RFC 5545, UTC, feste UID, `SEQUENCE` zählt Änderungen, abgesagt = `STATUS:CANCELLED`) (AP-5) |
+| GET | `/public/polls/{code}/termin.ics` | Festgelegter Termin als .ics für alle mit dem Umfrage-Link; `404`, solange nichts festgelegt ist |
+| GET | `/me/calendar` | Abo-Kalender: `{active, created_at}` |
+| POST | `/me/calendar` | Neuer geheimer Abo-Link `{url (webcal://), https_url}`; nur jetzt sichtbar, der alte wird ungültig |
+| DELETE | `/me/calendar` | Abo beenden |
+| GET | `/calendar/{token}.ics` | Ohne Anmeldung: alle Spieleabende der Gruppen des Kontos ab 60 Tagen zurück |
+
+**Erinnerungen (AP-5):** Eine Schleife in der API prüft alle 5 Minuten. Am Vortag um 18 Uhr deutscher Zeit geht „Morgen ist Spieleabend“ an alle mit Ja oder Vielleicht, genau einmal (`game_night.reminded_at`, beim Verschieben zurückgesetzt). Offene Umfragen erinnern alle 24 Stunden nach dem Anlegen die Mitglieder ohne Stimme; Zeitpunkte zwischen 22 und 8 Uhr rücken auf 8 Uhr (`poll.last_reminder_at`). Ruhe im Match gilt.
 
 Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin; ohne Ja oder Vielleicht kein Vorschlag. Push geht an alle Mitglieder mit Spielrecht außer dem Auslöser.
 
@@ -179,7 +187,7 @@ Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleic
 | POST | `/push/subscriptions` | Abo speichern, Format wie `PushSubscription.toJSON()`; gleicher Endpunkt = kein zweites Abo |
 | DELETE | `/push/subscriptions?endpoint=` | Abo dieses Geräts löschen |
 | GET | `/me/notifications` | Anzahl Geräte mit Abo und alle Ereignisse mit `enabled` |
-| PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested`, `poll_new`, `night_fixed`, `night_changed`, `attendance` |
+| PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested`, `poll_new`, `night_fixed`, `night_changed`, `attendance`, `night_reminder`, `vote_reminder` |
 | POST | `/push/test` | Testnachricht an alle eigenen Geräte; `503`, wenn VAPID fehlt |
 
 Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Bei einer neuen Runde bekommt jeder Spieler mit Match „Du bist dran“ (mit Gegner), wer Pause hat „Neue Runde“. Abgelaufene Abos (404/410 vom Push-Dienst) werden beim Senden gelöscht. **Ruhe im Match (AP-13, 28.11.2026):** Läuft das eigene Match (Runde gestartet, Ergebnis offen), wartet jede Nachricht außer „Du bist dran“, „Neue Runde“ und „Abbruch beantragt“ in `held_push`. Nach dem Ergebnis, dem Turnierende oder dem Abbruch kommt alles als eine Nachricht „Während deines Matches: …“ (Tag `held`); was älter als 6 Stunden ist, verfällt.

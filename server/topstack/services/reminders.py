@@ -1,0 +1,134 @@
+"""Erinnerungen per Push (Phase 6, AP-5, T3 und T12), als Hintergrundschleife in der API.
+
+Alle 5 Minuten: Spieleabende, deren Vortag 18 Uhr erreicht ist, und offene Umfragen, deren
+24-Stunden-Takt fällig ist. Zeitstempel am Abend bzw. an der Umfrage verhindern doppeltes
+Senden; Zeilen werden mit ``FOR UPDATE SKIP LOCKED`` geholt. Ruhe im Match gilt wie immer,
+weil alles über ``push.send`` geht.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from topstack.db.models import GameNight, Poll, PollVote, PollVoter
+from topstack.domain import poll as poll_rules
+from topstack.domain import reminders as rules
+from topstack.services import polls, push
+from topstack.services.groups import now
+from topstack.services.push import Message
+
+log = logging.getLogger("topstack.reminders")
+
+LOOP_SECONDS = 300
+
+
+@dataclass
+class Sent:
+    nights: int = 0
+    polls: int = 0
+
+
+async def reminder_loop() -> None:
+    from topstack.db.session import get_sessionmaker
+
+    while True:
+        try:
+            async with get_sessionmaker()() as db:
+                sent = await run(db)
+                await db.commit()
+            if sent.nights or sent.polls:
+                log.info("Erinnerungen: %s Abende, %s Umfragen", sent.nights, sent.polls)
+        except Exception:  # Datenbank kurz weg o. Ä.: beim nächsten Durchlauf
+            log.exception("Erinnerungen nicht verschickt")
+        await asyncio.sleep(LOOP_SECONDS)
+
+
+async def run(db: AsyncSession, *, at: datetime | None = None) -> Sent:
+    at = at or now()
+    sent = Sent()
+    nights = await db.scalars(
+        select(GameNight)
+        .where(
+            GameNight.status == "planned",
+            GameNight.reminded_at.is_(None),
+            GameNight.starts_at > at,
+            GameNight.starts_at < at + timedelta(days=2),
+        )
+        .with_for_update(skip_locked=True)
+    )
+    for night in list(nights):
+        if rules.eve_due(night.starts_at, night.reminded_at, at):
+            await _remind_night(db, night, at)
+            sent.nights += 1
+    open_polls = await db.scalars(
+        select(Poll)
+        .where(
+            Poll.chosen_option.is_(None),
+            Poll.cancelled_at.is_(None),
+            or_(Poll.deadline.is_(None), Poll.deadline > at),
+        )
+        .with_for_update(skip_locked=True)
+    )
+    for poll in list(open_polls):
+        if rules.vote_due(poll.created_at, poll.last_reminder_at, at):
+            await _remind_vote(db, poll, at)
+            sent.polls += 1
+    await db.flush()
+    return sent
+
+
+async def _attending(db: AsyncSession, night: GameNight) -> list:
+    """Konten mit Ja oder Vielleicht; ein Abend ohne Umfrage erinnert alle Mitspieler."""
+    poll = await db.get(Poll, night.poll_id) if night.poll_id else None
+    if poll is None or poll.chosen_option is None:
+        return await polls.players(db, night.group_id)
+    rows = await db.scalars(
+        select(PollVoter.app_user_id)
+        .join(PollVote, PollVote.voter_id == PollVoter.id)
+        .where(
+            PollVote.option_id == poll.chosen_option,
+            PollVote.answer.in_(("yes", "maybe")),
+            PollVoter.app_user_id.is_not(None),
+        )
+    )
+    return list(rows)
+
+
+async def _remind_night(db: AsyncSession, night: GameNight, at: datetime) -> None:
+    night.reminded_at = at
+    same_day = rules.local(night.starts_at).date() == rules.local(at).date()
+    where = f" · {night.location}" if night.location else ""
+    kind = f" · Set {night.set_code}" if night.set_code else ""
+    msg = Message(
+        title="Heute ist Spieleabend" if same_day else "Morgen ist Spieleabend",
+        body=f"{poll_rules.when(night.starts_at)}{where}{kind}",
+        url=f"/termine/abend/{night.id}",
+        tag=f"night:{night.id}:reminder",
+    )
+    users = await _attending(db, night)
+    await push.send(db, [(u, "night_reminder", msg) for u in users])
+
+
+async def _remind_vote(db: AsyncSession, poll: Poll, at: datetime) -> None:
+    poll.last_reminder_at = at
+    voted = set(
+        await db.scalars(
+            select(PollVoter.app_user_id)
+            .join(PollVote, PollVote.voter_id == PollVoter.id)
+            .where(PollVoter.poll_id == poll.id, PollVoter.app_user_id.is_not(None))
+        )
+    )
+    missing = [u for u in await polls.players(db, poll.group_id) if u not in voted]
+    msg = Message(
+        title="Noch nicht abgestimmt",
+        body=f"{poll.title}: stimm ab, wann du kannst.",
+        url=f"/termine/umfrage/{poll.id}",
+        tag=f"poll:{poll.id}:reminder",
+    )
+    await push.send(db, [(u, "vote_reminder", msg) for u in missing])

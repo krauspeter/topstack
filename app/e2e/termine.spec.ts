@@ -138,6 +138,7 @@ test('Umfrage anlegen, im Raster abstimmen, festlegen und absagen (TC-185 bis TC
   await expect(page).toHaveURL(/\/termine\/abend\/n-1$/);
   await expect(page.getByRole('heading', { name: 'Spieleabend' })).toBeVisible();
   await expect(page.locator('.nh-when')).toHaveText('Fr 11.01. · 19:00');
+  await expect(page.getByRole('link', { name: 'In den Kalender' })).toHaveAttribute('href', '/api/v1/game-nights/n-1/ics');
   await expect(page.getByRole('button', { name: 'Ich komme' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Ich kann nicht' }).click();
   await expect(page.getByRole('button', { name: 'Ich kann nicht' })).toHaveAttribute('aria-pressed', 'true');
@@ -231,4 +232,30 @@ test('Unbekannter Link zeigt einen Hinweis', async ({ page }) => {
   await page.route('**/api/v1/public/polls/*', (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404,"detail":"Umfrage nicht gefunden."}' }));
   await page.goto('/umfrage/gibtsnix');
   await expect(page.getByRole('heading', { name: 'Umfrage nicht gefunden' })).toBeVisible();
+});
+
+test('Kalender: Termin als .ics und Abo im Profil (TC-191)', async ({ page }) => {
+  await fakeServer(page);
+  let active = false;
+  await page.route('**/api/v1/me/calendar', (route) => {
+    const method = route.request().method();
+    if (method === 'POST') {
+      active = true;
+      return json(route, { url: 'webcal://topstack.win/api/v1/calendar/geheim.ics', https_url: 'https://topstack.win/api/v1/calendar/geheim.ics' });
+    }
+    if (method === 'DELETE') {
+      active = false;
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { active, created_at: active ? '2026-11-29T10:00:00Z' : null });
+  });
+  await page.route('**/api/v1/me/notifications', (route) => json(route, { subscriptions: 0, events: [] }));
+  await page.route('**/api/v1/push/vapid-key', (route) => json(route, { key: null }));
+  await page.route('**/api/v1/me/awards', (route) => json(route, []));
+  await page.goto('/profil');
+  const section = page.locator('section.calendar-sub');
+  await section.getByRole('button', { name: 'Kalender abonnieren' }).click();
+  await expect(section.getByRole('link', { name: 'Im Kalender abonnieren' })).toHaveAttribute('href', 'webcal://topstack.win/api/v1/calendar/geheim.ics');
+  await section.getByRole('button', { name: 'Abo beenden' }).click();
+  await expect(section.getByRole('button', { name: 'Kalender abonnieren' })).toBeVisible();
 });

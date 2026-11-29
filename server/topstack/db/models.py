@@ -127,6 +127,9 @@ class AppUser(Base):
     avatar_image: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     avatar_image_type: Mapped[str | None] = mapped_column(Text)
     avatar_updated_at: Mapped[datetime | None] = mapped_column(TZ)
+    # Abo-Kalender (Phase 6, AP-5): nur der Hash des geheimen Links
+    calendar_token_hash: Mapped[bytes | None] = mapped_column(LargeBinary, unique=True)
+    calendar_created_at: Mapped[datetime | None] = mapped_column(TZ)
 
 
 class PasskeyCredential(Base):
@@ -685,6 +688,7 @@ class GameNight(Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "SET NULL"))
     created_at: Mapped[datetime] = created_at()
     reminded_at: Mapped[datetime | None] = mapped_column(TZ)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
 
 # ---------------------------------------------------------------------------

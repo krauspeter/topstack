@@ -147,6 +147,9 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
         <section className="card left">
           <strong>Der Termin steht: {when(chosen.starts_at, chosen.ends_at)}</strong>
           {chosen.location && <span className="muted">{chosen.location}</span>}
+          <a className="btn" href={`/api/v1/public/polls/${encodeURIComponent(code)}/termin.ics`} download="spieleabend.ics">
+            In den Kalender
+          </a>
         </section>
       )}
       {poll.status === 'cancelled' && <p className="warn">Diese Umfrage ist abgesagt.</p>}

@@ -15,6 +15,12 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Calendar and reminders (Phase 6, AP-5): each game night as an .ics file (also
+  for guests via the poll link and in the WhatsApp text), a personal calendar
+  subscription with a secret, renewable link in the profile, a push at 18:00 the
+  day before to everyone who said yes or maybe, and a push every 24 hours to
+  members who have not voted yet (moved out of 22:00 to 08:00); both reminders
+  can be switched off (#233)
 - Share date polls (Phase 6, AP-4): one short link per poll (`/u/<code>`) for
   the WhatsApp group; members land in their poll, everyone else votes as a guest
   with a name and can change the vote on the same device. "In WhatsApp teilen"

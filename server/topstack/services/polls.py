@@ -390,7 +390,7 @@ async def _name(db: AsyncSession, gid: uuid.UUID, user_id: uuid.UUID) -> str:
     return (await names(db, gid)).get(user_id, "Jemand")
 
 
-async def _players(db: AsyncSession, gid: uuid.UUID) -> list[uuid.UUID]:
+async def players(db: AsyncSession, gid: uuid.UUID) -> list[uuid.UUID]:
     """Konten der Gruppe mit Spielrecht (keine Zuschauer)."""
     rows = await db.scalars(select(Membership).where(Membership.group_id == gid))
     return [m.app_user_id for m in rows if group_rules.allows(m.role, Permission.PLAY)]
@@ -506,7 +506,7 @@ async def _build(
             for s in sets
         ],
         missing=sorted(
-            (who.get(u, "?") for u in await _players(db, poll.group_id) if u not in voted_users),
+            (who.get(u, "?") for u in await players(db, poll.group_id) if u not in voted_users),
             key=str.lower,
         )
         if with_missing
@@ -722,6 +722,7 @@ async def edit_night(
     if "set_code" in changes:
         night.set_code = rules.clean(changes["set_code"], rules.MAX_SET)  # type: ignore[arg-type]
     night.reminded_at = None if night.starts_at != before[0] else night.reminded_at
+    night.sequence += 1  # Kalender erkennen die .ics als Update (AP-5)
     await db.flush()
     if (night.starts_at, night.location) != before:
         title = (
@@ -735,6 +736,7 @@ async def cancel_night(db: AsyncSession, a: Access, night: GameNight, user: AppU
     if night.status == "cancelled":
         return
     night.status = "cancelled"
+    night.sequence += 1
     await db.flush()
     await _push_members(db, a, user, "night_changed", _night_message("Spieleabend abgesagt", night))
 
@@ -756,7 +758,7 @@ def _night_message(title: str, night: GameNight) -> Message:
 
 async def _push_members(db: AsyncSession, a: Access, by: AppUser, event: str, msg: Message) -> None:
     """An alle Mitglieder mit Spielrecht außer dem Auslöser."""
-    users = [u for u in await _players(db, a.group.id) if u != by.id]
+    users = [u for u in await players(db, a.group.id) if u != by.id]
     await push.send(db, [(u, event, msg) for u in users])
 
 

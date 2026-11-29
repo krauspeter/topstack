@@ -126,11 +126,13 @@ Umgesetzt in #232 (29.11.2026), Entscheidungen T13 bis T16. Migration 0014 (`pol
 
 ### AP-5 · Kalender und Erinnerung (ca. 5 h) · Branch `feat/p6-calendar`
 
-- [ ] .ics je Spieleabend (mit Ort, Set, Link zur App)
-- [ ] Persönlicher Abo-Kalender (geheimer Link je Konto, `webcal://`), zeigt alle festgelegten Abende der eigenen Gruppen; Link im Profil neu erzeugen
-- [ ] Erinnerung per Push am Vortag um 18 Uhr an alle mit Ja oder Vielleicht (T3), über eine Hintergrundschleife wie `purge_loop`, gegen doppeltes Senden gesichert
-- [ ] Abstimm-Erinnerung (T12): alle 24 Stunden nach dem Anlegen ein Push an Mitglieder der Gruppe, die noch nicht abgestimmt haben, bis sie abstimmen oder die Umfrage festgelegt, abgesagt oder abgelaufen ist; nicht zwischen 22 und 8 Uhr (dann um 8 Uhr); einzeln abschaltbar wie die anderen Ereignisse
-- [ ] Tests: .ics gültig (RFC 5545), Abo enthält Änderungen, Erinnerung genau einmal, Ruhe im Match bleibt
+- [x] .ics je Spieleabend (mit Ort, Set, Link zur App)
+- [x] Persönlicher Abo-Kalender (geheimer Link je Konto, `webcal://`), zeigt alle festgelegten Abende der eigenen Gruppen; Link im Profil neu erzeugen
+- [x] Erinnerung per Push am Vortag um 18 Uhr an alle mit Ja oder Vielleicht (T3), über eine Hintergrundschleife wie `purge_loop`, gegen doppeltes Senden gesichert
+- [x] Abstimm-Erinnerung (T12): alle 24 Stunden nach dem Anlegen ein Push an Mitglieder der Gruppe, die noch nicht abgestimmt haben, bis sie abstimmen oder die Umfrage festgelegt, abgesagt oder abgelaufen ist; nicht zwischen 22 und 8 Uhr (dann um 8 Uhr); einzeln abschaltbar wie die anderen Ereignisse
+- [x] Tests: .ics gültig (RFC 5545), Abo enthält Änderungen, Erinnerung genau einmal, Ruhe im Match bleibt
+
+Umgesetzt in #233 (29.11.2026). Migration 0015 (`app_user.calendar_token_hash`, `calendar_created_at`, `game_night.sequence`). Den Abo-Link gibt es nur direkt nach dem Erzeugen, weil der Server nur den Hash speichert; „Neuen Abo-Link erzeugen“ macht den alten ungültig. Die Erinnerungsschleife läuft alle 5 Minuten in der API (`services/reminders.py`); neue Push-Ereignisse `night_reminder` und `vote_reminder`, einzeln abschaltbar. Der WhatsApp-Text zum Termin enthält jetzt den .ics-Link. Auf Beta sind Abo und .ics für Kalender-Apps wegen Cloudflare Access vor `/api` nicht erreichbar.
 
 ### AP-6 · Turnier aus dem Termin (ca. 3 h) · Branch `feat/p6-night-tournament`
 
