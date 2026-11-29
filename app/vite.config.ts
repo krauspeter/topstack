@@ -31,7 +31,10 @@ export default defineConfig(({ mode }) => ({
         // Beta-Icons und -Manifest liefert nur Caddy auf Staging aus (AP-3b), nicht vorhalten
         globIgnores: ['beta/**'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/ws/],
+        // Nicht aus dem Zwischenspeicher: API, WebSocket und der Rückweg von Cloudflare Access.
+        // /cdn-cgi/access/authorized setzt das Anmelde-Cookie; liefert der Service Worker dort die
+        // App aus, kommt Cloudflare nie zum Zug und man bleibt auf Beta abgemeldet (ADR-0021).
+        navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/cdn-cgi\//],
         // Push-Nachrichten anzeigen, auch wenn die App geschlossen ist (AP-8)
         importScripts: ['push-sw.js'],
       },

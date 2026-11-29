@@ -23,6 +23,9 @@ Die Caddy-Header sind richtig (`sw.js` und `index.html` mit `no-cache`, gehashte
 - **Kein Melden des Gerätestands** an den Server (S7): Hinweis und Notausgang reichen für eine Gruppe.
 - **Priorität** (S8): sofort, als AP-14 vor AP-7, damit Tests auf Beta verlässlich sind und v1.1.0 den Schutz schon hat.
 
+## Nachtrag 29.11.2026
+Der Service Worker lieferte auch für `/cdn-cgi/access/authorized` die App aus dem Zwischenspeicher. Das ist die Adresse, über die Cloudflare Access nach der Anmeldung zurückkommt und das Anmelde-Cookie setzt. Folge: Der Knopf „Bei Cloudflare anmelden“ schien nichts zu tun, man blieb abgemeldet. Seit #218 gehen `/cdn-cgi/` (wie `/api/` und `/ws`) immer ans Netz; ein E2E-Test mit echtem Service Worker prüft das.
+
 ## Alternativen
 - **Längere Access-Sitzung:** macht das Problem seltener, löst es nicht.
 - **Sofort automatisch neu laden:** würde ein laufendes Match oder eine Eingabe unterbrechen.
