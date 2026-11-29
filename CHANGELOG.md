@@ -15,6 +15,12 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Date polls in the app (Phase 6, AP-3, design A): the "Termine" tab shows the
+  next game night and open polls; members start a poll with dates, deadline and
+  set question, vote in a grid like common scheduling tools, and the creator
+  fixes the date with the app's suggestion and a warning below four yes votes.
+  Game nights show who comes and can be answered, moved or cancelled; a dot on
+  the tab marks a poll waiting for your vote (#231)
 - Bottom tab bar (Phase 6, AP-1, design A): Start, Termine, Turnier,
   Rangliste and Profil one tap away when signed in; hidden in the life tracker,
   table mode and on the spectator link; "Termine" shows a short notice until the

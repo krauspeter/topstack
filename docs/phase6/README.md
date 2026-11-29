@@ -103,12 +103,14 @@ Umgesetzt in #230 (29.11.2026). Zu- und Absagen nach dem Festlegen sind die Stim
 
 ### AP-3 · Terminumfrage: App (ca. 8 h) · Branch `feat/p6-poll-app`
 
-- [ ] Entwurf als Artifact, Peter wählt
-- [ ] Reiter „Termine“: offene Umfragen, nächster Spieleabend, vergangene
-- [ ] Umfrage anlegen (Termine mit Datum, Wochentag, Startzeit, Ende optional, Ort, Frist, Set-Frage)
-- [ ] Abstimmen als Raster wie bekannte Terminplaner; wer wie gestimmt hat; Vorschlag ergänzen
-- [ ] Festlegen mit Vorschlag der App und Warnung unter 4 Zusagen; danach Zu- und Absage
-- [ ] Unit-Tests der Logik, E2E vom Anlegen bis zum Festlegen
+- [x] Entwurf als Artifact, Peter wählt
+- [x] Reiter „Termine“: offene Umfragen, nächster Spieleabend, vergangene
+- [x] Umfrage anlegen (Termine mit Datum, Wochentag, Startzeit, Ende optional, Ort, Frist, Set-Frage)
+- [x] Abstimmen als Raster wie bekannte Terminplaner; wer wie gestimmt hat; Vorschlag ergänzen
+- [x] Festlegen mit Vorschlag der App und Warnung unter 4 Zusagen; danach Zu- und Absage
+- [x] Unit-Tests der Logik, E2E vom Anlegen bis zum Festlegen
+
+Umgesetzt in #231. Entwurf A „Raster“ gewählt am 29.11.2026 (Übersicht, Anlegen und Festlegen wie im Entwurf). Dazu der Punkt am Reiter „Termine“, solange eine offene Umfrage auf die eigene Stimme wartet.
 
 ### AP-4 · Gäste per Link und WhatsApp (ca. 6 h) · Branch `feat/p6-poll-guests`
 

@@ -1,0 +1,163 @@
+import { type Page, type Route, expect, test } from '@playwright/test';
+
+/** Terminumfrage in der App (Phase 6, AP-3): Anlegen, Abstimmen im Raster, Festlegen, Absagen (TC-185 bis TC-188). */
+test.use({ serviceWorkers: 'block' });
+
+const GROUP = 'g-1';
+const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
+type Answer = 'yes' | 'maybe' | 'no';
+
+/** Kleiner Server im Test: hält eine Umfrage und einen Spieleabend. Anna (ich) ist Ersteller. */
+async function fakeServer(page: Page) {
+  const state = {
+    poll: null as null | Record<string, unknown>,
+    mine: {} as Record<string, Answer>,
+    others: { Ben: {} as Record<string, Answer>, Chris: {} as Record<string, Answer> },
+    night: null as null | Record<string, unknown>,
+    attendance: null as Answer | null,
+    puts: [] as unknown[],
+  };
+  const options = () => (state.poll!.options as { id: string; starts_at: string }[]).map((o) => {
+    const all = [state.mine[o.id], ...Object.values(state.others).map((a) => a[o.id])].filter(Boolean);
+    const yes = all.filter((a) => a === 'yes').length;
+    const maybe = all.filter((a) => a === 'maybe').length;
+    return { ...o, ends_at: null, location: null, proposed_by: 'Anna', yes, maybe, no: all.length - yes - maybe, score: yes + maybe / 2, my_answer: state.mine[o.id] ?? null };
+  });
+  const pollOut = () => {
+    const opts = options();
+    const best = [...opts].sort((a, b) => b.score - a.score)[0];
+    const fixed = state.night !== null;
+    return {
+      ...state.poll,
+      group_id: GROUP,
+      note: null,
+      deadline: null,
+      ask_set: false,
+      status: fixed ? 'fixed' : 'open',
+      created_by: 'Anna',
+      created_at: new Date().toISOString(),
+      can_vote: !fixed,
+      can_manage: !fixed,
+      options: opts,
+      voters: [
+        ...(Object.keys(state.mine).length ? [{ id: 'v-me', name: 'Anna', is_guest: false, is_me: true, answers: state.mine, set_id: null }] : []),
+        ...Object.entries(state.others).map(([name, answers]) => ({ id: `v-${name}`, name, is_guest: false, is_me: false, answers, set_id: null })),
+      ],
+      sets: [],
+      missing: Object.keys(state.mine).length ? [] : ['Anna'],
+      suggestion: best && best.score > 0 ? best.id : null,
+      too_few: !best || best.yes < 4,
+      best_set: null,
+      game_night_id: fixed ? 'n-1' : null,
+    };
+  };
+  const nightOut = () => ({
+    ...state.night,
+    yes: ['Ben', ...(state.attendance === 'yes' || (!state.attendance && state.mine[state.night!.option as string] === 'yes') ? ['Anna'] : [])],
+    maybe: [],
+    no: state.attendance === 'no' ? ['Anna'] : [],
+    my_answer: state.attendance ?? state.mine[state.night!.option as string] ?? null,
+  });
+
+  await page.route('**/api/v1/me', (route) =>
+    json(route, { id: 'u1', email: 'anna@example.org', display_name: 'Anna', favorite_colors: '', locale: 'de', has_passkey: true, groups: [{ id: GROUP, name: 'Draft-Runde', role: 'member', player_id: 'p-anna' }] }),
+  );
+  await page.route('**/api/v1/groups/*/polls', async (route) => {
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON() as { title: string; options: { starts_at: string }[] };
+      state.poll = { id: 'p-1', title: body.title, options: body.options.map((o, i) => ({ id: `o-${i + 1}`, starts_at: o.starts_at })) };
+      // Ben und Chris haben schon abgestimmt
+      state.others = { Ben: { 'o-1': 'yes', 'o-2': 'no' }, Chris: { 'o-1': 'maybe', 'o-2': 'yes' } };
+      return json(route, pollOut(), 201);
+    }
+    return json(route, state.poll ? [pollOut()] : []);
+  });
+  await page.route('**/api/v1/groups/*/game-nights', (route) => json(route, state.night ? [nightOut()] : []));
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, pollOut()));
+  await page.route('**/api/v1/polls/p-1/vote', (route) => {
+    const body = route.request().postDataJSON() as { answers: Record<string, Answer> };
+    state.puts.push(body);
+    Object.assign(state.mine, body.answers);
+    return json(route, pollOut());
+  });
+  await page.route('**/api/v1/polls/p-1/fix', (route) => {
+    const body = route.request().postDataJSON() as { option_id: string };
+    const o = options().find((x) => x.id === body.option_id)!;
+    state.night = { id: 'n-1', group_id: GROUP, poll_id: 'p-1', option: o.id, starts_at: o.starts_at, ends_at: null, location: null, set_code: null, status: 'planned', created_by: 'Anna', can_manage: true, can_answer: true };
+    return json(route, nightOut(), 201);
+  });
+  await page.route('**/api/v1/game-nights/n-1', (route) => json(route, nightOut()));
+  await page.route('**/api/v1/game-nights/n-1/attendance', (route) => {
+    state.attendance = (route.request().postDataJSON() as { answer: Answer }).answer;
+    return json(route, nightOut());
+  });
+  return state;
+}
+
+test('Umfrage anlegen, im Raster abstimmen, festlegen und absagen (TC-185 bis TC-188)', async ({ page }) => {
+  const state = await fakeServer(page);
+  await page.goto('/termine');
+  await expect(page.getByText('Noch kein Spieleabend geplant')).toBeVisible();
+  await page.getByRole('button', { name: 'Umfrage starten' }).click();
+  await expect(page).toHaveURL(/\/termine\/neu$/);
+
+  await page.getByLabel('Titel').fill('Draftabend Januar');
+  await page.getByLabel('Datum Termin 1').fill('2030-01-11');
+  await page.getByRole('button', { name: '+ Termin' }).click();
+  await page.getByLabel('Datum Termin 2').fill('2030-01-12');
+  await page.getByLabel('Beginn Termin 2').fill('18:00');
+  await expect(page.getByText('Sa 12.01. · 18:00')).toBeVisible();
+  await page.getByRole('button', { name: 'Umfrage starten' }).click();
+
+  // Raster: eigene Zeile oben, Ben und Chris darunter
+  await expect(page).toHaveURL(/\/termine\/umfrage\/p-1$/);
+  const grid = page.getByRole('region', { name: 'Abstimmung' });
+  await expect(grid.getByRole('row')).toHaveCount(5); // Kopf, Du, Ben, Chris, Summe
+  await expect(grid.getByRole('rowheader').first()).toHaveText('Du');
+  const first = grid.getByRole('button', { name: /Fr 11\.01\. · 19:00/ });
+  await first.click();
+  await expect(first).toHaveAccessibleName(/Ja$/);
+  const second = grid.getByRole('button', { name: /Sa 12\.01\. · 18:00/ });
+  await second.click();
+  await second.click(); // Ja → Vielleicht
+  await expect(second).toHaveAccessibleName(/Vielleicht$/);
+  await page.getByRole('button', { name: 'Stimme speichern' }).click();
+  await expect(page.getByRole('status')).toHaveText('Deine Stimme ist gespeichert.');
+  expect(state.puts).toEqual([{ answers: { 'o-1': 'yes', 'o-2': 'maybe' } }]);
+
+  // Festlegen mit Vorschlag und Warnung unter 4 Zusagen
+  await page.getByRole('button', { name: 'Termin festlegen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Termin festlegen' });
+  await expect(sheet.getByRole('radio').first()).toBeChecked();
+  await expect(sheet.getByText('Vorschlag')).toBeVisible();
+  await expect(sheet.getByRole('alert')).toContainText('Nur 2 sichere Zusagen');
+  await sheet.getByRole('button', { name: 'Fr 11.01. festlegen' }).click();
+
+  // Spieleabend: später absagen
+  await expect(page).toHaveURL(/\/termine\/abend\/n-1$/);
+  await expect(page.getByRole('heading', { name: 'Spieleabend' })).toBeVisible();
+  await expect(page.locator('.nh-when')).toHaveText('Fr 11.01. · 19:00');
+  await expect(page.getByRole('button', { name: 'Ich komme' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Ich kann nicht' }).click();
+  await expect(page.getByRole('button', { name: 'Ich kann nicht' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Können nicht (1)')).toBeVisible();
+
+  // Übersicht zeigt den nächsten Abend
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Termine' }).click();
+  await expect(page.getByText('Nächster Spieleabend')).toBeVisible();
+});
+
+test('Punkt am Reiter, solange die eigene Stimme fehlt', async ({ page }) => {
+  const state = await fakeServer(page);
+  state.poll = { id: 'p-1', title: 'Commander', options: [{ id: 'o-1', starts_at: '2030-02-01T18:00:00Z' }] };
+  await page.goto('/termine');
+  const tabs = page.getByRole('navigation', { name: 'Hauptnavigation' });
+  await expect(tabs.getByLabel('neu')).toBeVisible();
+  await expect(page.getByText('Deine Stimme fehlt')).toBeVisible();
+  await page.getByRole('button', { name: /Commander/ }).click();
+  await page.getByRole('region', { name: 'Abstimmung' }).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Stimme speichern' }).click();
+  await tabs.getByRole('button', { name: 'Termine' }).click();
+  await expect(tabs.getByLabel('neu')).toHaveCount(0);
+});

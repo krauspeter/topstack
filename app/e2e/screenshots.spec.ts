@@ -453,3 +453,59 @@ test('Zuschauer: Link teilen', async ({ page }) => {
   await page.waitForTimeout(400);
   await share.screenshot({ path: `${OUT}/zuschauer-link.png` });
 });
+
+/** Terminumfrage (Phase 6, AP-3): Raster mit fünf Terminen und ein festgelegter Abend. */
+function samplePoll() {
+  const day = (d: number, h = 19) => new Date(2030, 0, d, h).toISOString();
+  const opts = [day(11), day(12, 18), day(18), day(19, 18), day(25)].map((starts_at, i) => ({ id: `o-${i}`, starts_at }));
+  const votes: [string, string[]][] = [
+    ['Ben', ['yes', 'no', 'yes', 'maybe', 'no']],
+    ['Chris', ['maybe', 'yes', 'maybe', 'yes', 'yes']],
+    ['Dana', ['yes', 'yes', 'no', 'maybe', 'no']],
+    ['Eli', ['yes', 'maybe', 'yes', 'no', 'maybe']],
+  ];
+  const mine = ['yes', 'maybe', '', 'yes', ''];
+  const options = opts.map((o, i) => {
+    const all = [mine[i], ...votes.map(([, v]) => v[i])].filter(Boolean);
+    const yes = all.filter((a) => a === 'yes').length;
+    const maybe = all.filter((a) => a === 'maybe').length;
+    return { ...o, ends_at: null, location: i === 0 ? 'bei Ben' : null, proposed_by: 'Anna', yes, maybe, no: all.length - yes - maybe, score: yes + maybe / 2, my_answer: mine[i] || null };
+  });
+  const answers = (v: string[]) => Object.fromEntries(v.map((a, i) => [`o-${i}`, a]).filter(([, a]) => a));
+  return {
+    id: 'p-1', group_id: GROUP, title: 'Draftabend Januar', note: 'Pizza bestellen wir zusammen.', deadline: new Date(2029, 11, 21, 20).toISOString(),
+    ask_set: true, status: 'open', created_by: 'Anna', created_at: new Date(2029, 11, 1).toISOString(), can_vote: true, can_manage: true, options,
+    voters: [{ id: 'v-me', name: 'Anna', is_guest: false, is_me: true, answers: answers(mine), set_id: 's-2' }, ...votes.map(([name, v]) => ({ id: `v-${name}`, name, is_guest: false, is_me: false, answers: answers(v), set_id: null }))],
+    sets: [{ id: 's-1', name: 'DSK', votes: 2, mine: false }, { id: 's-2', name: 'MKM', votes: 3, mine: true }],
+    missing: ['Finn'], suggestion: 'o-0', too_few: false, best_set: 's-2', game_night_id: null,
+  };
+}
+
+test('Termine: Abstimmen im Raster', async ({ page }) => {
+  await signedIn(page);
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, samplePoll()));
+  await page.route('**/api/v1/groups/*/polls', (route) => json(route, [samplePoll()]));
+  await page.goto('/termine/umfrage/p-1');
+  await expect(page.getByRole('region', { name: 'Abstimmung' })).toBeVisible();
+  await shoot(page, 'termine-umfrage');
+  await page.getByRole('button', { name: 'Termin festlegen' }).click();
+  await shoot(page, 'termine-festlegen');
+});
+
+test('Termine: Übersicht', async ({ page }) => {
+  await signedIn(page);
+  const night = {
+    id: 'n-1', group_id: GROUP, poll_id: 'p-0', starts_at: new Date(2029, 11, 13, 19).toISOString(), ends_at: null, location: 'bei Ben', set_code: 'DSK',
+    status: 'planned', created_by: 'Ben', can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Dana'], maybe: ['Eli'], no: [], my_answer: 'yes',
+  };
+  const poll = { ...samplePoll(), options: samplePoll().options.map((o) => ({ ...o, my_answer: null })), voters: samplePoll().voters.slice(1) };
+  await page.route('**/api/v1/groups/*/polls', (route) => json(route, [poll]));
+  await page.route('**/api/v1/groups/*/game-nights', (route) => json(route, [night]));
+  await page.route('**/api/v1/game-nights/n-1', (route) => json(route, night));
+  await page.goto('/termine');
+  await expect(page.getByText('Nächster Spieleabend')).toBeVisible();
+  await shoot(page, 'termine-uebersicht');
+  await page.getByRole('button', { name: /bei Ben/ }).click();
+  await expect(page.getByRole('heading', { name: 'Spieleabend' })).toBeVisible();
+  await shoot(page, 'termine-abend');
+});

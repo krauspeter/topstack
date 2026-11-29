@@ -561,3 +561,81 @@ export interface H2HDuel extends WinRecord {
   opponent_elo: number;
   meetings: Meeting[];
 }
+
+// ---------------------------------------------------------------------------
+// Terminumfrage und Spieleabend (Phase 6, AP-2/AP-3)
+// ---------------------------------------------------------------------------
+
+export type PollAnswer = 'yes' | 'maybe' | 'no';
+
+export interface PollOption {
+  id: string;
+  starts_at: string;
+  ends_at: string | null;
+  location: string | null;
+  proposed_by: string | null;
+  yes: number;
+  maybe: number;
+  no: number;
+  score: number;
+  my_answer: PollAnswer | null;
+}
+
+export interface PollVoter {
+  id: string;
+  name: string;
+  is_guest: boolean;
+  is_me: boolean;
+  answers: Record<string, PollAnswer>;
+  set_id: string | null;
+}
+
+export interface PollSet {
+  id: string;
+  name: string;
+  votes: number;
+  mine: boolean;
+}
+
+export interface Poll {
+  id: string;
+  group_id: string;
+  title: string;
+  note: string | null;
+  deadline: string | null;
+  ask_set: boolean;
+  status: 'open' | 'closed' | 'fixed' | 'cancelled';
+  created_by: string | null;
+  created_at: string;
+  can_vote: boolean;
+  can_manage: boolean;
+  options: PollOption[];
+  voters: PollVoter[];
+  sets: PollSet[];
+  /** Mitglieder mit Spielrecht ohne Stimme. */
+  missing: string[];
+  /** Vorschlag der App: Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin. */
+  suggestion: string | null;
+  /** Weniger als 4 Zusagen beim Vorschlag. */
+  too_few: boolean;
+  best_set: string | null;
+  game_night_id: string | null;
+}
+
+export interface GameNight {
+  id: string;
+  group_id: string;
+  poll_id: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  location: string | null;
+  set_code: string | null;
+  status: 'planned' | 'cancelled' | 'past';
+  created_by: string | null;
+  can_manage: boolean;
+  can_answer: boolean;
+  yes: string[];
+  maybe: string[];
+  no: string[];
+  my_answer: PollAnswer | null;
+}
