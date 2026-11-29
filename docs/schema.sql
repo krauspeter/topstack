@@ -33,6 +33,8 @@ CREATE TABLE app_user (
     avatar_image       bytea,               -- eigenes Bild, 256 px, nur auf dem Heimserver
     avatar_image_type  text,
     avatar_updated_at  timestamptz,
+    calendar_token_hash bytea UNIQUE,       -- geheimer Abo-Kalender, nur gehasht (AP-5, Phase 6)
+    calendar_created_at timestamptz,
     CONSTRAINT app_user_avatar_image_check CHECK ((avatar_image IS NULL) = (avatar_image_type IS NULL))
 );
 
@@ -408,7 +410,8 @@ CREATE TABLE game_night (
     status      text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'cancelled')),
     created_by  uuid REFERENCES app_user(id) ON DELETE SET NULL,
     created_at  timestamptz NOT NULL DEFAULT now(),
-    reminded_at timestamptz                  -- Erinnerung am Vortag (AP-5)
+    reminded_at timestamptz,                 -- Erinnerung am Vortag (AP-5)
+    sequence    integer NOT NULL DEFAULT 0   -- Änderungen für Kalender (RFC 5545, AP-5)
 );
 CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_at);
 

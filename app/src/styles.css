@@ -775,3 +775,7 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 .btn.inline { min-height: 44px; padding: 0 6px; color: var(--gold); text-decoration: underline; }
 .guest-head { gap: 4px; }
 .guest-head h2 { font-size: 1.4rem; text-wrap: balance; }
+
+/* ---------- Kalender (Phase 6, AP-5) ---------- */
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text); }
+a.btn.primary { color: var(--gold-ink); }

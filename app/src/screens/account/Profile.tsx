@@ -1,5 +1,6 @@
 import { GroupMembers } from './GroupMembers';
 import { MyAwards } from './MyAwards';
+import { CalendarSubscription } from './CalendarSubscription';
 import { Notifications } from './Notifications';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
@@ -185,6 +186,8 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
       <MyAwards groups={me.groups} />
 
       <Notifications />
+
+      <CalendarSubscription />
 
       <section className="stack">
         <h3>Gruppen</h3>

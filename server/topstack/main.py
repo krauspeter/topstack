@@ -11,6 +11,7 @@ from sqlalchemy import text
 from topstack import __version__
 from topstack.api import (
     auth,
+    calendar,
     feedback,
     groups,
     imports,
@@ -29,6 +30,7 @@ from topstack.api.deps import Db
 from topstack.config import settings
 from topstack.services import feedback as feedback_service
 from topstack.services import groups as groups_service
+from topstack.services import reminders as reminders_service
 
 log = logging.getLogger("topstack.health")
 
@@ -43,10 +45,12 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     retry = asyncio.create_task(feedback_service.retry_loop())
     # Gelöschte Gruppen nach 30 Tagen endgültig entfernen (ADR-0018)
     purge = asyncio.create_task(groups_service.purge_loop())
+    # Erinnerungen an Spieleabende und ans Abstimmen (Phase 6, AP-5)
+    remind = asyncio.create_task(reminders_service.reminder_loop())
     try:
         yield
     finally:
-        for task in (retry, purge):
+        for task in (retry, purge, remind):
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
@@ -116,6 +120,7 @@ api.include_router(invitations.router)
 api.include_router(tournaments.router)
 api.include_router(spectator.router)
 api.include_router(polls.router)
+api.include_router(calendar.router)
 api.include_router(push.router)
 api.include_router(leaderboard.router)
 api.include_router(feedback.router)

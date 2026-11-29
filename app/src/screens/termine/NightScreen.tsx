@@ -144,6 +144,12 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
         </p>
       )}
 
+      {night.status !== 'cancelled' && (
+        <a className="btn" href={`/api/v1/game-nights/${night.id}/ics`} download="spieleabend.ics">
+          In den Kalender
+        </a>
+      )}
+
       {night.status === 'planned' && (
         <section className="stack share">
           <h3 className="sec-title">Teilen</h3>
