@@ -19,6 +19,10 @@ import { ChooseStarter, MatchEnd } from './screens/Between';
 import { Home } from './screens/Home';
 import { TabBar, tabFor } from './screens/TabBar';
 import { Termine } from './screens/Termine';
+import { NightScreen } from './screens/termine/NightScreen';
+import { PollCreate } from './screens/termine/PollCreate';
+import { PollScreen } from './screens/termine/PollScreen';
+import { usePollDot } from './store/pollDot';
 import { DualRoll } from './screens/DualRoll';
 import { Leaderboard } from './screens/leaderboard/Leaderboard';
 import { Roll } from './screens/Roll';
@@ -59,6 +63,7 @@ export function App() {
   // Seiten mit unterer Tab-Leiste (Phase 6, AP-1): nur angemeldet, nicht im Life-Tracker
   const tab = tabFor(url.pathname);
   const showTabs = account.status === 'signed-in' && tab !== null && (tab !== 'start' || (!record && screen === 'home'));
+  const pollDot = usePollDot(account.status === 'signed-in' ? account.me.groups : [], showTabs, url.pathname);
 
   const page = ((): ReactNode => {
 
@@ -169,9 +174,19 @@ export function App() {
       );
     }
 
-    if (url.pathname === '/termine') {
+    if (url.pathname === '/termine' || url.pathname.startsWith('/termine/')) {
+      // Terminumfrage und Spieleabend (Phase 6, AP-3)
+      if (account.status === 'loading') return <main className="page center muted">Lade …</main>;
       if (account.status !== 'signed-in') return <main className="page center muted">Termine brauchen eine Anmeldung.</main>;
-      return <Termine />;
+      const rest = url.pathname.slice('/termine/'.length);
+      if (rest === 'neu') {
+        return <PollCreate me={account.me} onCreated={(id) => navigate(`/termine/umfrage/${id}`, true)} onBack={() => navigate('/termine')} />;
+      }
+      const poll = rest.match(/^umfrage\/([^/]+)$/);
+      if (poll) return <PollScreen key={poll[1]} id={poll[1]} onBack={() => navigate('/termine')} onNight={(nid) => navigate(`/termine/abend/${nid}`)} />;
+      const night = rest.match(/^abend\/([^/]+)$/);
+      if (night) return <NightScreen key={night[1]} id={night[1]} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} />;
+      return <Termine me={account.me} onGo={navigate} />;
     }
 
     if (url.pathname === '/rangliste') {
@@ -427,7 +442,7 @@ export function App() {
   return (
     <>
       <div className="with-tabs">{page}</div>
-      <TabBar active={tab} onGo={(path) => navigate(path)} />
+      <TabBar active={tab} dots={pollDot ? ['termine'] : []} onGo={(path) => navigate(path)} />
     </>
   );
 }
