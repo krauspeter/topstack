@@ -346,6 +346,50 @@ test('Siegerehrung', async ({ page }) => {
   await page.getByTestId('awards').screenshot({ path: `${OUT}/awards.png` });
 });
 
+test('Teilen-Bild', async ({ page }) => {
+  await signedIn(page);
+  const t = liveTournament();
+  const place = (s: (typeof t.standings)[number], p: number, rp: number) => ({ ...s, final_place: p, ranking_points: rp });
+  const finished = {
+    ...t,
+    status: 'finished',
+    held_on: '2026-12-27',
+    actions: [],
+    rounds: t.rounds.map((r) => ({ ...r, status: 'finished' })),
+    standings: t.standings.map((s, i) => place(s, i + 1, [5, 3, 2, 1, 0][i])),
+    awards: [
+      { kind: 'player_of_the_night', player_id: 'p-eli', display_name: 'Eli', details: { votes: 3 } },
+      { kind: 'phoenix', player_id: 'p-dana', display_name: 'Dana', details: { low: 3 } },
+      { kind: 'unbeaten', player_id: 'p-dana', display_name: 'Dana', details: { matches: 3 } },
+      { kind: 'blitz', player_id: ME, display_name: 'Anna', details: { seconds: 372, against: 'Chris' } },
+    ],
+  };
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, finished));
+  await page.routeWebSocket('**/ws', () => undefined);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: { files: File[] }) => {
+        (window as unknown as { shared: File }).shared = data.files[0];
+      },
+    });
+  });
+  await page.goto(`/turnier/${TID}`);
+  await page.getByTestId('share-image').click();
+  await page.waitForFunction(() => (window as unknown as { shared?: File }).shared !== undefined);
+  await page.evaluate(() => {
+    const img = document.createElement('img');
+    img.id = 'shared-preview';
+    img.src = URL.createObjectURL((window as unknown as { shared: File }).shared);
+    img.style.cssText = 'position:fixed;inset:0;width:1080px;height:1350px;z-index:99';
+    document.body.append(img);
+    return new Promise((r) => (img.onload = r));
+  });
+  await page.setViewportSize({ width: 1080, height: 1350 });
+  await page.locator('#shared-preview').screenshot({ path: `${OUT}/teilen-bild.png` });
+});
+
 test('Zuschauer: Arena am Fernseher', async ({ page }) => {
   const t = liveTournament();
   const view = {

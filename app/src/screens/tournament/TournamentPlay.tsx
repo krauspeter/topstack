@@ -9,6 +9,7 @@ import { choiceSurface } from '../../theme';
 import { ManaPips } from '../ManaPips';
 import { Avatar } from '../../Avatar';
 import { AwardsOfTheNight, VoteCard } from './Awards';
+import { ShareImageButton } from './ShareImage';
 import { configFromTracker, defaultSide, fromApi } from '../../domain/remote';
 import { bestOf, matchResults } from '../../domain/activeGroup';
 
@@ -56,6 +57,7 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
         <VoteCard vote={t.vote} entries={t.entries} busy={busy} onVote={(id) => void onAct('/vote', 'PUT', { player_id: id })} />
       )}
       {finished && <Ceremony standings={t.standings} entries={t.entries} awards={t.awards} />}
+      {finished && <ShareImageButton t={t} />}
 
       {t.status === 'paused' && (
         <section className="card">

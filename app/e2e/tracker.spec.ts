@@ -204,6 +204,8 @@ test('Turnier-Match mit einem Handy: Ereignisse und Ergebnis landen auf dem Serv
     await page.getByRole('button', { name: 'Ja, Spiel beenden' }).click();
   };
   await concede();
+  // Zwischen den Spielen: Lebenspunkte-Kurve von Spiel 1 (AP-10)
+  await expect(page.getByRole('figure', { name: 'Spiel 1' }).getByRole('img')).toHaveAttribute('aria-label', /Ben mit 18 Leben/);
   await page.getByRole('button', { name: 'Ich beginne' }).click();
   await concede();
 
