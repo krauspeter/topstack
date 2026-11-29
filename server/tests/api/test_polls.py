@@ -266,3 +266,97 @@ async def test_poll_without_set_question_refuses_sets(client, session):
         await client.post(f"/api/v1/polls/{poll['id']}/sets", json={"name": "DSK"}), 409
     )
     assert is_problem(await client.get("/api/v1/polls/00000000-0000-0000-0000-000000000001"), 404)
+
+
+# ---------------------------------------------------------------------------
+# Link für alle und Gäste (AP-4, TC-190, TC-199)
+# ---------------------------------------------------------------------------
+
+
+async def shared(client, group):
+    poll = (await new_poll(client, group, ask_set=True, sets=["DSK"])).json()
+    r = await client.post(f"/api/v1/polls/{poll['id']}/share-link")
+    assert r.status_code == 200, r.text
+    link = r.json()
+    assert link["url"].endswith(f"/u/{link['code']}") and len(link["code"]) == 8
+    again = await client.post(f"/api/v1/polls/{poll['id']}/share-link")
+    assert again.json()["code"] == link["code"]
+    return poll, link["code"]
+
+
+async def test_guest_votes_with_name(client, session):  # TC-190
+    group, _, _ = await admin_group(client, session)
+    poll, code = await shared(client, group)
+    await vote(client, poll, {0: "yes"})
+    # Als Mitglied: nur die eigene Umfrage
+    member = (await client.get(f"/api/v1/public/polls/{code}")).json()
+    assert member["member_poll_id"] == poll["id"] and member["poll"] is None
+
+    client.cookies.clear()
+    view = (await client.get(f"/api/v1/public/polls/{code.upper()}")).json()
+    assert view["group_name"] == "Draft-Runde" and view["member_poll_id"] is None
+    body = view["poll"]
+    assert body["can_vote"] and not body["can_manage"] and body["missing"] == []
+    assert [v["name"] for v in body["voters"]] == ["Peter"]
+
+    url = f"/api/v1/public/polls/{code}/vote"
+    ids = [o["id"] for o in poll["options"]]
+    assert is_problem(await client.put(url, json={"answers": {ids[0]: "yes"}}), 422)
+    dsk = body["sets"][0]["id"]
+    r = await client.put(
+        url, json={"name": " Gustav ", "answers": {ids[0]: "maybe"}, "set_id": dsk}
+    )
+    assert r.status_code == 200, r.text
+    token = r.json()["token"]
+    assert token and r.json()["poll"]["options"][0]["my_answer"] == "maybe"
+    # Gleiches Gerät ändert die Stimme, ohne neuen Namen
+    r = await client.put(url, json={"answers": {ids[0]: "yes"}}, headers={"X-Gast-Token": token})
+    assert r.json()["token"] is None
+    mine = [v for v in r.json()["poll"]["voters"] if v["is_me"]]
+    assert mine[0]["name"] == "Gustav" and mine[0]["answers"][ids[0]] == "yes"
+    seen = (
+        await client.get(f"/api/v1/public/polls/{code}", headers={"X-Gast-Token": token})
+    ).json()
+    assert seen["poll"]["options"][0]["my_answer"] == "yes"
+    # Namen doppelt: anderer Gast oder Mitglied
+    assert is_problem(await client.put(url, json={"name": "gustav", "answers": {}}), 409)
+    assert is_problem(await client.put(url, json={"name": "PETER", "answers": {}}), 409)
+
+
+async def test_guest_link_after_fix_and_unknown(client, session):  # TC-190
+    group, _, _ = await admin_group(client, session)
+    poll, code = await shared(client, group)
+    await client.post(
+        f"/api/v1/polls/{poll['id']}/fix", json={"option_id": poll["options"][0]["id"]}
+    )
+    client.cookies.clear()
+    body = (await client.get(f"/api/v1/public/polls/{code}")).json()["poll"]
+    assert body["status"] == "fixed" and not body["can_vote"]
+    r = await client.put(
+        f"/api/v1/public/polls/{code}/vote", json={"name": "Gustav", "answers": {}}
+    )
+    assert is_problem(r, 409)
+    assert is_problem(await client.get("/api/v1/public/polls/gibtsnix"), 404)
+
+
+async def test_viewer_cannot_create_link(client, session):
+    group, _, _ = await admin_group(client, session)
+    poll = (await new_poll(client, group)).json()
+    vera = await member(client, session, group, "Vera", role="viewer")
+    await as_user(client, session, vera)
+    assert is_problem(await client.post(f"/api/v1/polls/{poll['id']}/share-link"), 403)
+
+
+async def test_preview_page_without_voter_names(client, session):  # TC-199
+    group, _, _ = await admin_group(client, session)
+    poll, code = await shared(client, group)
+    await vote(client, poll, {0: "yes"})
+    client.cookies.clear()
+    r = await client.get(f"/u/{code}")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    page = r.text
+    assert '<meta property="og:title" content="Draft im Dezember">' in page
+    assert 'property="og:image"' in page and "/og-termine.png" in page
+    assert "Stimm ab, wann du kannst." in page and f"/umfrage/{code}" in page
+    assert "Peter" not in page  # kein Name von Abstimmenden (T11)
+    assert (await client.get("/u/gibtsnix")).status_code == 404

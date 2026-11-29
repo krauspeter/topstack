@@ -15,6 +15,12 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Share date polls (Phase 6, AP-4): one short link per poll (`/u/<code>`) for
+  the WhatsApp group; members land in their poll, everyone else votes as a guest
+  with a name and can change the vote on the same device. "In WhatsApp teilen"
+  opens WhatsApp with a ready text (poll, reminder with who is missing, fixed
+  date), plus "Andere App" and "Text kopieren"; the link shows a preview with
+  title, dates and deadline but no voter names (#232)
 - Date polls in the app (Phase 6, AP-3, design A): the "Termine" tab shows the
   next game night and open polls; members start a poll with dates, deadline and
   set question, vote in a grid like common scheduling tools, and the creator

@@ -344,7 +344,8 @@ CREATE TABLE poll (
     note         text,
     ask_set      boolean NOT NULL DEFAULT false,  -- Set als zweite Frage
     cancelled_at timestamptz,
-    last_reminder_at timestamptz             -- Abstimm-Erinnerung (AP-5)
+    last_reminder_at timestamptz,            -- Abstimm-Erinnerung (AP-5)
+    share_code   text UNIQUE                 -- kurzer Link /u/<code> für alle (AP-4)
 );
 
 CREATE TABLE poll_option (
@@ -366,6 +367,7 @@ CREATE TABLE poll_voter (
     app_user_id  uuid REFERENCES app_user(id) ON DELETE CASCADE,
     guest_name   text,
     created_at   timestamptz NOT NULL DEFAULT now(),
+    guest_token_hash bytea,                  -- Gast auf demselben Gerät wiedererkennen (AP-4)
     CHECK ((app_user_id IS NULL) <> (guest_name IS NULL)),
     UNIQUE (poll_id, app_user_id)
 );

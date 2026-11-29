@@ -8,6 +8,10 @@
 	handle /ws {
 		reverse_proxy api:8000
 	}
+	# Kurzer Umfrage-Link mit Link-Vorschau für WhatsApp (Phase 6, AP-4)
+	handle /u/* {
+		reverse_proxy api:8000
+	}
 	# BETA-START: nur Staging (AP-3b). Eigenes Manifest und Icons „TopStack Beta“ aus /srv/app/beta.
 	# Sonst gleich wie infra/Caddyfile; die CI prüft das.
 	@beta path /manifest.webmanifest /apple-touch-icon.png /icon-192.png /icon-512.png /icon-maskable-512.png /icon.svg

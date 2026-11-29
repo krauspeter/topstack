@@ -164,6 +164,10 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | PUT | `/game-nights/{nid}/attendance` | Eigene Zu- oder Absage nach dem Festlegen (`{answer}`); der Ersteller bekommt einen Push |
 | PATCH | `/game-nights/{nid}` | Verschieben, Ort oder Set ändern (Ersteller oder Admins); neuer Termin oder Ort geht als Push an alle |
 | DELETE | `/game-nights/{nid}` | Spieleabend absagen, Push an alle |
+| POST | `/polls/{pid}/share-link` | Link für alle (`{code, url}`, `url` = `/u/<code>`); einmal erzeugt, bleibt er gleich (AP-4) |
+| GET | `/public/polls/{code}` | Ohne Anmeldung: `{poll, member_poll_id, group_name}`. Mitglieder bekommen nur `member_poll_id`; Gäste die Umfrage ohne „wer fehlt noch“. Kopfzeile `X-Gast-Token` erkennt den Gast auf diesem Gerät |
+| PUT | `/public/polls/{code}/vote` | Gast stimmt ab (`{name, answers, set_id?}`); beim ersten Mal kommt `token` zurück, danach mit `X-Gast-Token` ohne Namen. Name schon vergeben (Gast oder Mitglied): `409` |
+| GET | `/u/{code}` (außerhalb von `/api/v1`) | HTML mit Open-Graph-Angaben für Link-Vorschauen (Titel, Termine, Frist, festes Bild, nie Namen von Abstimmenden), leitet nach `/umfrage/<code>` weiter |
 
 Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin; ohne Ja oder Vielleicht kein Vorschlag. Push geht an alle Mitglieder mit Spielrecht außer dem Auslöser.
 

@@ -8,6 +8,10 @@
 	handle /ws {
 		reverse_proxy api:8000
 	}
+	# Kurzer Umfrage-Link mit Link-Vorschau für WhatsApp (Phase 6, AP-4)
+	handle /u/* {
+		reverse_proxy api:8000
+	}
 	handle {
 		root * /srv/app
 		# Dateien mit Hash im Namen dürfen ewig im Cache bleiben,

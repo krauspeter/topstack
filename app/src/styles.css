@@ -767,3 +767,11 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 .segmented.attend button.on.no { border-color: var(--no); color: var(--text); }
 .attend-lists { display: grid; gap: 10px; }
 .attend-lists p { line-height: 1.5; }
+
+/* ---------- Teilen und Gäste (Phase 6, AP-4) ---------- */
+.share-row { display: grid; gap: 8px; }
+.share-row .row { justify-content: center; flex-wrap: wrap; }
+.btn.whatsapp { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text); border-color: #2f6b45; background: #1d3a28; }
+.btn.inline { min-height: 44px; padding: 0 6px; color: var(--gold); text-decoration: underline; }
+.guest-head { gap: 4px; }
+.guest-head h2 { font-size: 1.4rem; text-wrap: balance; }

@@ -37,6 +37,7 @@ const poll = (extra: Partial<Poll> = {}): Poll => ({
   suggestion: null,
   too_few: true,
   best_set: null,
+  chosen_option: null,
   game_night_id: null,
   ...extra,
 });
