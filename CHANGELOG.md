@@ -13,50 +13,7 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
-### Fixed
-
-- Beta: signing in again at Cloudflare did nothing, because the service worker
-  answered Cloudflare's return address /cdn-cgi/access/authorized with the
-  cached app, so the sign-in cookie was never set; it now goes to the network (#218)
-
-## [1.1.0-rc.1] - 2026-11-28
-
-### Changed
-
-- One access check for all group endpoints; viewers see the live view,
-  leaderboard and stats but no player lists, and cannot start tournaments
-  (#188)
-- Invitations into archived or deleted groups are refused; members who left a
-  group rejoin with their old player and results (#188)
-- CI has a summary check "alles-gruen" that fails when any CI job failed or
-  was cancelled; it is meant as the single required check on main (#212)
-- Feedback from beta.topstack.win becomes a GitHub issue too, labelled "beta"
-  and titled "[Beta] …", once the staging .env has the token (#201)
-
-### Fixed
-
-- "Auf Fernseher zeigen" says what happened (no TV found, cancelled, or this
-  browser or the installed app cannot cast) instead of silently showing the
-  guide; the guide names the exact menus for PC Chrome and Android (#216)
-- CI runs the README screenshot test in the required "app" job, so a broken
-  screenshot test blocks the merge; the test mocks the service worker events the
-  update check needs; the Screenshots workflow no longer commits to PR branches,
-  which would leave the bot commit without required checks (#211)
-- Award ceremony: names on the podium had the size of the life tracker buttons
-  because both used the class "step"; they now show in text size and wrap at
-  word boundaries on narrow phones (#208, feedback #203)
-- Staging passes the feedback token to the API; without it beta feedback stayed
-  in the database (#202)
-- The app no longer hangs unnoticed on an old version (ADR-0021): it compares
-  its update number with the server on start, on return and every 30 minutes,
-  asks the service worker for updates and shows "Neue Version da" with a button,
-  not during a match; "App zurücksetzen" in the profile clears the app cache
-  and keeps game state and sign-in; the Cloudflare notice now leads straight to
-  the sign-in (#200)
-- Stats "Gegen Farben" count the opponent's whole colour combination (e.g. BR)
-  instead of each colour separately, like your own colours (#198)
-- Tournament rules form: more space between fields, left aligned, match points
-  side by side; labels and values are no longer cut off (#198)
+## [1.1.0] - 2026-11-29
 
 ### Added
 
@@ -113,6 +70,50 @@ section into a release; a short German "Was ist neu" for the app lives in
 - Legacy data import for group admins (ADR-0019): CSV with preview and error
   list, a form for single paper tournaments, and undo per import run; imported
   tournaments are marked and count in the leaderboard (#192)
+
+### Changed
+
+- One access check for all group endpoints; viewers see the live view,
+  leaderboard and stats but no player lists, and cannot start tournaments
+  (#188)
+- Invitations into archived or deleted groups are refused; members who left a
+  group rejoin with their old player and results (#188)
+- CI has a summary check "alles-gruen" that fails when any CI job failed or
+  was cancelled; it is meant as the single required check on main (#212)
+- Feedback from beta.topstack.win becomes a GitHub issue too, labelled "beta"
+  and titled "[Beta] …", once the staging .env has the token (#201)
+
+### Fixed
+
+- Beta: signing in again at Cloudflare did nothing, because the service worker
+  answered Cloudflare's return address /cdn-cgi/access/authorized with the
+  cached app, so the sign-in cookie was never set; it now goes to the network (#218)
+- "Auf Fernseher zeigen" says what happened (no TV found, cancelled, or this
+  browser or the installed app cannot cast) instead of silently showing the
+  guide; the guide names the exact menus for PC Chrome and Android (#216)
+- CI runs the README screenshot test in the required "app" job, so a broken
+  screenshot test blocks the merge; the test mocks the service worker events the
+  update check needs; the Screenshots workflow no longer commits to PR branches,
+  which would leave the bot commit without required checks (#211)
+- Award ceremony: names on the podium had the size of the life tracker buttons
+  because both used the class "step"; they now show in text size and wrap at
+  word boundaries on narrow phones (#208, feedback #203)
+- Staging passes the feedback token to the API; without it beta feedback stayed
+  in the database (#202)
+- The app no longer hangs unnoticed on an old version (ADR-0021): it compares
+  its update number with the server on start, on return and every 30 minutes,
+  asks the service worker for updates and shows "Neue Version da" with a button,
+  not during a match; "App zurücksetzen" in the profile clears the app cache
+  and keeps game state and sign-in; the Cloudflare notice now leads straight to
+  the sign-in (#200)
+- Stats "Gegen Farben" count the opponent's whole colour combination (e.g. BR)
+  instead of each colour separately, like your own colours (#198)
+- Tournament rules form: more space between fields, left aligned, match points
+  side by side; labels and values are no longer cut off (#198)
+
+## [1.1.0-rc.1] - 2026-11-28
+
+Release candidate on beta; its changes are listed under 1.1.0.
 
 ## [1.0.1] - 2026-11-25
 
@@ -276,7 +277,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.1.0-rc.1...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/krauspeter/topstack/compare/v1.1.0-rc.1...v1.1.0
 [1.1.0-rc.1]: https://github.com/krauspeter/topstack/compare/v1.0.1...v1.1.0-rc.1
 [1.0.1]: https://github.com/krauspeter/topstack/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/krauspeter/topstack/compare/v0.9.0...v1.0.0
