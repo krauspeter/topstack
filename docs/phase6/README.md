@@ -1,0 +1,222 @@
+# Phase 6 – Terminumfrage & Ausgaben (v1.2)
+
+Stand: 29.11.2026 · Status: **geplant am 29.11.2026, Umsetzung ab sofort** (statt April 2027) · Entscheidungen T1 bis T10 (Abschnitt 6)
+
+Phase 6 bringt die Planung eines Spieleabends in die App: Termine vorschlagen, abstimmen, festlegen, in den Kalender übernehmen, rechtzeitig erinnern und daraus direkt ein Turnier vorbereiten. Danach teilen die Spieler die Ausgaben des Abends: Booster, Essen, Trinken. Nebenbei bekommt die App die untere Tab-Leiste aus ADR-0020.
+
+**Gate G6:** Ein echter Spieleabend wurde per Terminumfrage geplant, und seine Ausgaben wurden in der App verteilt.
+
+Weitere Unterlagen zu dieser Phase:
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Roadmap, Phase 6](../roadmap.md#phase-6--release-v12-terminumfrage--ausgaben) | Inhalt, UC-21, UC-27, F-27 |
+| [ADR-0023](../adr/0023-spieleabend.md) | Spieleabend als eigene Einheit, Umfrage, Abo-Kalender, Ausgaben |
+| [ADR-0020](../adr/0020-frontend-design.md) | Frontend-Design, darunter die untere Tab-Leiste |
+| [ADR-0015](../adr/0015-spieler-ohne-konto.md) | Spieler ohne Konto und Gäste |
+
+---
+
+## 1. Ziele und Umfang
+
+Die Phase endet mit zwei Releases (T10):
+
+| Release | Inhalt | Gate |
+| --- | --- | --- |
+| **v1.2.0** | Untere Tab-Leiste, Terminumfrage mit Gästen per Link, Set-Frage, Festlegen, Abo-Kalender und .ics, Erinnerungen, Turnier aus dem Termin | – |
+| **v1.2.1** | Ausgaben am Spieleabend, Verteilung, wenige Überweisungen, PayPal.me-Link, Abhaken | G6 |
+
+### Im Umfang
+
+- Terminumfrage (UC-21) wie in der Roadmap: höchstens 10 Vorschläge, eigene Termine ergänzen, Ja/Vielleicht/Nein für alle sichtbar, Frist optional, App schlägt den besten Termin vor, Warnung unter 4 Zusagen, Set als zweite Frage, Zu- und Absagen auch nach dem Festlegen, Turnier aus dem Termin.
+- Ausgaben (F-27, UC-27): Posten mit Betrag, Booster gleich auf alle, übrige auf ausgewählte, wer schuldet wem, Bezahltes abhaken.
+- Untere Tab-Leiste (ADR-0020, F19): Start, Termine, Turnier, Rangliste, Profil.
+
+### Nicht im Umfang
+
+- Wiederkehrende Spieleabende (Roadmap: später).
+- Bezahlen in der App; nur ein PayPal.me-Link (T8).
+- Set-Liste aus Scryfall (v2.1), Sets bleiben freier Text.
+
+---
+
+## 2. Was schon da ist
+
+| Bereich | Stand |
+| --- | --- |
+| Datenmodell | `poll`, `poll_option`, `poll_vote` seit v1.0 im Schema, nie benutzt; Stimmen nur mit Konto, keine Gäste, kein Ort, keine Frist, keine Set-Frage |
+| Hintergrundaufgaben | Schleifen im API-Prozess (`groups.purge_loop`, Feedback-Wiederholung); dasselbe Muster für Erinnerungen |
+| Push | Ereignisse je Nutzer abschaltbar, Ruhe im Match (AP-13 Phase 5) hält Nachrichten im Match zurück |
+| Turniere | Start mit Set und Teilnehmern; Gäste per Link; Spieler ohne Konto |
+| Navigation | Startseite mit Knöpfen, keine Tab-Leiste |
+| Migrationen | bis `0012_award_vote` |
+
+---
+
+## 3. Arbeitspakete
+
+Jedes Arbeitspaket ist ein eigener Branch und mindestens ein Pull Request mit Auto-Merge (CLAUDE.md). Die Schätzungen sind Arbeitsstunden. Bildschirme bekommen vorher einen Entwurf als Artifact (ADR-0020).
+
+```mermaid
+flowchart LR
+    AP0[AP-0<br/>Plan] --> AP1[AP-1<br/>Tab-Leiste]
+    AP0 --> AP2[AP-2<br/>Umfrage: Server]
+    AP1 & AP2 --> AP3[AP-3<br/>Umfrage: App]
+    AP3 --> AP4[AP-4<br/>Gäste per Link]
+    AP3 --> AP5[AP-5<br/>Kalender & Erinnerung]
+    AP3 --> AP6[AP-6<br/>Turnier aus Termin]
+    AP4 & AP5 & AP6 --> AP7[AP-7<br/>Release v1.2.0]
+    AP7 --> AP8[AP-8<br/>Ausgaben: Server]
+    AP8 --> AP9[AP-9<br/>Ausgaben: App]
+    AP9 --> AP10[AP-10<br/>Release v1.2.1 · G6]
+```
+
+AP-1 und AP-2 laufen unabhängig. Die Ausgaben hängen am Spieleabend, den AP-2 einführt (ADR-0023).
+
+### AP-0 · Plan (ca. 2 h) · Branch `docs/phase6-plan`
+
+- [x] Fragen geklärt (29.11.2026), Entscheidungen T1 bis T10
+- [x] Plan und ADR-0023
+- [ ] Backlog-Issues für Phase 6 (nach Anpassung von `scripts/backlog.tsv`)
+
+### AP-1 · Untere Tab-Leiste (ca. 5 h) · Branch `feat/p6-tabbar`
+
+- [ ] Entwurf als Artifact, Peter wählt
+- [ ] Reiter Start, Termine, Turnier, Rangliste, Profil; Badge bei offener Umfrage ohne eigene Stimme
+- [ ] Im Life-Tracker, Tisch-Modus und Zuschauer-Link keine Leiste; Sicherheitsabstand unten (iPhone)
+- [ ] Startseite entschlacken, Zurück-Knöpfe wo die Leiste sie ersetzt
+- [ ] E2E: Navigation per Leiste, Leiste fehlt im Tracker
+
+**Fertig, wenn:** Alle Hauptbereiche sind mit einem Tipp erreichbar, und der Tracker bleibt ohne Leiste.
+
+### AP-2 · Terminumfrage: Server (ca. 8 h) · Branch `feat/p6-poll-server`
+
+- [ ] Migration: `game_night` (Spieleabend: Gruppe, Termin, Ort, Set, Status), `poll` um Frist, Notiz, Set-Frage, Ersteller-Spieler erweitert; `poll_option` mit Ende, Ort, vorgeschlagen von; `poll_vote` auch für Gäste (Name statt Konto); Set-Vorschläge und -Stimmen
+- [ ] Fachlogik ohne Framework (`domain/poll.py`): bester Termin (Ja zählt 1, Vielleicht 0,5, bei Gleichstand früher), Warnung unter 4 Zusagen, höchstens 10 Vorschläge
+- [ ] API: anlegen (jedes Mitglied), Vorschlag ergänzen, abstimmen, Frist, festlegen (Ersteller oder Admin), verschieben, absagen, Zu-/Absage nach dem Festlegen
+- [ ] Push: neue Umfrage, festgelegt, verschoben, abgesagt; neue Ereignisse in den Einstellungen abschaltbar
+- [ ] Tests: Rechte je Rolle, bester Termin, Grenzen, Absage nach dem Festlegen
+
+**Fertig, wenn:** Eine Umfrage läuft per API vom Anlegen bis zum festgelegten Spieleabend.
+
+### AP-3 · Terminumfrage: App (ca. 8 h) · Branch `feat/p6-poll-app`
+
+- [ ] Entwurf als Artifact, Peter wählt
+- [ ] Reiter „Termine“: offene Umfragen, nächster Spieleabend, vergangene
+- [ ] Umfrage anlegen (Termine mit Datum, Wochentag, Startzeit, Ende optional, Ort, Frist, Set-Frage)
+- [ ] Abstimmen als Raster wie bekannte Terminplaner; wer wie gestimmt hat; Vorschlag ergänzen
+- [ ] Festlegen mit Vorschlag der App und Warnung unter 4 Zusagen; danach Zu- und Absage
+- [ ] Unit-Tests der Logik, E2E vom Anlegen bis zum Festlegen
+
+### AP-4 · Gäste per Link (ca. 3 h) · Branch `feat/p6-poll-guests`
+
+- [ ] Link zur Umfrage (wie Gäste-Link im Turnier), Gäste stimmen mit Namen ab, ohne Konto
+- [ ] Kommt ein Gast zum Turnier, wird er dort als Gast übernommen (T4)
+- [ ] Tests: Gast stimmt ab, Name doppelt, Link abgelaufen
+
+### AP-5 · Kalender und Erinnerung (ca. 5 h) · Branch `feat/p6-calendar`
+
+- [ ] .ics je Spieleabend (mit Ort, Set, Link zur App)
+- [ ] Persönlicher Abo-Kalender (geheimer Link je Konto, `webcal://`), zeigt alle festgelegten Abende der eigenen Gruppen; Link im Profil neu erzeugen
+- [ ] Erinnerung per Push am Vortag um 18 Uhr an alle mit Ja oder Vielleicht (T3), über eine Hintergrundschleife wie `purge_loop`, gegen doppeltes Senden gesichert
+- [ ] Tests: .ics gültig (RFC 5545), Abo enthält Änderungen, Erinnerung genau einmal, Ruhe im Match bleibt
+
+### AP-6 · Turnier aus dem Termin (ca. 3 h) · Branch `feat/p6-night-tournament`
+
+- [ ] Am Spieleabend „Turnier vorbereiten“: Set und Teilnehmer (Zusagen, Gäste) übernommen
+- [ ] Turnier und Spieleabend sind verknüpft; ein Turnier ohne Umfrage legt seinen Spieleabend selbst an (T5)
+- [ ] Tests: Teilnehmer übernommen, Gäste als Gäste
+
+### AP-7 · Release v1.2.0 (ca. 1 h)
+
+- [ ] `v1.2.0-rc.1` auf Beta, eine echte Umfrage für den nächsten Draftabend
+- [ ] „Was ist neu“, Release `v1.2.0`
+
+### AP-8 · Ausgaben: Server (ca. 6 h) · Branch `feat/p6-expenses-server`
+
+- [ ] Migration: `expense` (Spieleabend, bezahlt von, Art Booster/Essen/Trinken/Sonstiges, Betrag in Cent, Notiz), `expense_share` (wer mitzahlt), `settlement` (Überweisung abgehakt)
+- [ ] Fachlogik (`domain/expenses.py`): Booster gleich auf alle Teilnehmer des Abends, übrige auf ausgewählte; Cent-genau, Rest geht reihum; Salden je Abend und Vorschlag mit möglichst wenigen Überweisungen (T7)
+- [ ] PayPal.me-Name im Profil (optional, T8)
+- [ ] API: Posten anlegen, ändern, löschen (Ersteller oder Admin), Übersicht, Überweisung abhaken (Empfänger oder Zahler)
+- [ ] Tests: Rundung, wenige Überweisungen, Rechte
+
+### AP-9 · Ausgaben: App (ca. 6 h) · Branch `feat/p6-expenses-app`
+
+- [ ] Entwurf als Artifact, Peter wählt
+- [ ] Am Spieleabend: Posten eintragen, wer schuldet wem, abhaken; offene Beträge je Person in der Übersicht
+- [ ] PayPal.me-Link mit Betrag, wenn der Empfänger einen Namen hinterlegt hat
+- [ ] E2E: Posten eintragen, Verteilung, Abhaken
+
+### AP-10 · Release v1.2.1 und Gate G6 (ca. 1 h)
+
+- [ ] „Was ist neu“, Release `v1.2.1`
+- [ ] Abnahme G6: echter Spieleabend per Umfrage geplant, Ausgaben verteilt
+- [ ] Roadmap und Plan auf „abgeschlossen“
+
+---
+
+## 4. Testfälle
+
+| ID | Fall | Erwartung | AP | Prio |
+| --- | --- | --- | --- | --- |
+| TC-184 | Tab-Leiste | Alle fünf Bereiche erreichbar; im Life-Tracker keine Leiste | AP-1 | hoch |
+| TC-185 | Umfrage anlegen | Mitglied legt Umfrage mit 3 Terminen an, Zuschauer der Gruppe nicht; höchstens 10 Termine | AP-2 | hoch |
+| TC-186 | Abstimmen | Ja/Vielleicht/Nein je Termin, alle sehen, wer wie gestimmt hat; Stimme ändern | AP-2, AP-3 | hoch |
+| TC-187 | Bester Termin | App schlägt den Termin mit den meisten Ja (Vielleicht halb) vor; Warnung unter 4 Zusagen | AP-2 | hoch |
+| TC-188 | Festlegen und Absagen | Ersteller legt fest, Push an alle; spätere Absage geht als Push an den Ersteller | AP-2 | hoch |
+| TC-189 | Set-Frage | Set-Vorschläge ergänzen und abstimmen, Ergebnis am Spieleabend | AP-2, AP-3 | mittel |
+| TC-190 | Gast stimmt ab | Gast öffnet den Link, stimmt mit Namen ab; abgelaufener Link zeigt Hinweis | AP-4 | hoch |
+| TC-191 | .ics und Abo | .ics importierbar; Abo-Kalender zeigt Verschiebung nach dem nächsten Abruf | AP-5 | hoch |
+| TC-192 | Erinnerung | Am Vortag 18 Uhr genau ein Push an Ja/Vielleicht; nicht bei Absage | AP-5 | hoch |
+| TC-193 | Turnier aus Termin | Set und Zusagen (auch Gäste) stehen im neuen Turnier | AP-6 | hoch |
+| TC-194 | Ausgaben verteilen | Booster gleich auf alle, Pizza auf drei; Summen Cent-genau | AP-8 | hoch |
+| TC-195 | Wenige Überweisungen | Vier Personen, drei Zahler: höchstens drei Überweisungen, Salden aufgehen | AP-8 | hoch |
+| TC-196 | Abhaken und PayPal.me | Empfänger hakt ab; PayPal.me-Link mit Betrag, wenn hinterlegt | AP-9 | mittel |
+| TC-197 | Gate G6 | Echter Spieleabend geplant und abgerechnet | AP-10 | hoch |
+
+---
+
+## 5. Zeitplan
+
+Ohne festes Datum, im Tempo von Phase 5. Reihenfolge wie im Diagramm; v1.2.0 möglichst vor dem Draftabend am 27.12.2026, damit der nächste Abend schon per Umfrage geplant wird.
+
+---
+
+## 6. Entscheidungen
+
+Befragung vom 29.11.2026:
+
+| Nr. | Frage | Entscheidung |
+| --- | --- | --- |
+| T1 | Wo leben Umfragen in der App? | Neue untere Tab-Leiste (ADR-0020) mit eigenem Reiter „Termine“ |
+| T2 | Kalender | Persönlicher Abo-Kalender (`webcal`, geheimer Link je Konto) und .ics je Termin |
+| T3 | Erinnerungen | Push am Vortag um 18 Uhr an alle mit Ja oder Vielleicht |
+| T4 | Gäste | Stimmen per Link mit Namen ab; im Turnier als Gast übernommen |
+| T5 | Woran hängen Ausgaben? | Am Spieleabend; er entsteht aus dem festgelegten Termin oder mit dem Turnier |
+| T6 | Abrechnung | Je Abend saldiert, Vorschlag mit möglichst wenigen Überweisungen, Bezahltes abhaken |
+| T7 | Rundung | Beträge in Cent, Rest reihum (Vorgabe von Claude) |
+| T8 | Bezahlen | PayPal.me-Name im Profil, die App zeigt einen Link mit Betrag |
+| T9 | Mehrere Umfragen, Sets | Mehrere offene Umfragen je Gruppe erlaubt; Set-Vorschläge als freier Text (Vorgabe von Claude, änderbar) |
+| T10 | Releases | Zwei: v1.2.0 Terminumfrage, v1.2.1 Ausgaben, je mit Release-Kandidat auf Beta |
+
+---
+
+## 7. Definition of Done (für jedes Arbeitspaket)
+
+- [ ] Akzeptanzkriterien erfüllt, Testfälle aus Abschnitt 4 bestanden
+- [ ] Server-Änderungen mit Tests gegen echtes PostgreSQL, Rechte mit API-Tests je Rolle
+- [ ] Neue Bildschirme mit Entwurf, Unit- und E2E-Test, Screenshot im PR
+- [ ] Datenbankänderungen per Migration, `docs/schema.sql` und `docs/datenmodell.md` angepasst
+- [ ] CI grün (`alles-gruen`), Auto-Merge an
+- [ ] Eintrag im Changelog
+- [ ] Auf Beta ausprobiert
+
+## 8. Risiken
+
+| Risiko | Folge | Gegenmaßnahme |
+| --- | --- | --- |
+| Abo-Kalender holt selten neu (Google bis 24 h) | Verschiebung kommt spät an | Zusätzlich Push und neue .ics bei Verschiebung |
+| Push am Vortag kommt doppelt (Neustart des API-Prozesses) | Ärger | Gesendet-Zeitstempel je Spieleabend, Test |
+| Gäste-Link wird weitergegeben | Fremde stimmen ab | Link mit Ablauf, Ersteller kann Stimmen entfernen |
+| Rundung bei Ausgaben | Cent-Differenzen | Cent-Beträge, Rest reihum, Tests |
+| Tab-Leiste verdeckt Inhalte auf kleinen Handys | Knöpfe unerreichbar | Sicherheitsabstand, E2E auf iPhone- und Android-Emulation |

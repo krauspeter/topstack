@@ -29,7 +29,7 @@ Reihenfolge der Releases (festgelegt am 22.11.2026): v1.0 → v1.1 → v1.2 → 
 | 3 · Backend, Turniere & Rangliste | v0.x | 18. bis 21.11.2026 · **abgeschlossen** | Heimserver, Draft-Turniere mit Einladung, Live-Verlauf, Statistik | Peter und Testspieler | G3 · entfallen (27.11.2026) |
 | 4 · Beta & Betrieb | **v1.0** | 21. bis 27.11.2026 · **abgeschlossen** | Backups, Monitoring, automatisches Deployment, Staging, Versionen, Feedback, Rollout | die Gruppe | G4 · erreicht am 27.11.2026 (v1.0.0 und v1.0.1 am 25.11.2026) |
 | 5 · Gruppen & Altdaten | **v1.1** | ab 28.11.2026 · **gestartet** · ca. 11 Wochen, v1.1.0 Ende Jan, v1.1.1 Mitte Feb 2027 | Gruppen, Altdaten-Import, Elo, Head-to-Head, Awards, Tisch-Modus | + befreundete Gruppen per Einladung | G5 · Altdaten importiert, zweite Gruppe kann starten |
-| 6 · Terminumfrage & Ausgaben | **v1.2** | Apr bis Mitte Mai 2027 · 5–6 Wochen | Spieleabende planen: Abstimmung, Kalender-Export, Erinnerung; Ausgaben teilen | alle Gruppen (auf Einladung) | G6 · Spieleabend per Terminumfrage geplant |
+| 6 · Terminumfrage & Ausgaben | **v1.2** | ab 29.11.2026 · **gestartet** (statt April 2027) · v1.2.0 Terminumfrage, v1.2.1 Ausgaben | Spieleabende planen: Abstimmung, Kalender-Export, Erinnerung; Ausgaben teilen | alle Gruppen (auf Einladung) | G6 · Spieleabend per Terminumfrage geplant |
 | 7 · Sealed | **v1.3** | Mitte Mai bis Mitte Jun 2027 · 3–4 Wochen | Sealed-Turniere: Set, Booster-Anzahl, Deckbau-Timer, keine Draftplätze | alle Gruppen | G7 · Sealed-Turnier gespielt |
 | 8 · Constructed | **v1.4** | Mitte Jun bis Jul 2027 · 6–7 Wochen | Constructed-Turniere mit Format, Schweizer System, optional Top-Cut | alle Gruppen | G8 · Constructed-Turnier mit Schweizer System gespielt |
 | 9 · Sprachen, Statistik & KI | **v2.0** | Aug bis Okt 2027 · 10–12 Wochen | Englisch und Portugiesisch, Themes, Datenexport, erweiterte Statistik, KI-Zusammenfassung, KI-Prognose | alle Gruppen | G9 · App mehrsprachig, KI-Zusammenfassung nach einem Turnier |
@@ -264,7 +264,7 @@ Dauer etwa 11 Wochen ab 28.11.2026 (vorgezogen am 27.11.2026). v1.1 öffnet TopS
 
 ## Phase 6 – Release v1.2: Terminumfrage & Ausgaben
 
-Dauer etwa 5–6 Wochen, April bis Mitte Mai 2027. Die Tabellen `poll`, `poll_option` und `poll_vote` stehen schon im Schema; für die Ausgaben kommen neue Tabellen dazu.
+Gestartet am 29.11.2026 (vorgezogen). **Plan mit Arbeitspaketen, Testfällen und den Entscheidungen T1 bis T10: [`docs/phase6/README.md`](phase6/README.md)**, dazu ADR-0023. Die Tabellen `poll`, `poll_option` und `poll_vote` stehen schon im Schema; für die Ausgaben kommen neue Tabellen dazu.
 
 **Terminumfrage (UC-21)**
 
