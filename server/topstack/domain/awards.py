@@ -237,3 +237,26 @@ def compute(
     order = list(KINDS)
     awards = [Award(k, p, d) for (k, p), d in found.items() if k not in disabled]
     return sorted(awards, key=lambda a: (order.index(a.kind), str(a.player)))
+
+
+BEST_OF = 3
+BEST_OF_MIN_PLAYED = 2
+
+
+def best_of_last(
+    tournaments: list[dict[P, int]], n: int = BEST_OF, min_played: int = BEST_OF_MIN_PLAYED
+) -> tuple[list[P], dict[P, list[int]]]:
+    """Bester Schnitt der Plätze über die letzten ``n`` Drafts (neueste zuerst übergeben).
+
+    Gibt die Inhaber des Titels (bei Gleichstand alle) und die Plätze jedes Spielers zurück.
+    """
+    places: dict[P, list[int]] = defaultdict(list)
+    for t in tournaments[:n]:
+        for p, place in t.items():
+            places[p].append(place)
+    eligible = {p: v for p, v in places.items() if len(v) >= min_played}
+    if not eligible:
+        return [], dict(places)
+    best = min(sum(v) / len(v) for v in eligible.values())
+    winners = sorted((p for p, v in eligible.items() if sum(v) / len(v) == best), key=str)
+    return winners, dict(places)

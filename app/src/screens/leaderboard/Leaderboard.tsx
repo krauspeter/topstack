@@ -6,6 +6,7 @@ import { useActiveGroup } from '../../store/activeGroup';
 import { GroupSwitcher } from '../GroupSwitcher';
 import { ManaPips } from '../ManaPips';
 import { Avatar } from '../../Avatar';
+import { AwardShelf } from '../tournament/Awards';
 import { Duel, RivalList } from './Duels';
 import { EloDuel, EloLadder, EloSteps } from './Elo';
 
@@ -342,6 +343,7 @@ function StatsCard({
           )}
         </section>
       )}
+      {(s.awards?.length || s.best_of_last_3) && <AwardShelf counts={s.awards ?? []} best={s.best_of_last_3} label={`Awards von ${s.display_name}`} />}
       <dl className="stats">
         <dt>Turniere</dt>
         <dd>

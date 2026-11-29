@@ -11,10 +11,12 @@ from pydantic import BaseModel
 from topstack.api.deps import CurrentUser, Db
 from topstack.api.problems import problem
 from topstack.db.models import Player
+from topstack.domain import awards as award_rules
 from topstack.domain.elo import START, EloState
 from topstack.domain.h2h import matrix, pair
 from topstack.domain.leaderboard import Record, leaderboard, player_stats, rate
 from topstack.services import avatars
+from topstack.services import awards as awards_svc
 from topstack.services import elo as elo_svc
 from topstack.services import h2h as h2h_svc
 from topstack.services import leaderboard as svc
@@ -84,6 +86,13 @@ class EloPointOut(BaseModel):
     opponent: str | None
 
 
+class BestOfThreeOut(BaseModel):
+    """„Bester der letzten 3 Drafts“: Plätze in den letzten drei Turnieren der Gruppe."""
+
+    places: list[int]
+    average: float
+
+
 class PlayerStatsOut(BaseModel):
     player_id: uuid.UUID
     display_name: str
@@ -107,6 +116,8 @@ class PlayerStatsOut(BaseModel):
     opponents: list[OpponentOut]
     with_colors: list[ColorRecordOut]  # eigene Kombinationen, beste Siegquote zuerst
     vs_colors: list[ColorRecordOut]  # Gegner-Kombinationen, meiste Niederlagen zuerst
+    awards: list[CountOut] = []  # Award → Anzahl, alle Turniere (Phase 5, AP-9)
+    best_of_last_3: BestOfThreeOut | None = None  # nur, wenn der Spieler den Titel hält
 
 
 def _filter(season: uuid.UUID | None, since: date | None, until: date | None) -> svc.Filter:
@@ -211,7 +222,24 @@ async def get_player_stats(
             for k, r in d.items()
         ]
 
+    award_counts = await awards_svc.counts(db, pid)
+    order = [*award_rules.KINDS, "player_of_the_night"]
+    best3 = await awards_svc.best_of_three(db, gid)
+    title = (
+        BestOfThreeOut(
+            places=best3.places[pid],
+            average=round(sum(best3.places[pid]) / len(best3.places[pid]), 2),
+        )
+        if pid in best3.holders
+        else None
+    )
+
     return PlayerStatsOut(
+        awards=[
+            CountOut(key=k, count=award_counts[k])
+            for k in sorted(award_counts, key=lambda k: order.index(k) if k in order else 99)
+        ],
+        best_of_last_3=title,
         player_id=pid,
         display_name=player.display_name,
         elo=round(own.rating, 1),

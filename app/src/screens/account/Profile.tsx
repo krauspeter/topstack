@@ -1,4 +1,5 @@
 import { GroupMembers } from './GroupMembers';
+import { MyAwards } from './MyAwards';
 import { Notifications } from './Notifications';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
@@ -180,6 +181,8 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
       </section>
 
       <AvatarPicker me={me} onChange={onChange} />
+
+      <MyAwards groups={me.groups} />
 
       <Notifications />
 

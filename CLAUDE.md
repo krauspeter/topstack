@@ -115,6 +115,7 @@ infra/ops/admin.sh players | tournaments | seasons
 infra/ops/admin.sh delete-player <Name> [--apply]        # nur Spieler ohne Konto, nicht wenn in einem Turnier
 infra/ops/admin.sh delete-tournament <ID-Anfang> [--apply]
 infra/ops/admin.sh finish-tournament <ID-Anfang> [--apply]
+infra/ops/admin.sh awards <ID-Anfang> [--apply]           # Awards eines beendeten Turniers neu berechnen
 infra/ops/admin.sh season-start "<Saison>" JJJJ-MM-TT [--apply]
 infra/ops/admin.sh merge-player <von> <nach> [--apply]   # Gast, Vorgemerkten oder Ehemaligen übernehmen
 infra/ops/admin.sh invite-link <Spieler> [--days N]
@@ -133,7 +134,7 @@ Jede Phase hatte bisher denselben Ablauf; halte ihn ein:
 
 1. Den Abschnitt der Phase in [`docs/roadmap.md`](docs/roadmap.md) lesen: Inhalt, Festlegungen aus den Befragungen, Gate.
 2. Offene Fragen mit Peter klären (kurze Multiple-Choice-Fragen), Entscheidungen mit Datum festhalten.
-3. Plan als `docs/phase<N>/README.md` anlegen, nach dem Vorbild von [`docs/phase4/README.md`](docs/phase4/README.md): Ziel und Gate, Arbeitspakete (AP-0, AP-1, …) mit Schätzung, Anforderungen und Aufgaben als Checklisten, Testfälle mit fortlaufender Nummer (Phase 5 endet bei TC-179), Entscheidungen. Architekturentscheidungen als neue ADR (nächste Nummer: 0023).
+3. Plan als `docs/phase<N>/README.md` anlegen, nach dem Vorbild von [`docs/phase4/README.md`](docs/phase4/README.md): Ziel und Gate, Arbeitspakete (AP-0, AP-1, …) mit Schätzung, Anforderungen und Aufgaben als Checklisten, Testfälle mit fortlaufender Nummer (Phase 5 endet bei TC-181), Entscheidungen. Architekturentscheidungen als neue ADR (nächste Nummer: 0023).
 4. Die Arbeitspakete einzeln umsetzen, je ein oder mehrere PRs, und nach jedem PR den Plan abhaken.
 5. Am Ende Gate abnehmen, Release machen, Roadmap und Plan auf „abgeschlossen“ setzen.
 

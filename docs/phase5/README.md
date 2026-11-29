@@ -257,10 +257,10 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 ### AP-9 · Awards und Erfolge (ca. 6 h) · Branch `feat/p5-awards`
 
 - [x] Award-Liste aus der Roadmap (Phönix, Zitterpartie, Blitzsieg, Marathon, Dampfhammer, Ungeschlagen, Glückspilz, Pechvogel, Regenbogen, Purist); alle an, Admins schalten einzelne unter „Gruppe“ ab (V1, `group_rules.awards_off`, Migration 0011) (#220)
-- [x] Berechnung beim Turnierende aus den Ereignissen, gespeichert in `award` (`domain/awards.py`, Grenzen V6) (#220); offen: `admin.sh awards <Turnier>` rechnet neu
+- [x] Berechnung beim Turnierende aus den Ereignissen, gespeichert in `award` (`domain/awards.py`, Grenzen V6) (#220); `admin.sh awards <Turnier>` rechnet neu, „Spieler des Abends“ bleibt (#222)
 - [x] Abstimmung „Spieler des Abends“ nach dem Turnierende bis 6 Uhr am nächsten Morgen, eine Stimme pro Teilnehmer mit Konto, nicht für sich selbst, änderbar; endet früher, wenn alle abgestimmt haben; kein Zwischenstand (`award_vote`, Migration 0012) (#221)
-- [ ] Langzeit-Erfolge und „Bester der letzten 3 Drafts“ im Profil
-- [x] Anzeige in der Siegerehrung (Stil A „Medaille“, V7) (#220); offen: im Profil
+- [x] Langzeit-Erfolge und „Bester der letzten 3 Drafts“ im Profil (Award-Regal mit Anzahl je Award, Titel bei mindestens 2 der letzten 3 Drafts, V6) (#222)
+- [x] Anzeige in der Siegerehrung (Stil A „Medaille“, V7) (#220) und im Profil sowie in der Spielerstatistik der Rangliste (#222)
 - [x] Unit-Tests je Award mit erfundenen Ereignissen (`tests/domain/test_awards.py`) (#220)
 
 **Fertig, wenn:** Nach einem Turnier zeigt die Siegerehrung die Awards des Abends.
@@ -353,6 +353,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 | TC-177 | Awards abschalten | Admin schaltet Awards ab, sie fehlen beim nächsten Abschluss; unbekannte Namen `422` | AP-9 | mittel |
 | TC-178 | Spieler des Abends | Nicht für sich selbst, Stimme ändern, nach der letzten Stimme Award an die meisten Stimmen | AP-9 | hoch |
 | TC-179 | Abstimmung um 6 Uhr vorbei | Danach keine Stimme mehr; Gleichstand: alle mit den meisten Stimmen, nur einmal vergeben | AP-9 | mittel |
+| TC-180 | Award-Regal | Profil und Spielerstatistik zählen jeden Award, „Bester der letzten 3“ nur bei mindestens 2 der letzten 3 Drafts | AP-9 | mittel |
+| TC-181 | Awards neu berechnen | `admin.sh awards` zeigt erst die Vorschau, mit `--apply` ersetzt es die berechneten Awards | AP-9 | niedrig |
 | TC-174 | Nicht stören und Bildschirm | Hinweis einmal pro Match, „Nicht mehr zeigen“ gilt fürs Gerät; Bildschirm bleibt im Turnier an, sonst Hinweis | AP-13 | mittel |
 
 ---

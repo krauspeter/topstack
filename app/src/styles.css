@@ -633,3 +633,10 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 .vote-option { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; min-width: 0; }
 .vote-option span { overflow-wrap: anywhere; }
 .vote-option.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-2)); }
+.award-shelf .best3 { display: flex; align-items: center; gap: 12px; }
+.shelf-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px 6px; }
+.shelf-item { display: grid; justify-items: center; gap: 2px; text-align: center; min-width: 0; }
+.shelf-item.off .award-coin { filter: grayscale(1); opacity: 0.35; }
+.shelf-count { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: var(--gold); }
+.shelf-item.off .shelf-count { color: var(--muted); }
+.shelf-name { font-size: 0.7rem; color: var(--muted); line-height: 1.2; overflow-wrap: anywhere; }

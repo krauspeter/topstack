@@ -131,3 +131,48 @@ export function VoteCard({
     </section>
   );
 }
+
+const SHELF = ['phoenix', 'unbeaten', 'player_of_the_night', 'blitz', 'tremble', 'marathon', 'hammer', 'lucky', 'unlucky', 'rainbow', 'purist'];
+
+/**
+ * Award-Regal (AP-9): alle Awards mit Anzahl, noch nicht erreichte blass; darüber der
+ * Langzeit-Titel „Bester der letzten 3 Drafts“, wenn der Spieler ihn hält.
+ */
+export function AwardShelf({
+  counts,
+  best,
+  label = 'Awards',
+}: {
+  counts: readonly { key: string; count: number }[];
+  best?: { places: number[]; average: number } | null;
+  label?: string;
+}) {
+  const n = new Map(counts.map((c) => [c.key, c.count]));
+  return (
+    <section className="stack award-shelf" aria-label={label}>
+      {best && (
+        <div className="best3" data-testid="best-of-3">
+          <AwardCoin kind="best_of_last_3" size={44} />
+          <div>
+            <b>Bester der letzten 3 Drafts</b>
+            <p className="muted small">
+              Plätze {best.places.join(', ')} · Schnitt {best.average.toLocaleString('de-DE', { maximumFractionDigits: 2 })}
+            </p>
+          </div>
+        </div>
+      )}
+      <ul className="shelf-grid">
+        {SHELF.map((kind) => {
+          const count = n.get(kind) ?? 0;
+          return (
+            <li key={kind} className={count ? 'shelf-item' : 'shelf-item off'} aria-label={`${AWARD_NAMES[kind]}: ${count}`}>
+              <AwardCoin kind={kind} size={46} />
+              <span className="shelf-count">{count || '–'}</span>
+              <span className="shelf-name">{AWARD_NAMES[kind]}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
