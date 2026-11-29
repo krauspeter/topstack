@@ -1,6 +1,6 @@
 # Phase 6 – Terminumfrage & Ausgaben (v1.2)
 
-Stand: 29.11.2026 · Status: **geplant am 29.11.2026, Umsetzung ab sofort** (statt April 2027) · Entscheidungen T1 bis T10 (Abschnitt 6)
+Stand: 29.11.2026 · Status: **geplant am 29.11.2026, Umsetzung ab sofort** (statt April 2027) · Entscheidungen T1 bis T12 (Abschnitt 6)
 
 Phase 6 bringt die Planung eines Spieleabends in die App: Termine vorschlagen, abstimmen, festlegen, in den Kalender übernehmen, rechtzeitig erinnern und daraus direkt ein Turnier vorbereiten. Danach teilen die Spieler die Ausgaben des Abends: Booster, Essen, Trinken. Nebenbei bekommt die App die untere Tab-Leiste aus ADR-0020.
 
@@ -108,17 +108,22 @@ AP-1 und AP-2 laufen unabhängig. Die Ausgaben hängen am Spieleabend, den AP-2 
 - [ ] Festlegen mit Vorschlag der App und Warnung unter 4 Zusagen; danach Zu- und Absage
 - [ ] Unit-Tests der Logik, E2E vom Anlegen bis zum Festlegen
 
-### AP-4 · Gäste per Link (ca. 3 h) · Branch `feat/p6-poll-guests`
+### AP-4 · Gäste per Link und WhatsApp (ca. 6 h) · Branch `feat/p6-poll-guests`
 
 - [ ] Link zur Umfrage (wie Gäste-Link im Turnier), Gäste stimmen mit Namen ab, ohne Konto
 - [ ] Kommt ein Gast zum Turnier, wird er dort als Gast übernommen (T4)
-- [ ] Tests: Gast stimmt ab, Name doppelt, Link abgelaufen
+- [ ] „In WhatsApp teilen“ an der Umfrage: öffnet WhatsApp (bzw. das Teilen-Menü) mit fertigem Text und Link, z. B. „Nächster Draftabend: bitte bis Freitag abstimmen“ (T11)
+- [ ] Link-Vorschau: kurze Adresse der Umfrage liefert für Vorschau-Abrufe eine kleine Seite mit Open-Graph-Angaben (Titel, Termine, Frist, Bild) und leitet Menschen in die App weiter; kein Name eines Abstimmenden in der Vorschau (T11)
+- [ ] „Erinnerung in WhatsApp teilen“: fertiger Text mit den Terminen und wer noch fehlt (nur Vornamen bzw. Anzeigenamen), für Gäste ohne Push (T12)
+- [ ] Nach dem Festlegen „Termin in WhatsApp teilen“ mit Link zur .ics
+- [ ] Tests: Gast stimmt ab, Name doppelt, Link abgelaufen; Vorschau-Seite mit Open-Graph-Angaben; Teilen-Text
 
 ### AP-5 · Kalender und Erinnerung (ca. 5 h) · Branch `feat/p6-calendar`
 
 - [ ] .ics je Spieleabend (mit Ort, Set, Link zur App)
 - [ ] Persönlicher Abo-Kalender (geheimer Link je Konto, `webcal://`), zeigt alle festgelegten Abende der eigenen Gruppen; Link im Profil neu erzeugen
 - [ ] Erinnerung per Push am Vortag um 18 Uhr an alle mit Ja oder Vielleicht (T3), über eine Hintergrundschleife wie `purge_loop`, gegen doppeltes Senden gesichert
+- [ ] Abstimm-Erinnerung (T12): alle 24 Stunden nach dem Anlegen ein Push an Mitglieder der Gruppe, die noch nicht abgestimmt haben, bis sie abstimmen oder die Umfrage festgelegt, abgesagt oder abgelaufen ist; nicht zwischen 22 und 8 Uhr (dann um 8 Uhr); einzeln abschaltbar wie die anderen Ereignisse
 - [ ] Tests: .ics gültig (RFC 5545), Abo enthält Änderungen, Erinnerung genau einmal, Ruhe im Match bleibt
 
 ### AP-6 · Turnier aus dem Termin (ca. 3 h) · Branch `feat/p6-night-tournament`
@@ -168,6 +173,8 @@ AP-1 und AP-2 laufen unabhängig. Die Ausgaben hängen am Spieleabend, den AP-2 
 | TC-190 | Gast stimmt ab | Gast öffnet den Link, stimmt mit Namen ab; abgelaufener Link zeigt Hinweis | AP-4 | hoch |
 | TC-191 | .ics und Abo | .ics importierbar; Abo-Kalender zeigt Verschiebung nach dem nächsten Abruf | AP-5 | hoch |
 | TC-192 | Erinnerung | Am Vortag 18 Uhr genau ein Push an Ja/Vielleicht; nicht bei Absage | AP-5 | hoch |
+| TC-198 | Abstimm-Erinnerung | Wer nicht abgestimmt hat, bekommt alle 24 h einen Push, nachts verschoben; nach der Stimme oder dem Festlegen keiner mehr | AP-5 | hoch |
+| TC-199 | WhatsApp und Vorschau | Teilen-Text mit Link; der Link liefert für Vorschau-Abrufe Titel, Termine und Bild, Menschen landen in der Umfrage | AP-4 | hoch |
 | TC-193 | Turnier aus Termin | Set und Zusagen (auch Gäste) stehen im neuen Turnier | AP-6 | hoch |
 | TC-194 | Ausgaben verteilen | Booster gleich auf alle, Pizza auf drei; Summen Cent-genau | AP-8 | hoch |
 | TC-195 | Wenige Überweisungen | Vier Personen, drei Zahler: höchstens drei Überweisungen, Salden aufgehen | AP-8 | hoch |
@@ -184,13 +191,15 @@ Ohne festes Datum, im Tempo von Phase 5. Reihenfolge wie im Diagramm; v1.2.0 mö
 
 ## 6. Entscheidungen
 
-Befragung vom 29.11.2026:
+Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 
 | Nr. | Frage | Entscheidung |
 | --- | --- | --- |
 | T1 | Wo leben Umfragen in der App? | Neue untere Tab-Leiste (ADR-0020) mit eigenem Reiter „Termine“ |
 | T2 | Kalender | Persönlicher Abo-Kalender (`webcal`, geheimer Link je Konto) und .ics je Termin |
 | T3 | Erinnerungen | Push am Vortag um 18 Uhr an alle mit Ja oder Vielleicht |
+| T11 | WhatsApp | Keine echte Kopplung (geht nur über die kostenpflichtige Business-API und nicht in private Gruppen); stattdessen „In WhatsApp teilen“ mit fertigem Text und Link-Vorschau (Peter, 29.11.2026) |
+| T12 | Abstimm-Erinnerung | Alle 24 h ein Push an Mitglieder, die noch nicht abgestimmt haben, bis zur Stimme oder zum Ende der Umfrage; nachts verschoben; dazu ein Knopf, der die Erinnerung als Text in WhatsApp teilt (Peter, 29.11.2026) |
 | T4 | Gäste | Stimmen per Link mit Namen ab; im Turnier als Gast übernommen |
 | T5 | Woran hängen Ausgaben? | Am Spieleabend; er entsteht aus dem festgelegten Termin oder mit dem Turnier |
 | T6 | Abrechnung | Je Abend saldiert, Vorschlag mit möglichst wenigen Überweisungen, Bezahltes abhaken |
@@ -218,5 +227,6 @@ Befragung vom 29.11.2026:
 | Abo-Kalender holt selten neu (Google bis 24 h) | Verschiebung kommt spät an | Zusätzlich Push und neue .ics bei Verschiebung |
 | Push am Vortag kommt doppelt (Neustart des API-Prozesses) | Ärger | Gesendet-Zeitstempel je Spieleabend, Test |
 | Gäste-Link wird weitergegeben | Fremde stimmen ab | Link mit Ablauf, Ersteller kann Stimmen entfernen |
+| Tägliche Erinnerung nervt | Push wird abgeschaltet | Nur an Nichtabstimmer, nachts verschoben, einzeln abschaltbar, endet mit der Stimme |
 | Rundung bei Ausgaben | Cent-Differenzen | Cent-Beträge, Rest reihum, Tests |
 | Tab-Leiste verdeckt Inhalte auf kleinen Handys | Knöpfe unerreichbar | Sicherheitsabstand, E2E auf iPhone- und Android-Emulation |
