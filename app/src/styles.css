@@ -607,3 +607,23 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 .dnd-hint { text-align: left; }
 .dnd-hint h2 { font-size: 1.2rem; }
 .dnd-steps { display: grid; gap: 8px; padding-left: 1.1rem; font-size: 0.92rem; }
+
+/* ---------- Awards (Phase 5, AP-9): Stil A „Medaille“ ---------- */
+.awards { display: grid; gap: 12px; margin-top: var(--space); text-align: center; }
+.awards h3 { font-size: 1rem; }
+.award-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 8px; }
+.award { display: grid; justify-items: center; gap: 3px; min-width: 0; }
+.award b { font-size: 0.85rem; }
+.award-who { font-size: 0.8rem; overflow-wrap: anywhere; }
+.award-reason { font-size: 0.72rem; color: var(--muted); line-height: 1.25; overflow-wrap: anywhere; }
+.award-coin { display: block; border-radius: 50%; box-sizing: border-box; color: var(--gold); flex: none;
+  background: radial-gradient(circle at 35% 30%, #3a3324, #1d1a14 70%); border: 2px solid #8a7440; box-shadow: inset 0 0 0 3px #15130f; }
+.award-coin.coin-w { color: var(--mana-w); border-color: color-mix(in srgb, var(--mana-w) 55%, #000); }
+.award-coin.coin-u { color: var(--mana-u); border-color: color-mix(in srgb, var(--mana-u) 55%, #000); }
+.award-coin.coin-b { color: var(--mana-b); border-color: color-mix(in srgb, var(--mana-b) 55%, #000); }
+.award-coin.coin-r { color: var(--mana-r); border-color: color-mix(in srgb, var(--mana-r) 55%, #000); }
+.award-coin.coin-g { color: var(--mana-g); border-color: color-mix(in srgb, var(--mana-g) 55%, #000); }
+.award-icon { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.award-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.award-switches label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.award-switches .award-coin { border-width: 1px; }

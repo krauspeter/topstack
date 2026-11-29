@@ -256,12 +256,12 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-9 · Awards und Erfolge (ca. 6 h) · Branch `feat/p5-awards`
 
-- [ ] Award-Liste aus der Roadmap (Phönix, Zitterpartie, Blitzsieg, Marathon, Dampfhammer, Ungeschlagen, Glückspilz, Pechvogel, Regenbogen, Purist); welche aktiv sind, entscheidet die Gruppe in AP-9 (Frage an die Gruppe)
-- [ ] Berechnung beim Turnierende aus den Ereignissen, gespeichert in `award`; `admin.sh awards <Turnier>` rechnet neu
+- [x] Award-Liste aus der Roadmap (Phönix, Zitterpartie, Blitzsieg, Marathon, Dampfhammer, Ungeschlagen, Glückspilz, Pechvogel, Regenbogen, Purist); alle an, Admins schalten einzelne unter „Gruppe“ ab (V1, `group_rules.awards_off`, Migration 0011) (#220)
+- [x] Berechnung beim Turnierende aus den Ereignissen, gespeichert in `award` (`domain/awards.py`, Grenzen V6) (#220); offen: `admin.sh awards <Turnier>` rechnet neu
 - [ ] Abstimmung „Spieler des Abends“ nach dem Turnierende bis 6 Uhr am nächsten Morgen, eine Stimme pro Teilnehmer, nicht für sich selbst (`award_vote`)
 - [ ] Langzeit-Erfolge und „Bester der letzten 3 Drafts“ im Profil
-- [ ] Anzeige in der Siegerehrung und im Profil
-- [ ] Unit-Tests je Award mit erfundenen Ereignissen
+- [x] Anzeige in der Siegerehrung (Stil A „Medaille“, V7) (#220); offen: im Profil
+- [x] Unit-Tests je Award mit erfundenen Ereignissen (`tests/domain/test_awards.py`) (#220)
 
 **Fertig, wenn:** Nach einem Turnier zeigt die Siegerehrung die Awards des Abends.
 
@@ -348,6 +348,9 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 | TC-171 | Bild entfernen | Bild löschen → Initialen; die Datei ist auf dem Server weg | AP-15 | mittel |
 | TC-172 | Push im Match | Während des eigenen Matches kommt eine Einladung oder Korrektur nicht sofort; „Abbruch beantragt“ und der Rundenstart kommen sofort | AP-13 | hoch |
 | TC-173 | Sammelnachricht | Nach dem Ergebnis kommt eine Nachricht „Während deines Matches: …“ mit allem, was wartete | AP-13 | hoch |
+| TC-175 | Awards aus Ergebnissen | Turnierende: Ungeschlagen für alle ohne verlorenes Match, Purist für den einfarbigen Sieger | AP-9 | hoch |
+| TC-176 | Awards aus dem Tracker | Phönix (von 4 Leben zurück) und Dampfhammer (21 auf einen Schlag) aus den Ereignissen | AP-9 | hoch |
+| TC-177 | Awards abschalten | Admin schaltet Awards ab, sie fehlen beim nächsten Abschluss; unbekannte Namen `422` | AP-9 | mittel |
 | TC-174 | Nicht stören und Bildschirm | Hinweis einmal pro Match, „Nicht mehr zeigen“ gilt fürs Gerät; Bildschirm bleibt im Turnier an, sonst Hinweis | AP-13 | mittel |
 
 ---
@@ -440,6 +443,18 @@ Befragung vom 27.11.2026:
 | R1 | Wann läuft ein Match für die Push-Sperre? | Ab Rundenstart bis zum Ergebnis, auch ohne Tracker; der Rundenstart selbst kommt sofort |
 | R2 | Wie kommt das Zurückgehaltene an? | Als eine Sammelnachricht nach dem Match |
 | R3 | Rand oben im Life-Tracker | Schmaler Streifen (64 px) ohne Tasten |
+
+**v1.1.1: Awards, Teilen-Bild, Tisch-Modus** (Befragung vom 29.11.2026):
+
+| Nr. | Frage | Entscheidung |
+| --- | --- | --- |
+| V1 | Welche Awards? | Alle 10 aus der Roadmap, Admins schalten einzelne je Gruppe ab; dazu „Spieler des Abends“ per Abstimmung |
+| V2 | Tisch-Modus und Zuschauer-Arena | Zusammengelegt: eine Großbild-Ansicht, Mitglieder öffnen sie im Turnier („Tisch-Modus“), Gäste per Zuschauer-Link; Timer und Tischgrafik kommen dazu |
+| V3 | Womit füllt sich die Arena? | Duell-Bilanz der laufenden Paarungen (mit Elo), Lebenspunkte-Kurve live je Match, Award-Ticker (wer gerade auf Kurs für einen Award ist); keine Saison-Tabelle |
+| V4 | Reihenfolge | AP-9 Awards → AP-10 Teilen-Bild und Kurve → AP-11 Tisch-Modus und Arena-Statistik |
+| V6 | Grenzen der Awards (Entwurf vom 29.11.2026) | Blitzsieg erst ab 3 Minuten; Dampfhammer: Abzüge desselben Spielers innerhalb von 5 Sekunden sind ein Schlag; Glückspilz und Pechvogel ab 3 Würfen; „Bester der letzten 3“ nur bei mindestens 2 der letzten 3 Drafts dabei |
+| V7 | Stil der Awards | A „Medaille“: runde Münze mit Goldrand, Icon in der Manafarbe des Gewinners |
+| V5 | Zuschauer-Link auf Beta streamen | Gestrichen: Auf Beta liegt `/api` hinter Cloudflare Access, in der Produktion funktioniert es (Peter, 29.11.2026) |
 
 Aus der Roadmap übernommen (Befragung vom 22.11.2026): höchstens 5 Gruppen pro Nutzer, mehrere Admins, alle Mitglieder laden ein, Links 7 Tage, persönliche Links einmalig, Archivieren und Löschen mit 30 Tagen, Regeln ab der nächsten Saison, Zuschauer ohne Profile, zuletzt genutzte Gruppe mit Umschalter.
 

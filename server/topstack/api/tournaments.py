@@ -11,6 +11,7 @@ from topstack import live
 from topstack.api.deps import CurrentUser, Db
 from topstack.api.problems import problem
 from topstack.api.schemas import (
+    AwardOut,
     CancelVoteOut,
     ColorsBody,
     ConfirmBody,
@@ -49,7 +50,7 @@ from topstack.config import settings
 from topstack.db.models import AppUser, Match, Tournament, TournamentEntry
 from topstack.domain.groups import InvalidRules
 from topstack.domain.tournament import Status, allowed_actions
-from topstack.services import avatars, invitations, notify, rounds, tracker
+from topstack.services import avatars, awards, invitations, notify, rounds, tracker
 from topstack.services import tournaments as svc
 
 router = APIRouter(tags=["Turniere"])
@@ -198,6 +199,16 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
         next_opponent=NextOpponentOut(**vars(nxt)) if nxt else None,
         finished_at=t.finished_at,
         imported=t.imported,
+        awards=[
+            AwardOut(
+                kind=a.kind,
+                player_id=a.player_id,
+                display_name=ov.names.get(a.player_id, "?"),
+                avatar=pics.get(a.player_id),
+                details=a.details,
+            )
+            for a in (await awards.of_tournament(db, t.id) if ctx.status == Status.FINISHED else [])
+        ],
         rules=TournamentRulesOut(
             games_to_win=r.games_to_win,
             starting_life=r.starting_life,

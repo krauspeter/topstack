@@ -13,6 +13,14 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Added
+
+- Awards (Phase 5, AP-9): when a tournament ends, TopStack hands out Phoenix,
+  Unbeaten, Close call, Blitz, Marathon, Sledgehammer, Lucky, Unlucky, Rainbow
+  and Purist from the tracker events, results and deck colours; the award
+  ceremony shows them as medals in the winner's mana colour, and admins switch
+  single awards off for their group (#220)
+
 ## [1.1.0] - 2026-11-29
 
 ### Added

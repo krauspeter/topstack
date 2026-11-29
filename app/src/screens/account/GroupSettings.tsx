@@ -2,6 +2,8 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { GroupDetail, GroupMember, GroupRole, GroupRules, GroupRulesChanged, LeftGroup } from '../../api/types';
 import { ROLE_LABEL, SEASON_LABEL, bestOf, fitInto } from '../../domain/activeGroup';
+import { AWARD_NAMES, AWARD_RULES, SWITCHABLE } from '../../domain/awards';
+import { AwardCoin } from '../tournament/Awards';
 import { InviteLinks, MergePlayers } from './GroupLinks';
 import { GroupMembers } from './GroupMembers';
 
@@ -249,6 +251,7 @@ export function GroupSettings({ id, onChanged, onGone, onBack, onLegacy }: Props
       )}
 
       <RulesSection group={group} editable={editable} busy={busy} run={run} onSaved={setGroup} />
+      {editable && <AwardSwitches group={group} busy={busy} run={run} onSaved={setGroup} />}
 
       {message && (
         <p className="ok" role="status">
@@ -432,6 +435,44 @@ function RulesSection({
           </button>
         </form>
       )}
+    </section>
+  );
+}
+
+/** Awards an- und abschalten (Phase 5, AP-9); gilt ab dem nächsten Turnierabschluss. */
+function AwardSwitches({
+  group,
+  busy,
+  run,
+  onSaved,
+}: {
+  group: GroupDetail;
+  busy: boolean;
+  run(action: () => Promise<void>, ok?: string): Promise<void>;
+  onSaved(group: GroupDetail): void;
+}) {
+  const off = new Set(group.awards_off ?? []);
+  const toggle = (kind: string) => {
+    const next = new Set(off);
+    if (next.has(kind)) next.delete(kind);
+    else next.add(kind);
+    void run(async () => {
+      onSaved(await api<GroupDetail>(`/groups/${group.id}/awards`, { method: 'PUT', body: { off: [...next] } }));
+    }, 'Awards gespeichert.');
+  };
+  return (
+    <section className="stack" aria-label="Awards">
+      <h3>Awards</h3>
+      <p className="muted small">Was die Siegerehrung vergibt. Änderungen gelten ab dem nächsten Turnierabschluss.</p>
+      <div className="award-switches">
+        {SWITCHABLE.map((kind) => (
+          <label key={kind} title={AWARD_RULES[kind]}>
+            <input type="checkbox" checked={!off.has(kind)} disabled={busy} onChange={() => toggle(kind)} />
+            <AwardCoin kind={kind} size={30} />
+            {AWARD_NAMES[kind]}
+          </label>
+        ))}
+      </div>
     </section>
   );
 }

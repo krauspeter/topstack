@@ -251,6 +251,16 @@ class TournamentRulesOut(BaseModel):
     custom: list[str]  # Schlüssel, die vom Gruppenstandard abweichen
 
 
+class AwardOut(BaseModel):
+    """Award eines Turniers (Phase 5, AP-9); ``details`` je nach Art, Spieler als Namen."""
+
+    kind: str
+    player_id: uuid.UUID
+    display_name: str
+    avatar: str | None = None
+    details: dict[str, object] = {}
+
+
 class TournamentOut(BaseModel):
     id: uuid.UUID
     group_id: uuid.UUID
@@ -275,6 +285,7 @@ class TournamentOut(BaseModel):
     finished_at: datetime | None = None  # Abschluss; Startseite zeigt das Turnier 24 h danach
     rules: TournamentRulesOut | None = None  # gültige Regeln (Phase 5, AP-3)
     imported: bool = False  # aus den Altdaten (AP-4, ADR-0019)
+    awards: list[AwardOut] = []  # nach dem Abschluss (Phase 5, AP-9)
 
 
 class TournamentSummary(BaseModel):
@@ -483,6 +494,12 @@ class GroupRulesOut(BaseModel):
     season_months: int | None
 
 
+class GroupAwardsBody(BaseModel):
+    """Abgeschaltete Awards der Gruppe."""
+
+    off: list[str]
+
+
 class GroupOut(BaseModel):
     id: uuid.UUID
     name: str
@@ -498,6 +515,7 @@ class GroupOut(BaseModel):
     can_invite: bool
     can_play: bool
     can_view_profiles: bool
+    awards_off: list[str] = []
 
 
 class GroupRulesChanged(BaseModel):

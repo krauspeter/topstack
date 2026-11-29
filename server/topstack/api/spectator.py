@@ -97,6 +97,7 @@ def _public(out: TournamentOut) -> TournamentOut:
                 e.model_copy(update={"is_me": False, "avatar": _pic(e.avatar)}) for e in out.entries
             ],
             "standings": [s.model_copy(update={"avatar": _pic(s.avatar)}) for s in out.standings],
+            "awards": [a.model_copy(update={"avatar": _pic(a.avatar)}) for a in out.awards],
             "rounds": [
                 r.model_copy(
                     update={

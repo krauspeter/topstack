@@ -94,7 +94,7 @@ export function Spectate({ token }: { token: string }) {
 
       {finished ? (
         <div className="spectate-final">
-          <Ceremony standings={t.standings} entries={t.entries} />
+          <Ceremony standings={t.standings} entries={t.entries} awards={t.awards} />
           <StandingsTable standings={t.standings} finished />
         </div>
       ) : (
