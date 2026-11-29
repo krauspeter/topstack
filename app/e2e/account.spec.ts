@@ -231,3 +231,21 @@ test('Profil: Award-Regal mit „Bester der letzten 3“ (AP-9, TC-180)', async 
   await expect(awards.getByRole('listitem', { name: 'Spieler des Abends: 1' })).toBeVisible();
   await expect(awards.getByRole('listitem', { name: 'Purist: 0' })).toHaveClass(/off/);
 });
+
+test('Profil: Award-Regal je Gruppe mit Namen, leere Gruppe nur als Zeile', async ({ page }) => {
+  const second = { id: '0193a000-0000-7000-8000-0000000000ab', name: 'Testgruppe', role: 'member', player_id: '0193a000-0000-7000-8000-0000000000bc' };
+  await mockMe(page, { ...ME, groups: [...ME.groups, second] });
+  await page.route('**/api/v1/groups/*/players', (route) => json(route, 200, []));
+  await page.route('**/api/v1/groups/*/players/*/stats', (route) => {
+    const first = route.request().url().includes(ME.groups[0].id);
+    return json(route, 200, { awards: first ? [{ key: 'unbeaten', count: 1 }] : [], best_of_last_3: null });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Angemeldet als Anna/ }).click();
+  const awards = page.getByRole('region', { name: 'Deine Awards' });
+  await expect(awards.getByRole('heading', { name: 'Draft-Runde' })).toBeVisible();
+  await expect(awards.getByRole('heading', { name: 'Testgruppe' })).toBeVisible();
+  await expect(awards.getByRole('region', { name: 'Awards in Draft-Runde' }).getByRole('listitem', { name: 'Ungeschlagen: 1' })).toBeVisible();
+  await expect(awards.getByText('Hier noch keine Awards.')).toBeVisible();
+  await expect(awards.getByRole('listitem')).toHaveCount(11);
+});

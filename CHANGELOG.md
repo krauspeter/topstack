@@ -13,6 +13,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Fixed
+
+- Profile: with several groups the award shelf looked doubled; each shelf now
+  shows its group name, and a group without awards shows one short line (#226)
+
 ## [1.1.1] - 2026-11-29
 
 ### Added
