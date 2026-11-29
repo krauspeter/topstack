@@ -1,9 +1,9 @@
 """Terminumfrage und Spieleabend (Phase 6, AP-2), Testfälle TC-185 bis TC-189."""
 
+import uuid
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import update
 
 from tests.api.helpers import is_problem
 from tests.api.test_push import outbox as outbox_fixture
@@ -218,9 +218,9 @@ async def test_cancel_poll_and_deadline(client, session):
     poll = (await new_poll(client, group)).json()
     url = f"/api/v1/polls/{poll['id']}"
     assert is_problem(await client.patch(url, json={"deadline": at(-1)}), 422)
-    await session.execute(
-        update(Poll).where(Poll.id == poll["id"]).values(deadline=now() - timedelta(minutes=1))
-    )
+    # Frist am geladenen Objekt setzen, damit kein veralteter Stand im Cache bleibt
+    stored = await session.get(Poll, uuid.UUID(poll["id"]))
+    stored.deadline = now() - timedelta(minutes=1)
     await session.commit()
     assert (await client.get(url)).json()["status"] == "closed"
     assert is_problem(await vote(client, poll, {0: "yes"}), 409)
