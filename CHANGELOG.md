@@ -13,6 +13,13 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Added
+
+- Bottom tab bar (Phase 6, AP-1, design A): Start, Termine, Turnier,
+  Rangliste and Profil one tap away when signed in; hidden in the life tracker,
+  table mode and on the spectator link; "Termine" shows a short notice until the
+  date poll arrives (#229)
+
 ### Fixed
 
 - Profile: with several groups the award shelf looked doubled; each shelf now
