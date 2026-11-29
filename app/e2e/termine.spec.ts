@@ -161,3 +161,74 @@ test('Punkt am Reiter, solange die eigene Stimme fehlt', async ({ page }) => {
   await tabs.getByRole('button', { name: 'Termine' }).click();
   await expect(tabs.getByLabel('neu')).toHaveCount(0);
 });
+
+/** Umfrage über den Link für alle (AP-4): Gast ohne Konto, Teilen in WhatsApp (TC-190, TC-199). */
+function guestPoll(extra: Record<string, unknown> = {}) {
+  const opts = ['2030-01-11T18:00:00Z', '2030-01-12T17:00:00Z'].map((starts_at, i) => ({
+    id: `o-${i + 1}`, starts_at, ends_at: null, location: null, proposed_by: 'Anna', yes: i === 0 ? 1 : 0, maybe: 0, no: 0, score: i === 0 ? 1 : 0, my_answer: null,
+  }));
+  return {
+    id: 'p-1', group_id: GROUP, title: 'Draftabend Januar', note: null, deadline: null, ask_set: false, status: 'open', created_by: 'Anna',
+    created_at: '2029-12-01T10:00:00Z', can_vote: true, can_manage: false, options: opts,
+    voters: [{ id: 'v-anna', name: 'Anna', is_guest: false, is_me: false, answers: { 'o-1': 'yes' }, set_id: null }],
+    sets: [], missing: [], suggestion: 'o-1', too_few: true, best_set: null, chosen_option: null, game_night_id: null, ...extra,
+  };
+}
+
+test('Gast stimmt über den Link mit Namen ab und kann ändern (TC-190)', async ({ page }) => {
+  await page.route('**/api/v1/me', (route) => route.fulfill({ status: 401, contentType: 'application/problem+json', body: '{"status":401}' }));
+  const sent: { headers: Record<string, string>; body: unknown }[] = [];
+  let poll = guestPoll();
+  await page.route('**/api/v1/public/polls/abcd2345', (route) => json(route, { poll, member_poll_id: null, group_name: 'Draft-Runde' }));
+  await page.route('**/api/v1/public/polls/abcd2345/vote', (route) => {
+    const body = route.request().postDataJSON() as { name?: string; answers: Record<string, Answer> };
+    sent.push({ headers: route.request().headers(), body });
+    const first = sent.length === 1;
+    if (!first && body.name === undefined && route.request().headers()['x-gast-token'] !== 'tok-1') return json(route, { status: 409 }, 409);
+    const answers: Record<string, string> = { ...(poll.voters[1]?.answers ?? {}), ...body.answers };
+    poll = guestPoll({ voters: [...guestPoll().voters, { id: 'v-g', name: 'Gustav', is_guest: true, is_me: true, answers, set_id: null }], options: guestPoll().options.map((o) => ({ ...o, my_answer: answers[o.id] ?? null })) });
+    return json(route, { token: first ? 'tok-1' : null, poll });
+  });
+  await page.goto('/umfrage/abcd2345');
+  await expect(page.getByRole('heading', { name: 'Draftabend Januar' })).toBeVisible();
+  await expect(page.getByText('TopStack · Draft-Runde')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(0);
+  const grid = page.getByRole('region', { name: 'Abstimmung' });
+  await grid.getByRole('button').first().click();
+  await expect(page.getByRole('button', { name: 'Stimme speichern' })).toBeDisabled(); // Name fehlt
+  await page.getByLabel('Dein Name').fill('Gustav');
+  await page.getByRole('button', { name: 'Stimme speichern' }).click();
+  await expect(page.getByRole('status')).toContainText('Deine Stimme ist gespeichert');
+  expect(sent[0].body).toEqual({ name: 'Gustav', answers: { 'o-1': 'yes' } });
+
+  // Neu laden: Gerät erkennt den Gast, ändert ohne Namen
+  await page.reload();
+  await expect(page.getByLabel('Dein Name')).toHaveCount(0);
+  await grid.getByRole('button').nth(1).click();
+  await page.getByRole('button', { name: 'Stimme speichern' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  expect(sent[1].headers['x-gast-token']).toBe('tok-1');
+  expect(sent[1].body).toEqual({ answers: { 'o-2': 'yes' } });
+});
+
+test('Mitglied über den Link landet in seiner Umfrage', async ({ page }) => {
+  await fakeServer(page);
+  await page.route('**/api/v1/public/polls/abcd2345', (route) => json(route, { poll: null, member_poll_id: 'p-1', group_name: 'Draft-Runde' }));
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, guestPoll({ can_manage: true })));
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.goto('/u/abcd2345');
+  await expect(page).toHaveURL(/\/termine\/umfrage\/p-1$/);
+  // Teilen: WhatsApp mit fertigem Text und Link (TC-199)
+  const wa = page.getByRole('link', { name: 'In WhatsApp teilen' });
+  await expect(wa).toBeVisible();
+  const href = decodeURIComponent((await wa.getAttribute('href')) ?? '');
+  expect(href).toContain('https://wa.me/?text=Draftabend Januar: bitte abstimmen, wann du kannst.');
+  expect(href).toContain('https://topstack.win/u/abcd2345');
+});
+
+test('Unbekannter Link zeigt einen Hinweis', async ({ page }) => {
+  await page.route('**/api/v1/me', (route) => route.fulfill({ status: 401, contentType: 'application/problem+json', body: '{"status":401}' }));
+  await page.route('**/api/v1/public/polls/*', (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404,"detail":"Umfrage nicht gefunden."}' }));
+  await page.goto('/umfrage/gibtsnix');
+  await expect(page.getByRole('heading', { name: 'Umfrage nicht gefunden' })).toBeVisible();
+});

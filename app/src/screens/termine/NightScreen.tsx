@@ -1,8 +1,10 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
-import type { GameNight, PollAnswer } from '../../api/types';
+import type { GameNight, Poll, PollAnswer } from '../../api/types';
 import { endFrom, fromInputs, toInputs, when } from '../../domain/poll';
+import { nightText } from '../../domain/share';
 import { DateLeaf } from '../Termine';
+import { ShareRow } from './ShareRow';
 
 interface Props {
   id: string;
@@ -23,6 +25,7 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [share, setShare] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -33,6 +36,19 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
       active = false;
     };
   }, [id]);
+
+  // Termin teilen (AP-4): Link der Umfrage, damit auch Gäste den festen Termin sehen
+  const pollId = night?.poll_id ?? null;
+  useEffect(() => {
+    if (!pollId) return;
+    let active = true;
+    Promise.all([api<{ url: string }>(`/polls/${pollId}/share-link`, { method: 'POST' }), api<Poll>(`/polls/${pollId}`)])
+      .then(([l, p]) => active && setShare({ url: l.url, title: p.title }))
+      .catch(() => active && setShare(null));
+    return () => {
+      active = false;
+    };
+  }, [pollId]);
 
   const run = async (fn: () => Promise<GameNight | void>) => {
     setBusy(true);
@@ -126,6 +142,13 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
         <p className="warn" role="alert">
           {error}
         </p>
+      )}
+
+      {night.status === 'planned' && (
+        <section className="stack share">
+          <h3 className="sec-title">Teilen</h3>
+          <ShareRow label="Termin in WhatsApp teilen" text={nightText(night, share?.title ?? 'Spieleabend', share?.url ?? null)} />
+        </section>
       )}
 
       {night.poll_id && (

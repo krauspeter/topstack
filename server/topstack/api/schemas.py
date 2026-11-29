@@ -790,6 +790,7 @@ class PollOut(BaseModel):
     suggestion: uuid.UUID | None
     too_few: bool
     best_set: uuid.UUID | None
+    chosen_option: uuid.UUID | None
     game_night_id: uuid.UUID | None
 
 
@@ -820,3 +821,27 @@ class GameNightOut(BaseModel):
     maybe: list[str]
     no: list[str]
     my_answer: PollAnswer | None
+
+
+class PollShareLink(BaseModel):
+    code: str
+    url: str
+
+
+class PublicPollOut(BaseModel):
+    """Umfrage über den Link für alle (AP-4): Mitglieder bekommen nur die ID ihrer Umfrage."""
+
+    poll: PollOut | None
+    member_poll_id: uuid.UUID | None
+    group_name: str
+
+
+class GuestVoteBody(BaseModel):
+    name: str | None = Field(default=None, max_length=100)
+    answers: dict[uuid.UUID, PollAnswer] = Field(default={}, max_length=10)
+    set_id: uuid.UUID | None = None
+
+
+class GuestVoteOut(BaseModel):
+    token: str | None
+    poll: PollOut

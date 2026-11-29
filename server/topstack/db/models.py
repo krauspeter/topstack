@@ -588,6 +588,7 @@ class Poll(Base):
     ask_set: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     cancelled_at: Mapped[datetime | None] = mapped_column(TZ)
     last_reminder_at: Mapped[datetime | None] = mapped_column(TZ)
+    share_code: Mapped[str | None] = mapped_column(Text, unique=True)
 
 
 class PollOption(Base):
@@ -622,6 +623,7 @@ class PollVoter(Base):
     app_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "CASCADE"))
     guest_name: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at()
+    guest_token_hash: Mapped[bytes | None] = mapped_column(LargeBinary)
 
 
 class PollVote(Base):

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { api } from './api/client';
 import { useWakeLock } from './hooks';
 import { useLocation } from './router';
@@ -19,6 +19,7 @@ import { ChooseStarter, MatchEnd } from './screens/Between';
 import { Home } from './screens/Home';
 import { TabBar, tabFor } from './screens/TabBar';
 import { Termine } from './screens/Termine';
+import { GuestPoll } from './screens/termine/GuestPoll';
 import { NightScreen } from './screens/termine/NightScreen';
 import { PollCreate } from './screens/termine/PollCreate';
 import { PollScreen } from './screens/termine/PollScreen';
@@ -59,6 +60,7 @@ export function App() {
   useEffect(() => setMatchActive(inMatch), [inMatch]);
 
   const home = () => navigate('/');
+  const goToPoll = useCallback((id: string) => navigate(`/termine/umfrage/${id}`, true), [navigate]);
 
   // Seiten mit unterer Tab-Leiste (Phase 6, AP-1): nur angemeldet, nicht im Life-Tracker
   const tab = tabFor(url.pathname);
@@ -126,6 +128,12 @@ export function App() {
     if (url.pathname.startsWith('/zuschauen/')) {
       // Zuschauer-Link (AP-7): ohne Anmeldung, nur lesen
       return <Spectate token={tokenFromPath(url.pathname)} />;
+    }
+
+    if (url.pathname.startsWith('/umfrage/') || url.pathname.startsWith('/u/')) {
+      // Link für alle zur Terminumfrage (AP-4): Gäste ohne Konto, Mitglieder in ihre Umfrage
+      const code = decodeURIComponent(url.pathname.split('/')[2] ?? '');
+      return <GuestPoll key={code} code={code} onMember={goToPoll} onLogin={() => navigate('/anmelden')} />;
     }
 
     if (url.pathname.startsWith('/gast/')) {

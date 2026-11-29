@@ -114,13 +114,15 @@ Umgesetzt in #231. Entwurf A „Raster“ gewählt am 29.11.2026 (Übersicht, An
 
 ### AP-4 · Gäste per Link und WhatsApp (ca. 6 h) · Branch `feat/p6-poll-guests`
 
-- [ ] Link zur Umfrage (wie Gäste-Link im Turnier), Gäste stimmen mit Namen ab, ohne Konto
-- [ ] Kommt ein Gast zum Turnier, wird er dort als Gast übernommen (T4)
-- [ ] „In WhatsApp teilen“ an der Umfrage: öffnet WhatsApp (bzw. das Teilen-Menü) mit fertigem Text und Link, z. B. „Nächster Draftabend: bitte bis Freitag abstimmen“ (T11)
-- [ ] Link-Vorschau: kurze Adresse der Umfrage liefert für Vorschau-Abrufe eine kleine Seite mit Open-Graph-Angaben (Titel, Termine, Frist, Bild) und leitet Menschen in die App weiter; kein Name eines Abstimmenden in der Vorschau (T11)
-- [ ] „Erinnerung in WhatsApp teilen“: fertiger Text mit den Terminen und wer noch fehlt (nur Vornamen bzw. Anzeigenamen), für Gäste ohne Push (T12)
-- [ ] Nach dem Festlegen „Termin in WhatsApp teilen“ mit Link zur .ics
-- [ ] Tests: Gast stimmt ab, Name doppelt, Link abgelaufen; Vorschau-Seite mit Open-Graph-Angaben; Teilen-Text
+- [x] Link zur Umfrage (wie Gäste-Link im Turnier), Gäste stimmen mit Namen ab, ohne Konto
+- [ ] Kommt ein Gast zum Turnier, wird er dort als Gast übernommen (T4) → mit AP-6 („Turnier aus Termin“)
+- [x] „In WhatsApp teilen“ an der Umfrage: öffnet WhatsApp (bzw. das Teilen-Menü) mit fertigem Text und Link, z. B. „Nächster Draftabend: bitte bis Freitag abstimmen“ (T11)
+- [x] Link-Vorschau: kurze Adresse der Umfrage liefert für Vorschau-Abrufe eine kleine Seite mit Open-Graph-Angaben (Titel, Termine, Frist, Bild) und leitet Menschen in die App weiter; kein Name eines Abstimmenden in der Vorschau (T11)
+- [x] „Erinnerung in WhatsApp teilen“: fertiger Text mit den Terminen und wer noch fehlt (nur Vornamen bzw. Anzeigenamen), für Gäste ohne Push (T12)
+- [x] Nach dem Festlegen „Termin in WhatsApp teilen“ (mit Link zur Umfrage; der Link zur .ics kommt mit AP-5)
+- [x] Tests: Gast stimmt ab, Name doppelt, Link abgelaufen; Vorschau-Seite mit Open-Graph-Angaben; Teilen-Text
+
+Umgesetzt in #232 (29.11.2026), Entscheidungen T13 bis T16. Migration 0014 (`poll.share_code`, `poll_voter.guest_token_hash`); Caddy leitet `/u/*` an die API, die eine kleine Seite mit Open-Graph-Angaben liefert und Menschen nach `/umfrage/<code>` in die App schickt. Auf Beta können Gäste wegen Cloudflare Access vor `/api` nicht abstimmen; in der Produktion schon.
 
 ### AP-5 · Kalender und Erinnerung (ca. 5 h) · Branch `feat/p6-calendar`
 
@@ -211,6 +213,10 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T8 | Bezahlen | PayPal.me-Name im Profil, die App zeigt einen Link mit Betrag |
 | T9 | Mehrere Umfragen, Sets | Mehrere offene Umfragen je Gruppe erlaubt; Set-Vorschläge als freier Text (Vorgabe von Claude, änderbar) |
 | T10 | Releases | Zwei: v1.2.0 Terminumfrage, v1.2.1 Ausgaben, je mit Release-Kandidat auf Beta |
+| T13 | Link zur Umfrage (AP-4) | Ein kurzer Link für alle (`/u/<code>`): Mitglieder landen angemeldet in ihrer Umfrage, alle anderen stimmen als Gast mit Namen ab (Peter, 29.11.2026) |
+| T14 | Gäste sehen (AP-4) | Der Link gilt, solange es die Umfrage gibt; nach dem Festlegen zeigt er den Termin. Gäste sehen das Raster mit Namen und ändern ihre Stimme auf demselben Gerät (Peter, 29.11.2026) |
+| T15 | Link-Vorschau (AP-4) | Festes Bild „Terminumfrage“; Titel, Termine und Frist stehen im Vorschautext (Peter, 29.11.2026) |
+| T16 | Teilen-Knopf (AP-4) | „In WhatsApp teilen“ öffnet WhatsApp direkt (wa.me), daneben „Andere App …“ und „Text kopieren“ (Peter, 29.11.2026) |
 
 ---
 

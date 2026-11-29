@@ -619,6 +619,8 @@ export interface Poll {
   /** Weniger als 4 Zusagen beim Vorschlag. */
   too_few: boolean;
   best_set: string | null;
+  /** Festgelegter Termin (auch für Gäste sichtbar). */
+  chosen_option: string | null;
   game_night_id: string | null;
 }
 
@@ -638,4 +640,11 @@ export interface GameNight {
   maybe: string[];
   no: string[];
   my_answer: PollAnswer | null;
+}
+
+export interface PublicPoll {
+  /** Für Mitglieder der Gruppe `null`, sie werden in ihre Umfrage geschickt. */
+  poll: Poll | null;
+  member_poll_id: string | null;
+  group_name: string;
 }

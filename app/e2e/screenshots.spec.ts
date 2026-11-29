@@ -477,7 +477,7 @@ function samplePoll() {
     ask_set: true, status: 'open', created_by: 'Anna', created_at: new Date(2029, 11, 1).toISOString(), can_vote: true, can_manage: true, options,
     voters: [{ id: 'v-me', name: 'Anna', is_guest: false, is_me: true, answers: answers(mine), set_id: 's-2' }, ...votes.map(([name, v]) => ({ id: `v-${name}`, name, is_guest: false, is_me: false, answers: answers(v), set_id: null }))],
     sets: [{ id: 's-1', name: 'DSK', votes: 2, mine: false }, { id: 's-2', name: 'MKM', votes: 3, mine: true }],
-    missing: ['Finn'], suggestion: 'o-0', too_few: false, best_set: 's-2', game_night_id: null,
+    missing: ['Finn'], suggestion: 'o-0', too_few: false, best_set: 's-2', chosen_option: null, game_night_id: null,
   };
 }
 
@@ -508,4 +508,25 @@ test('Termine: Übersicht', async ({ page }) => {
   await page.getByRole('button', { name: /bei Ben/ }).click();
   await expect(page.getByRole('heading', { name: 'Spieleabend' })).toBeVisible();
   await shoot(page, 'termine-abend');
+});
+
+test('Termine: Gast über den Link', async ({ page }) => {
+  await page.route('**/api/v1/health', (route) => json(route, { status: 'ok', version: '1.0.0', environment: 'prod', build: { pr: '', sha: '', time: '' } }));
+  await page.route('**/api/v1/me', (route) => route.fulfill({ status: 401, contentType: 'application/problem+json', body: '{"status":401}' }));
+  const poll = { ...samplePoll(), can_manage: false, missing: [], voters: samplePoll().voters.slice(1), options: samplePoll().options.map((o) => ({ ...o, my_answer: null })) };
+  await page.route('**/api/v1/public/polls/*', (route) => json(route, { poll, member_poll_id: null, group_name: 'Draft-Runde' }));
+  await page.goto('/umfrage/abcd2345');
+  await expect(page.getByLabel('Dein Name')).toBeVisible();
+  await shoot(page, 'termine-gast');
+});
+
+test('Termine: Teilen', async ({ page }) => {
+  await signedIn(page);
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, samplePoll()));
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.route('**/api/v1/groups/*/polls', (route) => json(route, [samplePoll()]));
+  await page.goto('/termine/umfrage/p-1');
+  const share = page.locator('section.share');
+  await share.scrollIntoViewIfNeeded();
+  await share.screenshot({ path: `${OUT}/termine-teilen.png` });
 });

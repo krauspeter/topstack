@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => ({
         // Nicht aus dem Zwischenspeicher: API, WebSocket und der Rückweg von Cloudflare Access.
         // /cdn-cgi/access/authorized setzt das Anmelde-Cookie; liefert der Service Worker dort die
         // App aus, kommt Cloudflare nie zum Zug und man bleibt auf Beta abgemeldet (ADR-0021).
-        navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/cdn-cgi\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/ws/, /^\/cdn-cgi\//, /^\/u\//],
         // Push-Nachrichten anzeigen, auch wenn die App geschlossen ist (AP-8)
         importScripts: ['push-sw.js'],
       },

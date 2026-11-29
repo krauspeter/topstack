@@ -1,38 +1,26 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
+import { pollText, reminderText } from '../../domain/share';
+import { PollGrid } from './PollGrid';
+import { ShareRow } from './ShareRow';
 import type { GameNight, Poll, PollAnswer } from '../../api/types';
 import {
-  ANSWER_LABEL,
-  ANSWER_SIGN,
   MAX_OPTIONS,
   MIN_YES,
   STATUS_LABEL,
   changed,
   clock,
-  cycle,
   dayMonth,
   fromInputs,
-  gridRows,
   myAnswers,
   weekday,
   when,
-  yesCounts,
 } from '../../domain/poll';
 
 interface Props {
   id: string;
   onBack(): void;
   onNight(id: string): void;
-}
-
-/** Eine Zelle im Raster: Zeichen plus Farbe, nie nur Farbe. */
-function Cell({ answer }: { answer?: PollAnswer }) {
-  if (!answer) return <span className="cell empty">·</span>;
-  return (
-    <span className={`cell ${answer}`} title={ANSWER_LABEL[answer]}>
-      {ANSWER_SIGN[answer]}
-    </span>
-  );
 }
 
 /**
@@ -49,6 +37,8 @@ export function PollScreen({ id, onBack, onNight }: Props) {
   const [adding, setAdding] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareKind, setShareKind] = useState<'invite' | 'reminder'>('invite');
 
   const take = useCallback((p: Poll) => {
     setPoll(p);
@@ -65,6 +55,19 @@ export function PollScreen({ id, onBack, onNight }: Props) {
       active = false;
     };
   }, [id, take]);
+
+  // Link für alle (AP-4): einmal holen, damit „In WhatsApp teilen“ ohne Warten öffnet
+  const canShare = poll !== null && poll.status !== 'cancelled' && (poll.can_vote || poll.can_manage || poll.status === 'fixed');
+  useEffect(() => {
+    if (!canShare) return;
+    let active = true;
+    api<{ url: string }>(`/polls/${id}/share-link`, { method: 'POST' })
+      .then((l) => active && setShareUrl(l.url))
+      .catch(() => active && setShareUrl(null));
+    return () => {
+      active = false;
+    };
+  }, [id, canShare]);
 
   if (!poll) {
     return (
@@ -108,8 +111,6 @@ export function PollScreen({ id, onBack, onNight }: Props) {
       setSaved(true);
     });
 
-  const rows = gridRows(poll);
-  const yes = yesCounts(poll, draft);
   const hasVoted = Object.keys(myAnswers(poll)).length > 0;
   const fixable = poll.can_manage && (poll.status === 'open' || poll.status === 'closed');
   // Gold genau einmal: erst die eigene Stimme, danach für Ersteller und Admins „Termin festlegen“
@@ -142,60 +143,14 @@ export function PollScreen({ id, onBack, onNight }: Props) {
         </section>
       )}
 
-      <div className="poll-grid" role="region" aria-label="Abstimmung" tabIndex={0}>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">
-                <span className="sr-only">Name</span>
-              </th>
-              {poll.options.map((o) => (
-                <th key={o.id} scope="col" className={o.id === poll.suggestion ? 'best' : undefined}>
-                  {weekday(o.starts_at)}
-                  <small>{dayMonth(o.starts_at)}</small>
-                  <small>{clock(o.starts_at)}</small>
-                  {o.id === poll.suggestion && <span className="sr-only"> (Vorschlag)</span>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className={r.me ? 'me' : undefined}>
-                <th scope="row">
-                  {r.name}
-                  {r.guest && <small className="muted"> Gast</small>}
-                </th>
-                {poll.options.map((o) => {
-                  if (!r.me || !poll.can_vote) return <td key={o.id}>{<Cell answer={r.me ? draft[o.id] : r.answers[o.id]} />}</td>;
-                  const a = draft[o.id];
-                  return (
-                    <td key={o.id}>
-                      <button
-                        type="button"
-                        className="cell-btn"
-                        aria-label={`${when(o.starts_at)}: ${a ? ANSWER_LABEL[a] : 'keine Antwort'}`}
-                        onClick={() => {
-                          setSaved(false);
-                          setDraft({ ...draft, [o.id]: cycle(a) });
-                        }}
-                      >
-                        <Cell answer={a} />
-                      </button>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-            <tr className="sum">
-              <th scope="row">Ja</th>
-              {poll.options.map((o) => (
-                <td key={o.id}>{yes[o.id]}</td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <PollGrid
+        poll={poll}
+        draft={draft}
+        onChange={(d) => {
+          setSaved(false);
+          setDraft(d);
+        }}
+      />
       <p className="muted small legend">
         ✓ Ja · ? Vielleicht · ✕ Nein
         {poll.missing.length > 0 && ` · Noch offen: ${poll.missing.join(', ')}`}
@@ -264,6 +219,24 @@ export function PollScreen({ id, onBack, onNight }: Props) {
             Umfrage absagen
           </button>
         ))}
+
+      {shareUrl && (poll.status === 'open' || poll.status === 'closed') && (
+        <section className="stack share">
+          <h3 className="sec-title">Teilen</h3>
+          {poll.missing.length > 0 && (
+            <div className="segmented" role="group" aria-label="Was teilen">
+              <button className={shareKind === 'invite' ? 'on' : undefined} aria-pressed={shareKind === 'invite'} onClick={() => setShareKind('invite')}>
+                Umfrage
+              </button>
+              <button className={shareKind === 'reminder' ? 'on' : undefined} aria-pressed={shareKind === 'reminder'} onClick={() => setShareKind('reminder')}>
+                Erinnerung
+              </button>
+            </div>
+          )}
+          <ShareRow text={shareKind === 'reminder' && poll.missing.length > 0 ? reminderText(poll, shareUrl) : pollText(poll, shareUrl)} />
+          <p className="muted small">Wer den Link hat, sieht die Umfrage und kann auch ohne Konto mit seinem Namen abstimmen.</p>
+        </section>
+      )}
 
       {fixing && <FixSheet poll={poll} onClose={() => setFixing(false)} onFixed={(n) => onNight(n.id)} />}
     </main>

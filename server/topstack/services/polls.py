@@ -8,7 +8,9 @@ ab. Die Regeln für den Vorschlag stehen in ``topstack.domain.poll``.
 
 from __future__ import annotations
 
+import secrets
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -20,6 +22,7 @@ from topstack.db.models import (
     GameNight,
     Membership,
     Player,
+    PlayGroup,
     Poll,
     PollOption,
     PollSet,
@@ -34,6 +37,7 @@ from topstack.domain.poll import Answer
 from topstack.services import groups, push
 from topstack.services.groups import Access, Conflict, Forbidden, NotFound, now
 from topstack.services.push import Message
+from topstack.services.tokens import hash_token, new_token
 
 __all__ = ["Conflict", "Forbidden", "NotFound"]
 
@@ -296,15 +300,19 @@ async def vote(
     for option_id, answer in answers.items():
         await _set_answer(db, option_id, voter, answer.value)
     if set_id is not None:
-        s = await db.get(PollSet, set_id)
-        if s is None or s.poll_id != poll.id:
-            raise Invalid("Diesen Set-Vorschlag gibt es nicht.")
-        existing = await db.get(PollSetVote, (poll.id, voter.id))
-        if existing is None:
-            db.add(PollSetVote(poll_id=poll.id, voter_id=voter.id, set_id=set_id))
-        else:
-            existing.set_id = set_id
+        await _set_set_vote(db, poll, voter, set_id)
     await db.flush()
+
+
+async def _set_set_vote(db: AsyncSession, poll: Poll, voter: PollVoter, set_id: uuid.UUID) -> None:
+    chosen = await db.get(PollSet, set_id)
+    if chosen is None or chosen.poll_id != poll.id:
+        raise Invalid("Diesen Set-Vorschlag gibt es nicht.")
+    existing = await db.get(PollSetVote, (poll.id, voter.id))
+    if existing is None:
+        db.add(PollSetVote(poll_id=poll.id, voter_id=voter.id, set_id=set_id))
+    else:
+        existing.set_id = set_id
 
 
 # ---------------------------------------------------------------------------
@@ -389,6 +397,38 @@ async def _players(db: AsyncSession, gid: uuid.UUID) -> list[uuid.UUID]:
 
 
 async def view(db: AsyncSession, a: Access, poll: Poll, user: AppUser) -> PollView:
+    """Sicht eines Mitglieds."""
+    return await _build(
+        db,
+        poll,
+        is_me=lambda v: v.app_user_id == user.id,
+        can_vote=a.can(Permission.PLAY) and not a.archived,
+        can_manage=may_manage(a, poll.created_by, user) and a.can(Permission.PLAY),
+        with_missing=True,
+    )
+
+
+async def guest_view(db: AsyncSession, poll: Poll, voter_id: uuid.UUID | None) -> PollView:
+    """Sicht über den Link für alle (AP-4): ohne Verwalten und ohne „wer fehlt noch“."""
+    return await _build(
+        db,
+        poll,
+        is_me=lambda v: v.id == voter_id,
+        can_vote=True,
+        can_manage=False,
+        with_missing=False,
+    )
+
+
+async def _build(
+    db: AsyncSession,
+    poll: Poll,
+    *,
+    is_me: Callable[[PollVoter], bool],
+    can_vote: bool,
+    can_manage: bool,
+    with_missing: bool,
+) -> PollView:
     who = await names(db, poll.group_id)
     options = list(
         await db.scalars(
@@ -423,7 +463,7 @@ async def view(db: AsyncSession, a: Access, poll: Poll, user: AppUser) -> PollVi
     for v in votes:
         by_option[v.option_id].append(v.answer)
         by_voter[v.voter_id][v.option_id] = v.answer
-    me = next((v for v in voters if v.app_user_id == user.id), None)
+    me = next((v for v in voters if is_me(v)), None)
     mine = by_voter.get(me.id, {}) if me else {}
     state = status(poll)
     suggestion = rules.best_option({o.id: o.starts_at for o in options}, by_option)
@@ -434,8 +474,8 @@ async def view(db: AsyncSession, a: Access, poll: Poll, user: AppUser) -> PollVi
         poll=poll,
         status=state,
         created_by=who.get(poll.created_by) if poll.created_by else None,
-        can_vote=state == "open" and a.can(Permission.PLAY) and not a.archived,
-        can_manage=may_manage(a, poll.created_by, user) and a.can(Permission.PLAY),
+        can_vote=state == "open" and can_vote,
+        can_manage=can_manage,
         options=[
             OptionView(
                 o,
@@ -450,7 +490,7 @@ async def view(db: AsyncSession, a: Access, poll: Poll, user: AppUser) -> PollVi
                 v.id,
                 v.guest_name or who.get(v.app_user_id, "Ehemaliges Mitglied"),  # type: ignore[arg-type]
                 v.guest_name is not None,
-                v.app_user_id == user.id,
+                is_me(v),
                 by_voter[v.id],
                 set_votes.get(v.id),
             )
@@ -468,7 +508,9 @@ async def view(db: AsyncSession, a: Access, poll: Poll, user: AppUser) -> PollVi
         missing=sorted(
             (who.get(u, "?") for u in await _players(db, poll.group_id) if u not in voted_users),
             key=str.lower,
-        ),
+        )
+        if with_missing
+        else [],
         suggestion=suggestion,
         too_few=rules.too_few(yes),
         best_set=rules.best_set({s.id: s.created_at for s in sets}, set_votes.values()),
@@ -716,3 +758,131 @@ async def _push_members(db: AsyncSession, a: Access, by: AppUser, event: str, ms
     """An alle Mitglieder mit Spielrecht außer dem Auslöser."""
     users = [u for u in await _players(db, a.group.id) if u != by.id]
     await push.send(db, [(u, event, msg) for u in users])
+
+
+# ---------------------------------------------------------------------------
+# Link für alle und Gäste (AP-4)
+# ---------------------------------------------------------------------------
+
+CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # ohne 0/o, 1/l/i
+CODE_LENGTH = 8
+MAX_GUEST_NAME = 40
+
+
+async def share_code(db: AsyncSession, a: Access, poll: Poll) -> str:
+    """Kurzer Code für ``/u/<code>``; einmal erzeugt, bleibt er gleich."""
+    a.require(Permission.PLAY)
+    if poll.share_code is None:
+        poll.share_code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+        await db.flush()
+    return poll.share_code
+
+
+async def by_code(db: AsyncSession, code: str) -> Poll:
+    poll = await db.scalar(select(Poll).where(Poll.share_code == code.lower()))
+    if poll is None:
+        raise NotFound
+    group = await db.get(PlayGroup, poll.group_id)
+    if group is None or group.deleted_at is not None:
+        raise NotFound
+    return poll
+
+
+async def guest_by_token(db: AsyncSession, poll: Poll, token: str | None) -> PollVoter | None:
+    if not token:
+        return None
+    return await db.scalar(
+        select(PollVoter).where(
+            PollVoter.poll_id == poll.id, PollVoter.guest_token_hash == hash_token(token)
+        )
+    )
+
+
+async def is_member(db: AsyncSession, poll: Poll, user: AppUser | None) -> bool:
+    if user is None:
+        return False
+    try:
+        await groups.access(db, poll.group_id, user)
+    except NotFound:
+        return False
+    return True
+
+
+async def guest_vote(
+    db: AsyncSession,
+    poll: Poll,
+    token: str | None,
+    name: str | None,
+    answers: dict[uuid.UUID, Answer],
+    set_id: uuid.UUID | None = None,
+) -> tuple[str | None, PollVoter]:
+    """Gast stimmt mit Namen ab; liefert beim ersten Mal den Token fürs Gerät."""
+    _require_open(poll)
+    group = await db.get(PlayGroup, poll.group_id)
+    if group is not None and group.archived_at is not None:
+        raise Conflict("Die Gruppe ist archiviert.")
+    voter = await guest_by_token(db, poll, token)
+    new = None
+    if voter is None:
+        clean = rules.clean(name, MAX_GUEST_NAME)
+        if clean is None:
+            raise Invalid("Gib deinen Namen an, damit die anderen wissen, wer abstimmt.")
+        taken = {n.lower() for n in (await names(db, poll.group_id)).values()}
+        taken |= {
+            g.lower()
+            for g in await db.scalars(
+                select(PollVoter.guest_name).where(
+                    PollVoter.poll_id == poll.id, PollVoter.guest_name.is_not(None)
+                )
+            )
+        }
+        if clean.lower() in taken:
+            raise Conflict(
+                "Diesen Namen gibt es schon. Bist du Mitglied, melde dich an; sonst nimm "
+                "z. B. deinen Namen mit Anfangsbuchstaben."
+            )
+        new = new_token()
+        voter = PollVoter(poll_id=poll.id, guest_name=clean, guest_token_hash=hash_token(new))
+        db.add(voter)
+        await db.flush()
+    options = {
+        o.id for o in await db.scalars(select(PollOption).where(PollOption.poll_id == poll.id))
+    }
+    if not set(answers) <= options:
+        raise Invalid("Diesen Termin gibt es in der Umfrage nicht.")
+    for option_id, answer in answers.items():
+        await _set_answer(db, option_id, voter, answer.value)
+    if set_id is not None:
+        await _set_set_vote(db, poll, voter, set_id)
+    await db.flush()
+    return new, voter
+
+
+@dataclass(frozen=True)
+class Preview:
+    """Was die Link-Vorschau zeigt: nie Namen von Abstimmenden (T11)."""
+
+    title: str
+    description: str
+    group: str
+
+
+async def preview(db: AsyncSession, poll: Poll) -> Preview:
+    group = await db.get(PlayGroup, poll.group_id)
+    options = list(
+        await db.scalars(
+            select(PollOption).where(PollOption.poll_id == poll.id).order_by(PollOption.starts_at)
+        )
+    )
+    state = status(poll)
+    if state == "fixed":
+        chosen = next((o for o in options if o.id == poll.chosen_option), None)
+        text = f"Termin steht: {rules.when(chosen.starts_at)}" if chosen else "Termin steht fest."
+    elif state == "cancelled":
+        text = "Diese Umfrage ist abgesagt."
+    else:
+        dates = ", ".join(rules.when(o.starts_at) for o in options[:5])
+        more = f" und {len(options) - 5} weitere" if len(options) > 5 else ""
+        until = f" Abstimmen bis {rules.when(poll.deadline)}." if poll.deadline else ""
+        text = f"Termine: {dates}{more}.{until} Stimm ab, wann du kannst."
+    return Preview(title=poll.title, description=text, group=group.name if group else "TopStack")
