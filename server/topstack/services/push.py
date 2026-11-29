@@ -46,6 +46,10 @@ EVENTS: dict[str, str] = {
     "invitation": "Einladung zu einem Turnier",
     "result_corrected": "Ergebnis korrigiert",
     "cancel_requested": "Abbruch beantragt",
+    "poll_new": "Neue Terminumfrage",
+    "night_fixed": "Spieleabend festgelegt",
+    "night_changed": "Spieleabend verschoben oder abgesagt",
+    "attendance": "Zu- und Absagen für deine Spieleabende",
 }
 
 TTL_S = 6 * 3600  # Nachrichten, die nach 6 Stunden noch nicht zugestellt sind, verfallen

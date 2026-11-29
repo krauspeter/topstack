@@ -91,11 +91,13 @@ AP-1 und AP-2 laufen unabhängig. Die Ausgaben hängen am Spieleabend, den AP-2 
 
 ### AP-2 · Terminumfrage: Server (ca. 8 h) · Branch `feat/p6-poll-server`
 
-- [ ] Migration: `game_night` (Spieleabend: Gruppe, Termin, Ort, Set, Status), `poll` um Frist, Notiz, Set-Frage, Ersteller-Spieler erweitert; `poll_option` mit Ende, Ort, vorgeschlagen von; `poll_vote` auch für Gäste (Name statt Konto); Set-Vorschläge und -Stimmen
-- [ ] Fachlogik ohne Framework (`domain/poll.py`): bester Termin (Ja zählt 1, Vielleicht 0,5, bei Gleichstand früher), Warnung unter 4 Zusagen, höchstens 10 Vorschläge
-- [ ] API: anlegen (jedes Mitglied), Vorschlag ergänzen, abstimmen, Frist, festlegen (Ersteller oder Admin), verschieben, absagen, Zu-/Absage nach dem Festlegen
-- [ ] Push: neue Umfrage, festgelegt, verschoben, abgesagt; neue Ereignisse in den Einstellungen abschaltbar
-- [ ] Tests: Rechte je Rolle, bester Termin, Grenzen, Absage nach dem Festlegen
+- [x] Migration: `game_night` (Spieleabend: Gruppe, Termin, Ort, Set, Status), `poll` um Frist, Notiz, Set-Frage, Ersteller-Spieler erweitert; `poll_option` mit Ende, Ort, vorgeschlagen von; `poll_vote` auch für Gäste (Name statt Konto); Set-Vorschläge und -Stimmen
+- [x] Fachlogik ohne Framework (`domain/poll.py`): bester Termin (Ja zählt 1, Vielleicht 0,5, bei Gleichstand früher), Warnung unter 4 Zusagen, höchstens 10 Vorschläge
+- [x] API: anlegen (jedes Mitglied), Vorschlag ergänzen, abstimmen, Frist, festlegen (Ersteller oder Admin), verschieben, absagen, Zu-/Absage nach dem Festlegen
+- [x] Push: neue Umfrage, festgelegt, verschoben, abgesagt; neue Ereignisse in den Einstellungen abschaltbar
+- [x] Tests: Rechte je Rolle, bester Termin, Grenzen, Absage nach dem Festlegen
+
+Umgesetzt in #230 (29.11.2026). Zu- und Absagen nach dem Festlegen sind die Stimmen auf dem gewählten Termin; „verschoben“ und „abgesagt“ teilen sich das Push-Ereignis `night_changed`.
 
 **Fertig, wenn:** Eine Umfrage läuft per API vom Anlegen bis zum festgelegten Spieleabend.
 

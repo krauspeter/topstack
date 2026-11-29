@@ -328,7 +328,8 @@ CREATE TABLE notification_pref (
 );
 
 -- ---------------------------------------------------------------------------
--- v2.0: Terminumfrage (UC-21)
+-- Terminumfrage und Spieleabend (Phase 6, AP-2, ADR-0023; Tabellen seit v1.0,
+-- erweitert in Migration 0013). Abstimmen mit Konto oder als Gast mit Namen.
 -- ---------------------------------------------------------------------------
 CREATE TABLE poll (
     id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -338,24 +339,76 @@ CREATE TABLE poll (
     chosen_option uuid,
     remind_before interval,
     created_at   timestamptz NOT NULL DEFAULT now(),
-    closed_at    timestamptz
+    closed_at    timestamptz,
+    deadline     timestamptz,                -- Frist zum Abstimmen (optional)
+    note         text,
+    ask_set      boolean NOT NULL DEFAULT false,  -- Set als zweite Frage
+    cancelled_at timestamptz,
+    last_reminder_at timestamptz             -- Abstimm-Erinnerung (AP-5)
 );
 
 CREATE TABLE poll_option (
     id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     poll_id    uuid NOT NULL REFERENCES poll(id) ON DELETE CASCADE,
-    starts_at  timestamptz NOT NULL
+    starts_at  timestamptz NOT NULL,
+    ends_at    timestamptz,
+    location   text,
+    proposed_by uuid REFERENCES app_user(id) ON DELETE SET NULL
 );
 
 ALTER TABLE poll
     ADD FOREIGN KEY (chosen_option) REFERENCES poll_option(id) ON DELETE SET NULL;
 
-CREATE TABLE poll_vote (
-    option_id    uuid NOT NULL REFERENCES poll_option(id) ON DELETE CASCADE,
-    app_user_id  uuid NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
-    answer       text NOT NULL CHECK (answer IN ('yes', 'maybe', 'no')),
-    PRIMARY KEY (option_id, app_user_id)
+-- Wer abstimmt: Konto oder Gast mit Namen (AP-4)
+CREATE TABLE poll_voter (
+    id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    poll_id      uuid NOT NULL REFERENCES poll(id) ON DELETE CASCADE,
+    app_user_id  uuid REFERENCES app_user(id) ON DELETE CASCADE,
+    guest_name   text,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    CHECK ((app_user_id IS NULL) <> (guest_name IS NULL)),
+    UNIQUE (poll_id, app_user_id)
 );
+CREATE UNIQUE INDEX poll_voter_guest_idx ON poll_voter (poll_id, lower(guest_name)) WHERE guest_name IS NOT NULL;
+
+CREATE TABLE poll_vote (
+    option_id  uuid NOT NULL REFERENCES poll_option(id) ON DELETE CASCADE,
+    voter_id   uuid NOT NULL REFERENCES poll_voter(id) ON DELETE CASCADE,
+    answer     text NOT NULL CHECK (answer IN ('yes', 'maybe', 'no')),
+    PRIMARY KEY (option_id, voter_id)
+);
+
+-- Set als zweite Frage: Vorschläge als freier Text, eine Stimme je Abstimmendem
+CREATE TABLE poll_set (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    poll_id     uuid NOT NULL REFERENCES poll(id) ON DELETE CASCADE,
+    name        text NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX poll_set_name_idx ON poll_set (poll_id, lower(name));
+
+CREATE TABLE poll_set_vote (
+    poll_id   uuid NOT NULL REFERENCES poll(id) ON DELETE CASCADE,
+    voter_id  uuid NOT NULL REFERENCES poll_voter(id) ON DELETE CASCADE,
+    set_id    uuid NOT NULL REFERENCES poll_set(id) ON DELETE CASCADE,
+    PRIMARY KEY (poll_id, voter_id)
+);
+
+-- Spieleabend: entsteht beim Festlegen einer Umfrage oder mit einem Turnier (ADR-0023)
+CREATE TABLE game_night (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    group_id    uuid NOT NULL REFERENCES play_group(id) ON DELETE CASCADE,
+    poll_id     uuid REFERENCES poll(id) ON DELETE SET NULL,
+    starts_at   timestamptz NOT NULL,
+    ends_at     timestamptz,
+    location    text,
+    set_code    text,
+    status      text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'cancelled')),
+    created_by  uuid REFERENCES app_user(id) ON DELETE SET NULL,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    reminded_at timestamptz                  -- Erinnerung am Vortag (AP-5)
+);
+CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_at);
 
 -- ---------------------------------------------------------------------------
 -- Phase 4: Feedback aus der App (AP-5). Wird als GitHub-Issue weitergegeben;
