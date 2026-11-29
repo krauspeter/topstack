@@ -78,8 +78,8 @@ async def _games(db: AsyncSession, matches: list[Match]) -> list[rules.Game]:
     return out
 
 
-async def award(db: AsyncSession, t: Tournament) -> list[Award]:
-    """Awards des Turniers neu berechnen und speichern (beim Abschluss)."""
+async def compute(db: AsyncSession, t: Tournament) -> list[rules.Award]:
+    """Awards des Turniers berechnen, ohne zu speichern."""
     matches = list(
         await db.scalars(
             select(Match)
@@ -95,12 +95,17 @@ async def award(db: AsyncSession, t: Tournament) -> list[Award]:
         )
     )
     group_rules = await db.get(GroupRules, t.group_id)
-    found = rules.compute(
+    return rules.compute(
         await _games(db, matches),
         [rules.MatchResult(m.player_a_id, m.player_b_id, m.games_a, m.games_b) for m in matches],
         [rules.Entry(e.player_id, e.colors, e.final_place) for e in entries],
         off=group_rules.awards_off if group_rules else (),
     )
+
+
+async def award(db: AsyncSession, t: Tournament) -> list[Award]:
+    """Awards des Turniers neu berechnen und speichern (beim Abschluss)."""
+    found = await compute(db, t)
     await db.execute(
         delete(Award).where(Award.tournament_id == t.id, Award.kind.in_(list(rules.KINDS)))
     )
@@ -145,3 +150,42 @@ async def of_tournament(db: AsyncSession, tid: uuid.UUID) -> list[AwardView]:
         key=lambda r: (order.index(r.kind) if r.kind in order else 99, names.get(r.player_id, ""))
     )
     return [view(r) for r in rows]
+
+
+async def counts(db: AsyncSession, player_id: uuid.UUID) -> dict[str, int]:
+    """Wie oft ein Spieler welchen Award bekommen hat (alle Turniere seiner Gruppe)."""
+    out: dict[str, int] = {}
+    for kind in await db.scalars(select(Award.kind).where(Award.player_id == player_id)):
+        out[kind] = out.get(kind, 0) + 1
+    return out
+
+
+@dataclass(frozen=True)
+class BestOfThree:
+    holders: list[uuid.UUID]
+    places: dict[uuid.UUID, list[int]]
+
+
+async def best_of_three(db: AsyncSession, group_id: uuid.UUID) -> BestOfThree:
+    """„Bester der letzten 3 Drafts“ der Gruppe, aus den drei neuesten beendeten Turnieren."""
+    latest = list(
+        await db.scalars(
+            select(Tournament.id)
+            .where(Tournament.group_id == group_id, Tournament.status == "finished")
+            .order_by(Tournament.held_on.desc(), Tournament.finished_at.desc().nulls_last())
+            .limit(rules.BEST_OF)
+        )
+    )
+    rows = await db.execute(
+        select(
+            TournamentEntry.tournament_id, TournamentEntry.player_id, TournamentEntry.final_place
+        ).where(
+            TournamentEntry.tournament_id.in_(latest),
+            TournamentEntry.final_place.is_not(None),
+        )
+    )
+    by_t: dict[uuid.UUID, dict[uuid.UUID, int]] = {t: {} for t in latest}
+    for tid, pid, place in rows.all():
+        by_t[tid][pid] = place
+    holders, places = rules.best_of_last([by_t[t] for t in latest])
+    return BestOfThree(holders, places)

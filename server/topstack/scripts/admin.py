@@ -35,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from topstack.config import settings
 from topstack.db.models import (
+    Award,
     Match,
     Membership,
     Player,
@@ -45,7 +46,7 @@ from topstack.db.models import (
 )
 from topstack.db.session import get_sessionmaker
 from topstack.domain.tournament import Actor
-from topstack.services import invitations, players, rounds
+from topstack.services import awards, invitations, players, rounds
 from topstack.services import tournaments as svc
 
 KIND = {"member": "Mitglied", "reserved": "ohne Konto", "guest": "Gast", "former": "ehemalig"}
@@ -428,6 +429,40 @@ async def finish_tournament(
     return Result([f"Abgeschlossen: {what}", *head, *roll, "Endstand:", *standings], changed=True)
 
 
+async def recompute_awards(db: AsyncSession, ref: str, *, group: str | None, apply: bool) -> Result:
+    """Awards eines beendeten Turniers neu berechnen (Phase 5, AP-9), z. B. nach einer Korrektur.
+
+    Ersetzt die berechneten Awards; „Spieler des Abends“ aus der Abstimmung bleibt.
+    """
+    t = await find_tournament(db, ref, group)
+    if t.status != "finished":
+        raise Refused(f"Turnier {_t_line(t)}: nur beendete Turniere haben Awards.")
+    names = dict(
+        (
+            await db.execute(
+                select(Player.id, Player.display_name)
+                .join(TournamentEntry, TournamentEntry.player_id == Player.id)
+                .where(TournamentEntry.tournament_id == t.id)
+            )
+        ).all()
+    )
+    before = sorted(
+        f"  {a.kind}: {names.get(a.player_id, '?')}"
+        for a in await db.scalars(select(Award).where(Award.tournament_id == t.id))
+    )
+    what = f"Turnier {_t_line(t)}"
+    if not apply:
+        found = await awards.compute(db, t)
+        after = sorted(f"  {a.kind}: {names.get(a.player, '?')}" for a in found)
+        return Result(
+            [f"Würde neu berechnen: {what}", "Bisher:", *before, "Neu:", *after]
+            + ["Mit --apply ausführen."]
+        )
+    rows = await awards.award(db, t)
+    after = sorted(f"  {a.kind}: {names.get(a.player_id, '?')}" for a in rows)
+    return Result([f"Neu berechnet: {what}", *after], changed=True)
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="topstack.scripts.admin", description=(__doc__ or "").split("\n")[0]
@@ -450,6 +485,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--group")
     p.add_argument("--apply", action="store_true", help="wirklich ändern")
     p = sub.add_parser("finish-tournament", help="hängendes Turnier abschließen")
+    p.add_argument("ref", help="Set-Code oder Anfang der ID")
+    p.add_argument("--group")
+    p.add_argument("--apply", action="store_true", help="wirklich ändern")
+    p = sub.add_parser("awards", help="Awards eines beendeten Turniers neu berechnen")
     p.add_argument("ref", help="Set-Code oder Anfang der ID")
     p.add_argument("--group")
     p.add_argument("--apply", action="store_true", help="wirklich ändern")
@@ -481,6 +520,8 @@ async def run(db: AsyncSession, args: argparse.Namespace) -> Result:
             return await season_start(db, args.ref, args.start, group=args.group, apply=args.apply)
         case "finish-tournament":
             return await finish_tournament(db, args.ref, group=args.group, apply=args.apply)
+        case "awards":
+            return await recompute_awards(db, args.ref, group=args.group, apply=args.apply)
         case "merge-player":
             return await merge_player(
                 db, args.source, args.target, group=args.group, apply=args.apply

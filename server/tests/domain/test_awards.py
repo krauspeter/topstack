@@ -136,3 +136,20 @@ def test_disabled_kinds_and_order():
         "marathon",
         "hammer",
     ]
+
+
+def test_best_of_last_three_needs_two_of_three():
+    from topstack.domain.awards import best_of_last
+
+    newest_first = [
+        {"Anna": 1, "Ben": 2, "Chris": 3},
+        {"Anna": 2, "Ben": 1, "Dana": 1},  # Dana nur einmal dabei: zählt nicht
+        {"Anna": 1, "Ben": 3, "Chris": 1},
+        {"Chris": 1},  # vierter: schon zu alt
+    ]
+    holders, places = best_of_last(newest_first)
+    assert holders == ["Anna"]
+    assert places["Anna"] == [1, 2, 1] and places["Dana"] == [1]
+    assert best_of_last([{"Anna": 1, "Ben": 2}]) == ([], {"Anna": [1], "Ben": [2]})
+    tie, _ = best_of_last([{"Anna": 1, "Ben": 2}, {"Anna": 2, "Ben": 1}])
+    assert tie == ["Anna", "Ben"]

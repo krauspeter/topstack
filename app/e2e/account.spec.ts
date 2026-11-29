@@ -207,3 +207,27 @@ test('Profilbild: Wesen aus der Vorauswahl wählen und wieder entfernen (TC-168)
   await picker.getByRole('button', { name: 'Profilbild entfernen' }).click();
   await expect(picker.getByRole('img', { name: 'Anna: Drache' })).toHaveCount(0);
 });
+
+test('Profil: Award-Regal mit „Bester der letzten 3“ (AP-9, TC-180)', async ({ page }) => {
+  await mockMe(page, ME);
+  await page.route(`**/api/v1/groups/${ME.groups[0].id}/players`, (route) => json(route, 200, []));
+  await page.route(`**/api/v1/groups/${ME.groups[0].id}/players/${ME.groups[0].player_id}/stats`, (route) =>
+    json(route, 200, {
+      player_id: ME.groups[0].player_id,
+      display_name: 'Anna',
+      awards: [
+        { key: 'phoenix', count: 3 },
+        { key: 'player_of_the_night', count: 1 },
+      ],
+      best_of_last_3: { places: [1, 2, 1], average: 1.33 },
+    }),
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: /Angemeldet als Anna/ }).click();
+  const awards = page.getByRole('region', { name: 'Deine Awards' });
+  await expect(awards.getByTestId('best-of-3')).toContainText('Plätze 1, 2, 1 · Schnitt 1,33');
+  await expect(awards.getByRole('listitem')).toHaveCount(11);
+  await expect(awards.getByRole('listitem', { name: 'Phönix: 3' })).toBeVisible();
+  await expect(awards.getByRole('listitem', { name: 'Spieler des Abends: 1' })).toBeVisible();
+  await expect(awards.getByRole('listitem', { name: 'Purist: 0' })).toHaveClass(/off/);
+});

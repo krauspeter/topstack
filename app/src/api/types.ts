@@ -361,6 +361,10 @@ export interface PlayerStats {
   with_colors: ColorRecord[];
   /** Farbkombinationen der Gegner, meiste Niederlagen zuerst. */
   vs_colors: ColorRecord[];
+  /** Awards mit Anzahl, alle Turniere (Phase 5, AP-9). */
+  awards?: { key: string; count: number }[];
+  /** Nur gesetzt, wenn der Spieler „Bester der letzten 3 Drafts“ ist. */
+  best_of_last_3?: { places: number[]; average: number } | null;
 }
 
 export interface ColorRecord extends WinRecord {

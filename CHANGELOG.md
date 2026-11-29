@@ -15,6 +15,10 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Award shelf (Phase 5, AP-9): the profile and a player's stats in the
+  leaderboard count every award and show the title "Bester der letzten 3 Drafts"
+  (best average place in the group's last three drafts, at least two played);
+  `admin.sh awards` recomputes the awards of a finished tournament (#222)
 - "Spieler des Abends" (Phase 5, AP-9): after a tournament every participant with
   an account votes once, not for themselves, until 6 am the next morning or until
   everyone voted; the vote can be changed while it runs, there is no interim

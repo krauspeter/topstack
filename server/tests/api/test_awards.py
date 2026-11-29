@@ -65,3 +65,33 @@ async def test_admin_switches_awards_off(client, session):  # TC-177
     )
     t = await finish(client, t)
     assert {a["kind"] for a in t["awards"]} & {"purist", "unbeaten"} == set()
+
+
+async def test_player_stats_count_awards_and_best_of_three(client, session):  # TC-180
+    group, _, t = await running(client, session)
+    t = await finish(client, t)
+    winner = winner_of(t)["player_id"]
+    stats = (await client.get(f"/api/v1/groups/{group.id}/players/{winner}/stats")).json()
+    counts = {c["key"]: c["count"] for c in stats["awards"]}
+    assert counts.get("purist") == 1
+    # Nur ein Turnier: „Bester der letzten 3“ braucht mindestens 2 der letzten 3
+    assert stats["best_of_last_3"] is None
+
+
+async def test_admin_recomputes_awards(client, session):  # TC-181
+    from topstack.scripts import admin
+
+    group, _, t = await running(client, session)
+    t = await finish(client, t)
+    before = {(a["kind"], a["player_id"]) for a in t["awards"]}
+    await client.put(f"/api/v1/groups/{group.id}/awards", json={"off": ["purist"]})
+    dry = await admin.recompute_awards(session, t["id"][:8], group=None, apply=False)
+    assert not dry.changed and "Würde neu berechnen" in dry.lines[0]
+    assert not any("purist" in line for line in dry.lines[dry.lines.index("Neu:") :])
+    view = (await client.get(f"/api/v1/tournaments/{t['id']}")).json()
+    assert {(a["kind"], a["player_id"]) for a in view["awards"]} == before  # Vorschau ändert nichts
+    done = await admin.recompute_awards(session, t["id"][:8], group=None, apply=True)
+    assert done.changed
+    await session.commit()
+    view = (await client.get(f"/api/v1/tournaments/{t['id']}")).json()
+    assert all(a["kind"] != "purist" for a in view["awards"])
