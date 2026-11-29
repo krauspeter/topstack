@@ -298,6 +298,8 @@ class LiveLife:
     game_no: int
     life_a: int
     life_b: int
+    # Kurve des laufenden Spiels: (Sekunde seit Spielbeginn, Leben A, Leben B), AP-11
+    points: list[tuple[int, int, int]] = field(default_factory=list)
 
 
 async def live_life(db: AsyncSession, matches: list[Match]) -> dict[uuid.UUID, LiveLife]:
@@ -331,8 +333,33 @@ async def live_life(db: AsyncSession, matches: list[Match]) -> dict[uuid.UUID, L
             if e.game_id == g.id
         ]
         totals = life.life_totals([m.player_a_id, m.player_b_id], events, g.starting_life)
-        out[m.id] = LiveLife(g.number, totals[m.player_a_id], totals[m.player_b_id])
+        out[m.id] = LiveLife(
+            g.number,
+            totals[m.player_a_id],
+            totals[m.player_b_id],
+            _points(g, m, [e for e in rows if e.game_id == g.id]),
+        )
     return out
+
+
+def _points(g: Game, m: Match, rows: list[GameEvent]) -> list[tuple[int, int, int]]:
+    """Stand nach jeder wirksamen Änderung, in der Reihenfolge der Gerätezeit."""
+    undone = {e.undo_of for e in rows if e.type == "undo"}
+    ordered = sorted(rows, key=lambda e: (e.client_ts, e.seq))
+    start = g.started_at or (ordered[0].client_ts if ordered else None)
+    a = b = g.starting_life
+    points = [(0, a, b)]
+    for e in ordered:
+        if e.type != "life" or e.id in undone or start is None:
+            continue
+        if e.player_id == m.player_a_id:
+            a += e.delta or 0
+        elif e.player_id == m.player_b_id:
+            b += e.delta or 0
+        else:
+            continue
+        points.append((max(0, int((e.client_ts - start).total_seconds())), a, b))
+    return points
 
 
 # ---------------------------------------------------------------------------

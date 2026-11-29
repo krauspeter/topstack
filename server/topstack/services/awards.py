@@ -189,3 +189,58 @@ async def best_of_three(db: AsyncSession, group_id: uuid.UUID) -> BestOfThree:
         by_t[tid][pid] = place
     holders, places = rules.best_of_last([by_t[t] for t in latest])
     return BestOfThree(holders, places)
+
+
+#: Was der Ticker während des Turniers zeigt; Farben-Awards gibt es erst mit den Endplätzen
+TICKER_KINDS = ("phoenix", "tremble", "blitz", "marathon", "hammer", "unbeaten", "lucky", "unlucky")
+
+
+@dataclass(frozen=True)
+class TickerItem:
+    kind: str
+    players: list[uuid.UUID]
+    details: dict[str, Any]
+    possible: bool = False
+
+
+async def ticker(
+    db: AsyncSession, t: Tournament, live: dict[uuid.UUID, tuple[int, int]]
+) -> list[TickerItem]:
+    """Award-Ticker (AP-11): was bisher feststeht, dazu „Phönix möglich“ im laufenden Spiel.
+
+    ``live`` ist je laufendem Match der Stand (Leben A, Leben B).
+    """
+    matches = list(
+        await db.scalars(
+            select(Match).join(Round, Round.id == Match.round_id).where(Round.tournament_id == t.id)
+        )
+    )
+    group_rules = await db.get(GroupRules, t.group_id)
+    off = set(group_rules.awards_off) if group_rules else set()
+    found = rules.compute(
+        await _games(db, matches),
+        [
+            rules.MatchResult(m.player_a_id, m.player_b_id, m.games_a, m.games_b)
+            for m in matches
+            if m.status == "finished"
+        ],
+        [],
+        off=off,
+    )
+    items: list[TickerItem] = []
+    if "phoenix" not in off:
+        low = [
+            (p, value)
+            for m in matches
+            if m.id in live
+            for p, value in ((m.player_a_id, live[m.id][0]), (m.player_b_id, live[m.id][1]))
+            if 0 < value <= rules.PHOENIX_MAX_LIFE
+        ]
+        for p, value in sorted(low, key=lambda x: x[1]):
+            items.append(TickerItem("phoenix", [p], {"life": value}, possible=True))
+    for kind in TICKER_KINDS:
+        hits = [a for a in found if a.kind == kind]
+        if hits:
+            details = {k: v for k, v in hits[0].details.items() if not isinstance(v, uuid.UUID)}
+            items.append(TickerItem(kind, [a.player for a in hits], details))
+    return items

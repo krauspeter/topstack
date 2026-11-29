@@ -15,6 +15,7 @@ from topstack.api.schemas import (
     CancelVoteOut,
     ColorsBody,
     ConfirmBody,
+    DuelOut,
     EntryOut,
     EventBatch,
     EventBatchResult,
@@ -37,6 +38,7 @@ from topstack.api.schemas import (
     Seating,
     SeatOut,
     StandingOut,
+    TickerOut,
     TournamentCreate,
     TournamentOut,
     TournamentRulesOut,
@@ -50,9 +52,13 @@ from topstack.api.schemas import (
 )
 from topstack.config import settings
 from topstack.db.models import AppUser, Match, Tournament, TournamentEntry
+from topstack.domain.elo import START
 from topstack.domain.groups import InvalidRules
+from topstack.domain.h2h import pair
 from topstack.domain.tournament import Status, allowed_actions
 from topstack.services import avatars, awards, invitations, notify, rounds, tracker
+from topstack.services import elo as elo_svc
+from topstack.services import h2h as h2h_svc
 from topstack.services import tournaments as svc
 from topstack.services import vote as ballots
 
@@ -132,10 +138,22 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
             game_no=lives[m.id].game_no if m.id in lives else None,
             life_a=lives[m.id].life_a if m.id in lives else None,
             life_b=lives[m.id].life_b if m.id in lives else None,
+            started_at=m.started_at,
+            time_limit_min=m.time_limit_min,
+            curve=[list(p) for p in lives[m.id].points] if m.id in lives else None,
+            duel=duels.get(m.id),
         )
 
     vote = await rounds.cancel_vote_state(db, ctx)
     lives = await tracker.live_life(db, [m for m in ov.matches if m.status == "running"])
+    duels = await _duels(
+        db, t.group_id, [m for m in ov.matches if ov.current and m.round_id == ov.current.id]
+    )
+    ticker = (
+        await awards.ticker(db, t, {mid: (x.life_a, x.life_b) for mid, x in lives.items()})
+        if playing
+        else []
+    )
     await ballots.settle(db, t)  # Abstimmung vorbei: Award „Spieler des Abends“ vergeben
     ballot = await ballots.state(db, t, me)
     nxt = await rounds.next_opponent(db, ctx, ov) if playing else None
@@ -170,6 +188,7 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
                 status=r.status,
                 bye=ov.names.get(r.bye_player_id) if r.bye_player_id else None,
                 matches=[match_out(m) for m in ov.matches if m.round_id == r.id],
+                started_at=r.started_at,
             )
             for r in ov.rounds
         ],
@@ -215,6 +234,15 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
             for a in (await awards.of_tournament(db, t.id) if ctx.status == Status.FINISHED else [])
         ],
         vote=VoteOut(**vars(ballot)) if ballot else None,
+        ticker=[
+            TickerOut(
+                kind=i.kind,
+                names=[ov.names.get(p, "?") for p in i.players],
+                details=i.details,
+                possible=i.possible,
+            )
+            for i in ticker
+        ],
         rules=TournamentRulesOut(
             games_to_win=r.games_to_win,
             starting_life=r.starting_life,
@@ -233,6 +261,27 @@ async def _over(db: Db, out: TournamentOut) -> TournamentOut:
         t = await db.get(Tournament, out.id)
         if t is not None:
             await notify.tournament_over(db, t)
+    return out
+
+
+async def _duels(db: Db, gid: uuid.UUID, matches: list[Match]) -> dict[uuid.UUID, DuelOut]:
+    """Bilanz und Elo der Paarungen der laufenden Runde (Arena, AP-11)."""
+    if not matches:
+        return {}
+    meetings, _ = await h2h_svc.meetings(db, gid)
+    ratings = await elo_svc.group_elo(db, gid)
+    out: dict[uuid.UUID, DuelOut] = {}
+    for m in matches:
+        p = pair(meetings, m.player_a_id, m.player_b_id)
+        ea, eb = ratings.get(m.player_a_id), ratings.get(m.player_b_id)
+        out[m.id] = DuelOut(
+            wins_a=p.wins,
+            wins_b=p.losses,
+            draws=p.draws,
+            # Ohne Match zählt der Startwert, wie in der Rangliste
+            elo_a=round(ea.rating, 1) if ea else float(START),
+            elo_b=round(eb.rating, 1) if eb else float(START),
+        )
     return out
 
 

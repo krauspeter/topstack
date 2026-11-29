@@ -275,9 +275,9 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 ### AP-11 · Tisch-Modus (ca. 4 h) · Branch `feat/p5-table`
 
-- [ ] Querformat fürs Tablet: Tabelle, laufende Matches mit Lebenspunkten, Timer, Tischgrafik; bleibt an (Wake Lock), keine Bedienung nötig
-- [ ] Erreichbar aus der Live-Ansicht; auch mit Zuschauer-Link (AP-7)
-- [ ] E2E mit Tablet-Viewport
+- [x] Querformat fürs Tablet und den Fernseher: dieselbe Arena wie der Zuschauer-Link (V2): Tabelle, laufende Matches mit Lebenspunkten, Uhr der Runde, Restzeit je Match (rot unter 10 Minuten), Tischgrafik vor Runde 1, Siegerehrung danach; bleibt an, Vollbild-Knopf (#224)
+- [x] Erreichbar mit „Tisch-Modus (Großbild)“ im Turnier unter `/turnier/<id>/tisch`, für Gäste über den Zuschauer-Link (AP-7); Statistik (V3): Kurve des laufenden Spiels und Duell-Bilanz mit Elo je Match, Award-Ticker (bisher Erreichtes und „Phönix möglich“), auch für Zuschauer (#224)
+- [x] E2E Tisch-Modus (Uhr, Restzeit, Duell, Kurve, Ticker, Zurück) und API-Tests der Arena-Daten (TC-182, TC-183) (#224)
 
 **Fertig, wenn:** Das Tablet zeigt einen ganzen Abend lang den Stand, ohne dass jemand tippt.
 
@@ -355,6 +355,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 | TC-179 | Abstimmung um 6 Uhr vorbei | Danach keine Stimme mehr; Gleichstand: alle mit den meisten Stimmen, nur einmal vergeben | AP-9 | mittel |
 | TC-180 | Award-Regal | Profil und Spielerstatistik zählen jeden Award, „Bester der letzten 3“ nur bei mindestens 2 der letzten 3 Drafts | AP-9 | mittel |
 | TC-181 | Awards neu berechnen | `admin.sh awards` zeigt erst die Vorschau, mit `--apply` ersetzt es die berechneten Awards | AP-9 | niedrig |
+| TC-182 | Arena-Daten | Laufendes Match liefert Kurve, Duell-Bilanz mit Elo (ohne Match Startwert), Start und Zeitlimit; Ticker „Phönix möglich“ bei 5 Leben oder weniger | AP-11 | hoch |
+| TC-183 | Ticker nach Ergebnis | Nach einem Ergebnis steht der Sieger unter „Noch ungeschlagen“, der Verlierer nicht | AP-11 | mittel |
 | TC-174 | Nicht stören und Bildschirm | Hinweis einmal pro Match, „Nicht mehr zeigen“ gilt fürs Gerät; Bildschirm bleibt im Turnier an, sonst Hinweis | AP-13 | mittel |
 
 ---

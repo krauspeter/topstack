@@ -11,6 +11,7 @@ import { Profile } from './screens/account/Profile';
 import { RedeemLink } from './screens/account/RedeemLink';
 import { GuestJoin } from './screens/tournament/GuestJoin';
 import { Spectate } from './screens/tournament/Spectate';
+import { TableMode } from './screens/tournament/TableMode';
 import { tokenFromPath } from './domain/spectator';
 import { TournamentHome } from './screens/tournament/TournamentHome';
 import { TournamentView } from './screens/tournament/TournamentView';
@@ -135,6 +136,11 @@ export function App() {
       );
     }
     const id = url.pathname.slice('/turnier/'.length);
+    const table = id.match(/^([^/]+)\/tisch$/);
+    if (table) {
+      // Tisch-Modus (AP-11): Arena für Mitglieder, z. B. am Fernseher
+      return <TableMode id={table[1]} onBack={() => navigate(`/turnier/${table[1]}`)} />;
+    }
     if (url.pathname === '/turnier' || !id) {
       return <TournamentHome me={account.me} onOpen={(tid) => navigate(`/turnier/${tid}`)} onBack={home} />;
     }
@@ -145,6 +151,7 @@ export function App() {
         me={account.me}
         onBack={() => navigate('/turnier')}
         onDeleted={() => navigate('/turnier', true)}
+        onTable={() => navigate(`/turnier/${id}/tisch`)}
         onPlay={(config, events) => {
           if (!match.openRemote(config, events)) return false;
           navigate('/');

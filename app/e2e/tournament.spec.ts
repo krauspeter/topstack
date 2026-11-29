@@ -730,3 +730,49 @@ test('Teilen-Bild nach dem Turnier (AP-10)', async ({ page }) => {
   });
   expect(size).toEqual([1080, 1350]);
 });
+
+test('Tisch-Modus mit Uhr, Restzeit, Kurve, Duell und Ticker (AP-11, TC-182)', async ({ page }) => {
+  await mockBase(page);
+  const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+  const live = runningState({
+    status: 'running',
+    game_no: 2,
+    life_a: 4,
+    life_b: 14,
+    games_a: 1,
+    tracker_mode: 'shared',
+    started_at: minutesAgo(44),
+    time_limit_min: 50,
+    curve: [
+      [0, 20, 20],
+      [120, 12, 20],
+      [300, 4, 14],
+    ],
+    duel: { wins_a: 3, wins_b: 5, draws: 0, elo_a: 1012, elo_b: 1084 },
+  });
+  const state = {
+    ...live,
+    rounds: (live.rounds as { number: number }[]).map((r) => (r.number === 1 ? { ...r, started_at: minutesAgo(27) } : r)),
+    ticker: [
+      { kind: 'phoenix', names: ['Peter'], details: { life: 4 }, possible: true },
+      { kind: 'unbeaten', names: ['Peter', 'Ben'], details: {}, possible: false },
+    ],
+  };
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, state));
+  await page.route(`**/api/v1/tournaments/${TID}/spectator-link`, (route) => json(route, 200, null));
+  await page.routeWebSocket('**/ws**', () => undefined);
+  await page.goto(`/turnier/${TID}`);
+  await page.getByRole('link', { name: 'Tisch-Modus (Großbild)' }).click();
+  await expect(page).toHaveURL(new RegExp(`/turnier/${TID}/tisch$`));
+  const arena = page.getByTestId('spectate');
+  await expect(arena.getByTestId('round-clock')).toContainText(/27:\d\d/);
+  await expect(arena.getByTestId('match-timer')).toContainText(/noch [56]:\d\d/);
+  await expect(arena.getByTestId('match-timer')).toHaveClass(/low/);
+  await expect(arena.getByTestId('duel')).toContainText('Ben führt 5:3');
+  await expect(arena.getByTestId('duel')).toContainText('Elo 1012 · 1084');
+  await expect(arena.getByRole('img', { name: 'Verlauf: Peter 4, Ben 14' })).toBeVisible();
+  const ticker = arena.getByRole('list', { name: 'Award-Ticker' });
+  await expect(ticker.getByRole('listitem')).toHaveText([/Phönix möglich: Peter steht bei 4/, /Noch ungeschlagen: Peter und Ben/]);
+  await arena.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page).toHaveURL(new RegExp(`/turnier/${TID}$`));
+});

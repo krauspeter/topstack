@@ -173,6 +173,25 @@ class Seating(BaseModel):
     draw: int  # zählt Neuauslosungen, damit die App die Animation neu startet
 
 
+class DuelOut(BaseModel):
+    """Bilanz der Paarung in der Gruppe bisher und Elo beider (Arena, Phase 5, AP-11)."""
+
+    wins_a: int
+    wins_b: int
+    draws: int
+    elo_a: float | None = None
+    elo_b: float | None = None
+
+
+class TickerOut(BaseModel):
+    """Eintrag im Award-Ticker: steht schon fest oder ist gerade möglich (AP-11)."""
+
+    kind: str
+    names: list[str]
+    details: dict[str, object] = {}
+    possible: bool = False
+
+
 class MatchOut(BaseModel):
     id: uuid.UUID
     player_a_id: uuid.UUID
@@ -193,6 +212,11 @@ class MatchOut(BaseModel):
     game_no: int | None = None
     life_a: int | None = None
     life_b: int | None = None
+    # Arena (AP-11): Restzeit, Kurve des laufenden Spiels ([Sekunde, Leben A, Leben B]), Duell
+    started_at: datetime | None = None
+    time_limit_min: int | None = None
+    curve: list[list[int]] | None = None
+    duel: DuelOut | None = None
 
 
 class RoundOut(BaseModel):
@@ -200,6 +224,7 @@ class RoundOut(BaseModel):
     status: str  # planned, running, finished
     bye: str | None
     matches: list[MatchOut]
+    started_at: datetime | None = None
 
 
 class StandingOut(BaseModel):
@@ -302,6 +327,7 @@ class TournamentOut(BaseModel):
     imported: bool = False  # aus den Altdaten (AP-4, ADR-0019)
     awards: list[AwardOut] = []  # nach dem Abschluss (Phase 5, AP-9)
     vote: VoteOut | None = None  # „Spieler des Abends“ (AP-9)
+    ticker: list[TickerOut] = []  # Award-Ticker während des Turniers (AP-11)
 
 
 class TournamentSummary(BaseModel):

@@ -60,10 +60,12 @@ interface Props {
   onDeleted(): void;
   /** Life-Tracker für ein Turnier-Match öffnen (AP-6). */
   onPlay(config: MatchConfig, events: GameEvent[]): boolean;
+  /** Tisch-Modus öffnen (AP-11). */
+  onTable(): void;
 }
 
 /** Ein Turnier vorbereiten und spielen (UC-03 bis UC-17); der Ablauf ab Runde 1 steckt in TournamentPlay. */
-export function TournamentView({ id, me, onBack, onDeleted, onPlay }: Props) {
+export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable }: Props) {
   const [t, setT] = useState<Tournament | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -311,6 +313,11 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay }: Props) {
         </p>
       )}
 
+      {['seated', 'drafting', 'running', 'paused', 'finished'].includes(t.status) && (
+        <a className="btn ghost big" href={`/turnier/${t.id}/tisch`} onClick={(e) => (e.preventDefault(), onTable())}>
+          Tisch-Modus (Großbild)
+        </a>
+      )}
       {isMember && ['seated', 'drafting', 'running', 'paused'].includes(t.status) && <SpectatorShare tournamentId={t.id} />}
 
       {t.status === 'seated' && (
@@ -543,7 +550,7 @@ function AddPlayers({
 }
 
 /** Tischgrafik mit den ausgelosten Plätzen; neue Auslosung = gleiche Animation auf allen Handys. */
-function SeatingView({ tournament, seated }: { tournament: Tournament; seated: Entry[] }) {
+export function SeatingView({ tournament, seated }: { tournament: Tournament; seated: Entry[] }) {
   const names = seated.map((e) => e.display_name);
   const [shown, setShown] = useState<string[]>(names);
   const [shuffling, setShuffling] = useState(false);
