@@ -673,3 +673,19 @@ class HeldPush(Base):
     body: Mapped[str] = mapped_column(Text, nullable=False)
     url: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'/'"))
     created_at: Mapped[datetime] = created_at()
+
+
+class AwardVote(Base):
+    """Stimme für den „Spieler des Abends“ (Phase 5, AP-9)."""
+
+    __tablename__ = "award_vote"
+    __table_args__ = (CheckConstraint("voter_id <> candidate_id", name="award_vote_check"),)
+
+    tournament_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("tournament.id", "CASCADE"), primary_key=True
+    )
+    voter_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("player.id", "CASCADE"), primary_key=True)
+    candidate_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("player.id", "CASCADE"), nullable=False
+    )
+    voted_at: Mapped[datetime] = created_at()

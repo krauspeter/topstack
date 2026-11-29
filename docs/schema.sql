@@ -297,6 +297,17 @@ CREATE TABLE award (
 );
 CREATE INDEX award_tournament_id_idx ON award (tournament_id);
 
+-- Abstimmung „Spieler des Abends“ (Phase 5, AP-9): eine Stimme je Teilnehmer mit Konto,
+-- nicht für sich selbst, bis 6 Uhr am Morgen nach dem Turnier; änderbar, solange sie läuft.
+CREATE TABLE award_vote (
+    tournament_id  uuid NOT NULL REFERENCES tournament(id) ON DELETE CASCADE,
+    voter_id       uuid NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+    candidate_id   uuid NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+    voted_at       timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (tournament_id, voter_id),
+    CHECK (voter_id <> candidate_id)
+);
+
 -- ---------------------------------------------------------------------------
 -- Benachrichtigungen
 -- ---------------------------------------------------------------------------

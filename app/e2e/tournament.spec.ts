@@ -662,3 +662,40 @@ test('Auf Fernseher zeigen: kein Fernseher gefunden, dann läuft es', async ({ p
   await expect(share.getByRole('note', { name: 'Auf den Fernseher bringen' })).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { castUrls: string[] }).castUrls)).toEqual(['https://topstack.win/zuschauen/zuschau123']);
 });
+
+test('Spieler des Abends wählen (AP-9, TC-178)', async ({ page }) => {
+  await mockBase(page);
+  const done = (id: string, name: string, place: number) => standing(id, name, place, { final_place: place, ranking_points: 3 - place, played: 2 });
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(6, 0, 0, 0);
+  const vote = { open: true, closes_at: tomorrow.toISOString(), eligible: 3, voted: 0, can_vote: true, my_vote: null as string | null };
+  const state = () =>
+    tournament('finished', PLAYERS, {
+      actions: [],
+      rounds: [{ number: 1, status: 'finished', bye: null, matches: [match('m1', PETER, BEN, { status: 'finished', games_a: 2 })] }],
+      standings: [done(ME_PLAYER, 'Peter', 1), done('p-chris', 'Chris', 2), done('p-ben', 'Ben', 3)],
+      awards: [],
+      vote: { ...vote },
+    });
+  let sent: unknown = null;
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, state()));
+  await page.route(`**/api/v1/tournaments/${TID}/vote`, (route) => {
+    sent = route.request().postDataJSON();
+    vote.my_vote = 'p-chris';
+    vote.voted = 1;
+    return json(route, 200, state());
+  });
+  await page.goto(`/turnier/${TID}`);
+  const card = page.getByRole('region', { name: 'Spieler des Abends' });
+  await expect(card).toContainText('Läuft bis morgen 06:00');
+  const options = card.getByRole('radiogroup', { name: 'Wen wählst du?' }).getByRole('radio');
+  // Nicht für sich selbst: nur Ben und Chris
+  await expect(options).toHaveText(['Ben', 'Chris']);
+  await expect(card.getByRole('button', { name: /stimmen$/ })).toHaveCount(0);
+  await card.getByRole('radio', { name: 'Chris' }).click();
+  await card.getByRole('button', { name: 'Für Chris stimmen' }).click();
+  await expect.poll(() => sent).toEqual({ player_id: 'p-chris' });
+  await expect(card.getByRole('status')).toContainText('Deine Stimme: Chris. 1 von 3 haben abgestimmt.');
+  await expect(card.getByRole('button', { name: /stimmen$/ })).toHaveCount(0);
+});

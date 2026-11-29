@@ -29,7 +29,7 @@ Peter ist Product Owner, Entwickler und Betreiber in einer Person. Er hat einen 
 | Ordner | Inhalt |
 | --- | --- |
 | `app/` | PWA: React 18, TypeScript, Vite, vite-plugin-pwa, Dexie (IndexedDB), Vitest, Playwright. Fachlogik ohne React in `app/src/domain/`, Bildschirme in `app/src/screens/`, API-Typen in `app/src/api/types.ts`, „Was ist neu“ in `app/src/whatsNew.ts` |
-| `server/` | API: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, pytest, Ruff. Fachlogik ohne Framework in `server/topstack/domain/`, Abläufe in `services/`, HTTP in `api/`, Modelle in `db/models.py`, Migrationen in `server/migrations/versions/` (aktuell bis `0011`), Betreiber-Skripte in `topstack/scripts/` |
+| `server/` | API: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, pytest, Ruff. Fachlogik ohne Framework in `server/topstack/domain/`, Abläufe in `services/`, HTTP in `api/`, Modelle in `db/models.py`, Migrationen in `server/migrations/versions/` (aktuell bis `0012`), Betreiber-Skripte in `topstack/scripts/` |
 | `infra/` | Docker Compose (`docker-compose.yml` Produktion, `docker-compose.staging.yml` Beta), Caddy, Backup-Image, Betriebsskripte in `infra/ops/` (`deploy.sh`, `backup.sh`, `restore.sh`, `admin.sh`, `install-timers.sh`) |
 | `firmware/` | ESP32-Grundgerüst (PlatformIO, Unity-Tests) für v3.0 |
 | `docs/` | `roadmap.md`, Pläne je Phase (`phase3/`, `phase4/`), ADRs (`adr/`), `architektur.md`, `datenmodell.md`, `schnittstellen.md`, `schema.sql` (muss zur migrierten Datenbank passen, die CI vergleicht) |
@@ -133,7 +133,7 @@ Jede Phase hatte bisher denselben Ablauf; halte ihn ein:
 
 1. Den Abschnitt der Phase in [`docs/roadmap.md`](docs/roadmap.md) lesen: Inhalt, Festlegungen aus den Befragungen, Gate.
 2. Offene Fragen mit Peter klären (kurze Multiple-Choice-Fragen), Entscheidungen mit Datum festhalten.
-3. Plan als `docs/phase<N>/README.md` anlegen, nach dem Vorbild von [`docs/phase4/README.md`](docs/phase4/README.md): Ziel und Gate, Arbeitspakete (AP-0, AP-1, …) mit Schätzung, Anforderungen und Aufgaben als Checklisten, Testfälle mit fortlaufender Nummer (Phase 5 endet bei TC-177), Entscheidungen. Architekturentscheidungen als neue ADR (nächste Nummer: 0023).
+3. Plan als `docs/phase<N>/README.md` anlegen, nach dem Vorbild von [`docs/phase4/README.md`](docs/phase4/README.md): Ziel und Gate, Arbeitspakete (AP-0, AP-1, …) mit Schätzung, Anforderungen und Aufgaben als Checklisten, Testfälle mit fortlaufender Nummer (Phase 5 endet bei TC-179), Entscheidungen. Architekturentscheidungen als neue ADR (nächste Nummer: 0023).
 4. Die Arbeitspakete einzeln umsetzen, je ein oder mehrere PRs, und nach jedem PR den Plan abhaken.
 5. Am Ende Gate abnehmen, Release machen, Roadmap und Plan auf „abgeschlossen“ setzen.
 

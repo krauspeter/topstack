@@ -258,7 +258,7 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 - [x] Award-Liste aus der Roadmap (Phönix, Zitterpartie, Blitzsieg, Marathon, Dampfhammer, Ungeschlagen, Glückspilz, Pechvogel, Regenbogen, Purist); alle an, Admins schalten einzelne unter „Gruppe“ ab (V1, `group_rules.awards_off`, Migration 0011) (#220)
 - [x] Berechnung beim Turnierende aus den Ereignissen, gespeichert in `award` (`domain/awards.py`, Grenzen V6) (#220); offen: `admin.sh awards <Turnier>` rechnet neu
-- [ ] Abstimmung „Spieler des Abends“ nach dem Turnierende bis 6 Uhr am nächsten Morgen, eine Stimme pro Teilnehmer, nicht für sich selbst (`award_vote`)
+- [x] Abstimmung „Spieler des Abends“ nach dem Turnierende bis 6 Uhr am nächsten Morgen, eine Stimme pro Teilnehmer mit Konto, nicht für sich selbst, änderbar; endet früher, wenn alle abgestimmt haben; kein Zwischenstand (`award_vote`, Migration 0012) (#221)
 - [ ] Langzeit-Erfolge und „Bester der letzten 3 Drafts“ im Profil
 - [x] Anzeige in der Siegerehrung (Stil A „Medaille“, V7) (#220); offen: im Profil
 - [x] Unit-Tests je Award mit erfundenen Ereignissen (`tests/domain/test_awards.py`) (#220)
@@ -351,6 +351,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 | TC-175 | Awards aus Ergebnissen | Turnierende: Ungeschlagen für alle ohne verlorenes Match, Purist für den einfarbigen Sieger | AP-9 | hoch |
 | TC-176 | Awards aus dem Tracker | Phönix (von 4 Leben zurück) und Dampfhammer (21 auf einen Schlag) aus den Ereignissen | AP-9 | hoch |
 | TC-177 | Awards abschalten | Admin schaltet Awards ab, sie fehlen beim nächsten Abschluss; unbekannte Namen `422` | AP-9 | mittel |
+| TC-178 | Spieler des Abends | Nicht für sich selbst, Stimme ändern, nach der letzten Stimme Award an die meisten Stimmen | AP-9 | hoch |
+| TC-179 | Abstimmung um 6 Uhr vorbei | Danach keine Stimme mehr; Gleichstand: alle mit den meisten Stimmen, nur einmal vergeben | AP-9 | mittel |
 | TC-174 | Nicht stören und Bildschirm | Hinweis einmal pro Match, „Nicht mehr zeigen“ gilt fürs Gerät; Bildschirm bleibt im Turnier an, sonst Hinweis | AP-13 | mittel |
 
 ---

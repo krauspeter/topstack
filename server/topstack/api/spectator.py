@@ -92,6 +92,7 @@ def _public(out: TournamentOut) -> TournamentOut:
             "my_player_id": None,
             "suggestion": None,
             "cancel_vote": None,
+            "vote": None,
             "next_opponent": None,
             "entries": [
                 e.model_copy(update={"is_me": False, "avatar": _pic(e.avatar)}) for e in out.entries
