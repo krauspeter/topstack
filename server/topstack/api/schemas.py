@@ -5,7 +5,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, EmailStr, Field, field_validator
 
 WUBRG = "WUBRG"
 
@@ -698,3 +698,125 @@ class SpectatorLinkOut(BaseModel):
     url: str
     expires_at: datetime
     can_revoke: bool
+
+
+# ---------------------------------------------------------------------------
+# Terminumfrage und Spieleabend (Phase 6, AP-2)
+# ---------------------------------------------------------------------------
+
+PollAnswer = Literal["yes", "maybe", "no"]
+
+
+class PollOptionIn(BaseModel):
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime | None = None
+    location: str | None = Field(default=None, max_length=200)
+
+
+class PollCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    note: str | None = Field(default=None, max_length=2000)
+    deadline: AwareDatetime | None = None
+    ask_set: bool = False
+    options: list[PollOptionIn] = Field(min_length=1, max_length=10)
+    sets: list[Annotated[str, Field(max_length=100)]] = Field(default=[], max_length=10)
+
+
+class PollPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    note: str | None = Field(default=None, max_length=2000)
+    deadline: AwareDatetime | None = None
+
+
+class PollVoteBody(BaseModel):
+    answers: dict[uuid.UUID, PollAnswer] = Field(default={}, max_length=10)
+    set_id: uuid.UUID | None = None
+
+
+class PollSetIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class PollFix(BaseModel):
+    option_id: uuid.UUID
+    set_code: str | None = Field(default=None, max_length=100)
+
+
+class PollOptionOut(BaseModel):
+    id: uuid.UUID
+    starts_at: datetime
+    ends_at: datetime | None
+    location: str | None
+    proposed_by: str | None
+    yes: int
+    maybe: int
+    no: int
+    score: float
+    my_answer: PollAnswer | None
+
+
+class PollVoterOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    is_guest: bool
+    is_me: bool
+    answers: dict[uuid.UUID, PollAnswer]
+    set_id: uuid.UUID | None
+
+
+class PollSetOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    votes: int
+    mine: bool
+
+
+class PollOut(BaseModel):
+    id: uuid.UUID
+    group_id: uuid.UUID
+    title: str
+    note: str | None
+    deadline: datetime | None
+    ask_set: bool
+    status: Literal["open", "closed", "fixed", "cancelled"]
+    created_by: str | None
+    created_at: datetime
+    can_vote: bool
+    can_manage: bool
+    options: list[PollOptionOut]
+    voters: list[PollVoterOut]
+    sets: list[PollSetOut]
+    missing: list[str]
+    suggestion: uuid.UUID | None
+    too_few: bool
+    best_set: uuid.UUID | None
+    game_night_id: uuid.UUID | None
+
+
+class GameNightPatch(BaseModel):
+    starts_at: AwareDatetime | None = None
+    ends_at: AwareDatetime | None = None
+    location: str | None = Field(default=None, max_length=200)
+    set_code: str | None = Field(default=None, max_length=100)
+
+
+class AttendanceBody(BaseModel):
+    answer: PollAnswer
+
+
+class GameNightOut(BaseModel):
+    id: uuid.UUID
+    group_id: uuid.UUID
+    poll_id: uuid.UUID | None
+    starts_at: datetime
+    ends_at: datetime | None
+    location: str | None
+    set_code: str | None
+    status: Literal["planned", "cancelled", "past"]
+    created_by: str | None
+    can_manage: bool
+    can_answer: bool
+    yes: list[str]
+    maybe: list[str]
+    no: list[str]
+    my_answer: PollAnswer | None

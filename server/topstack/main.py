@@ -19,6 +19,7 @@ from topstack.api import (
     live,
     me,
     passkeys,
+    polls,
     problems,
     push,
     spectator,
@@ -114,6 +115,7 @@ api.include_router(imports.router)
 api.include_router(invitations.router)
 api.include_router(tournaments.router)
 api.include_router(spectator.router)
+api.include_router(polls.router)
 api.include_router(push.router)
 api.include_router(leaderboard.router)
 api.include_router(feedback.router)

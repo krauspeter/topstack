@@ -146,6 +146,27 @@ Ereignisarten: `game_start`, `die_roll` (`value` 1–20), `life` (`delta` ≠ 0)
 
 Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Rangliste, ihre Matches zählen aber für die Gegner (TC-72, TC-73). Nur Mitglieder der Gruppe dürfen abfragen.
 
+### Termine (Phase 6, AP-2)
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| GET | `/groups/{gid}/polls` | Umfragen der Gruppe, offene zuerst (höchstens 20) |
+| POST | `/groups/{gid}/polls` | Umfrage anlegen (`{title, note?, deadline?, ask_set, options: [{starts_at, ends_at?, location?}], sets?}`), 1 bis 10 Termine in der Zukunft; Mitglieder und Admins, keine Zuschauer |
+| GET | `/polls/{pid}` | Umfrage mit Terminen (Ja, Vielleicht, Nein, Punkte, eigene Antwort), wer wie gestimmt hat, Set-Vorschlägen, wer noch fehlt, `suggestion` (Vorschlag der App), `too_few` (unter 4 Zusagen) und `best_set` |
+| PATCH | `/polls/{pid}` | Titel, Notiz oder Frist ändern (Ersteller oder Admins); eine neue Frist öffnet die Abstimmung wieder |
+| POST | `/polls/{pid}/options` | Termin ergänzen, solange offen und unter 10 Terminen |
+| POST | `/polls/{pid}/sets` | Set-Vorschlag ergänzen (nur mit Set-Frage); gleicher Name ergibt keinen zweiten |
+| PUT | `/polls/{pid}/vote` | Eigene Stimmen setzen oder ändern (`{answers: {option_id: "yes"\|"maybe"\|"no"}, set_id?}`); `409` nach Frist, Festlegen oder Absage |
+| POST | `/polls/{pid}/fix` | Termin festlegen (`{option_id, set_code?}`, Ersteller oder Admins): legt den Spieleabend an, ohne `set_code` mit dem besten Set |
+| DELETE | `/polls/{pid}` | Offene Umfrage absagen |
+| GET | `/groups/{gid}/game-nights` | Kommende Spieleabende (früheste zuerst), danach vergangene und abgesagte |
+| GET | `/game-nights/{nid}` | Spieleabend mit Zu- und Absagen (`yes`, `maybe`, `no` als Namen) |
+| PUT | `/game-nights/{nid}/attendance` | Eigene Zu- oder Absage nach dem Festlegen (`{answer}`); der Ersteller bekommt einen Push |
+| PATCH | `/game-nights/{nid}` | Verschieben, Ort oder Set ändern (Ersteller oder Admins); neuer Termin oder Ort geht als Push an alle |
+| DELETE | `/game-nights/{nid}` | Spieleabend absagen, Push an alle |
+
+Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin; ohne Ja oder Vielleicht kein Vorschlag. Push geht an alle Mitglieder mit Spielrecht außer dem Auslöser.
+
 ### Push
 
 | Methode | Pfad | Zweck |
@@ -154,7 +175,7 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | POST | `/push/subscriptions` | Abo speichern, Format wie `PushSubscription.toJSON()`; gleicher Endpunkt = kein zweites Abo |
 | DELETE | `/push/subscriptions?endpoint=` | Abo dieses Geräts löschen |
 | GET | `/me/notifications` | Anzahl Geräte mit Abo und alle Ereignisse mit `enabled` |
-| PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested` |
+| PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested`, `poll_new`, `night_fixed`, `night_changed`, `attendance` |
 | POST | `/push/test` | Testnachricht an alle eigenen Geräte; `503`, wenn VAPID fehlt |
 
 Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Bei einer neuen Runde bekommt jeder Spieler mit Match „Du bist dran“ (mit Gegner), wer Pause hat „Neue Runde“. Abgelaufene Abos (404/410 vom Push-Dienst) werden beim Senden gelöscht. **Ruhe im Match (AP-13, 28.11.2026):** Läuft das eigene Match (Runde gestartet, Ergebnis offen), wartet jede Nachricht außer „Du bist dran“, „Neue Runde“ und „Abbruch beantragt“ in `held_push`. Nach dem Ergebnis, dem Turnierende oder dem Abbruch kommt alles als eine Nachricht „Während deines Matches: …“ (Tag `held`); was älter als 6 Stunden ist, verfällt.

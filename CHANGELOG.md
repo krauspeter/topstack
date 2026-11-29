@@ -19,6 +19,11 @@ section into a release; a short German "Was ist neu" for the app lives in
   Rangliste and Profil one tap away when signed in; hidden in the life tracker,
   table mode and on the spectator link; "Termine" shows a short notice until the
   date poll arrives (#229)
+- Game night polls on the server (Phase 6, AP-2): members create polls with up to
+  ten dates, vote yes/maybe/no, suggest sets; the app suggests the best date
+  (maybe counts half, earlier wins ties) and warns below four yes votes. Fixing a
+  date creates a game night with attendance, moving and cancelling, plus four new
+  push events (#230)
 
 ### Fixed
 

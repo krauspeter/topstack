@@ -567,6 +567,8 @@ class NotificationPref(Base):
 
 
 class Poll(Base):
+    """Terminumfrage einer Gruppe (Phase 6, ADR-0023)."""
+
     __tablename__ = "poll"
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -581,6 +583,11 @@ class Poll(Base):
     remind_before: Mapped[timedelta | None] = mapped_column(INTERVAL)
     created_at: Mapped[datetime] = created_at()
     closed_at: Mapped[datetime | None] = mapped_column(TZ)
+    deadline: Mapped[datetime | None] = mapped_column(TZ)
+    note: Mapped[str | None] = mapped_column(Text)
+    ask_set: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    cancelled_at: Mapped[datetime | None] = mapped_column(TZ)
+    last_reminder_at: Mapped[datetime | None] = mapped_column(TZ)
 
 
 class PollOption(Base):
@@ -589,6 +596,32 @@ class PollOption(Base):
     id: Mapped[uuid.UUID] = uuid_pk()
     poll_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("poll.id", "CASCADE"), nullable=False)
     starts_at: Mapped[datetime] = mapped_column(TZ, nullable=False)
+    ends_at: Mapped[datetime | None] = mapped_column(TZ)
+    location: Mapped[str | None] = mapped_column(Text)
+    proposed_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "SET NULL"))
+
+
+class PollVoter(Base):
+    """Wer abstimmt: Konto oder Gast mit Namen (Phase 6, AP-2/AP-4)."""
+
+    __tablename__ = "poll_voter"
+    __table_args__ = (
+        CheckConstraint("(app_user_id IS NULL) <> (guest_name IS NULL)", name="poll_voter_check"),
+        UniqueConstraint("poll_id", "app_user_id", name="poll_voter_poll_id_app_user_id_key"),
+        Index(
+            "poll_voter_guest_idx",
+            "poll_id",
+            text("lower(guest_name)"),
+            unique=True,
+            postgresql_where=text("guest_name IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    poll_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("poll.id", "CASCADE"), nullable=False)
+    app_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "CASCADE"))
+    guest_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()
 
 
 class PollVote(Base):
@@ -600,10 +633,56 @@ class PollVote(Base):
     option_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, fk("poll_option.id", "CASCADE"), primary_key=True
     )
-    app_user_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, fk("app_user.id", "CASCADE"), primary_key=True
+    voter_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("poll_voter.id", "CASCADE"), primary_key=True
     )
     answer: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class PollSet(Base):
+    """Set-Vorschlag als freier Text (T9)."""
+
+    __tablename__ = "poll_set"
+    __table_args__ = (Index("poll_set_name_idx", "poll_id", text("lower(name)"), unique=True),)
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    poll_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("poll.id", "CASCADE"), nullable=False)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = created_at()
+
+
+class PollSetVote(Base):
+    __tablename__ = "poll_set_vote"
+
+    poll_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("poll.id", "CASCADE"), primary_key=True)
+    voter_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("poll_voter.id", "CASCADE"), primary_key=True
+    )
+    set_id: Mapped[uuid.UUID] = mapped_column(Uuid, fk("poll_set.id", "CASCADE"), nullable=False)
+
+
+class GameNight(Base):
+    """Spieleabend: aus einer festgelegten Umfrage oder mit einem Turnier (ADR-0023)."""
+
+    __tablename__ = "game_night"
+    __table_args__ = (
+        CheckConstraint("status IN ('planned', 'cancelled')", name="game_night_status_check"),
+        Index("game_night_group_id_starts_at_idx", "group_id", "starts_at"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    group_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("play_group.id", "CASCADE"), nullable=False
+    )
+    poll_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("poll.id", "SET NULL"))
+    starts_at: Mapped[datetime] = mapped_column(TZ, nullable=False)
+    ends_at: Mapped[datetime | None] = mapped_column(TZ)
+    location: Mapped[str | None] = mapped_column(Text)
+    set_code: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'planned'"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "SET NULL"))
+    created_at: Mapped[datetime] = created_at()
+    reminded_at: Mapped[datetime | None] = mapped_column(TZ)
 
 
 # ---------------------------------------------------------------------------
