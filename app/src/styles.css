@@ -690,3 +690,4 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
   .arena-ticker .tick .award-coin { --size: 2.4vw; width: 2.4vw !important; height: 2.4vw !important; padding: 0.45vw !important; }
   .arena-seating { max-width: 60vw; }
 }
+.shelf-group { font-size: 0.95rem; color: var(--muted); }

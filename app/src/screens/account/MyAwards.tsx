@@ -27,14 +27,21 @@ export function MyAwards({ groups }: { groups: Me['groups'] }) {
   return (
     <section className="stack" aria-label="Deine Awards">
       <h3>Deine Awards</h3>
-      {loaded.map((g) => (
-        <AwardShelf
-          key={g.id}
-          counts={stats[g.id].awards ?? []}
-          best={stats[g.id].best_of_last_3}
-          label={loaded.length > 1 ? `Awards in ${g.name}` : 'Awards'}
-        />
-      ))}
+      {loaded.map((g) => {
+        const s = stats[g.id];
+        const empty = (s.awards ?? []).length === 0 && !s.best_of_last_3;
+        // Mehrere Gruppen: Name sichtbar darüber; ohne Award nur eine Zeile statt leerer Münzen
+        return (
+          <div key={g.id} className="stack">
+            {loaded.length > 1 && <h4 className="shelf-group">{g.name}</h4>}
+            {empty ? (
+              <p className="muted small">{loaded.length > 1 ? 'Hier noch keine Awards.' : 'Noch keine Awards. Die gibt es nach dem nächsten Turnier.'}</p>
+            ) : (
+              <AwardShelf counts={s.awards ?? []} best={s.best_of_last_3} label={loaded.length > 1 ? `Awards in ${g.name}` : 'Awards'} />
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }
