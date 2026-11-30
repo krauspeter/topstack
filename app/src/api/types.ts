@@ -211,6 +211,8 @@ export interface Tournament {
   standings: Standing[];
   suggestion: string | null;
   cancel_vote: CancelVote | null;
+  /** Spieleabend (Phase 6, AP-6); ältere Turniere haben keinen. */
+  game_night_id?: string | null;
   next_opponent: NextOpponent | null;
   /** Abschlusszeit (ISO); die Startseite zeigt das Turnier 24 h danach noch. */
   finished_at?: string | null;
@@ -640,6 +642,11 @@ export interface GameNight {
   maybe: string[];
   no: string[];
   my_answer: PollAnswer | null;
+  /** Gäste unter den Zu- und Absagen. */
+  guests: string[];
+  /** „Turnier vorbereiten“: vom Vortag bis zum Ende des Abends (AP-6). */
+  can_prepare: boolean;
+  tournaments: { id: string; set_code: string; status: TournamentSummary['status'] }[];
 }
 
 export interface PublicPoll {

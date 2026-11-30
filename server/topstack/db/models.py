@@ -355,6 +355,7 @@ class Tournament(Base):
             unique=True,
             postgresql_where=text("status NOT IN ('finished', 'cancelled') AND NOT imported"),
         ),
+        Index("tournament_game_night_id_idx", "game_night_id"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -378,6 +379,8 @@ class Tournament(Base):
     cancel_requested_at: Mapped[datetime | None] = mapped_column(TZ)
     # gesetzt = aus einem Altdaten-Import, mit dem Lauf rücknehmbar (ADR-0019)
     import_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("import_run.id", "SET NULL"))
+    # Spieleabend (Phase 6, AP-6); ältere und importierte Turniere haben keinen
+    game_night_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("game_night.id", "SET NULL"))
 
 
 class TournamentEntry(Base):

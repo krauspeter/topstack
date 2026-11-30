@@ -1,15 +1,17 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { GameNight, Poll, PollAnswer } from '../../api/types';
-import { endFrom, fromInputs, toInputs, when } from '../../domain/poll';
+import { endFrom, fromInputs, nightTournament, toInputs, when } from '../../domain/poll';
 import { nightText } from '../../domain/share';
 import { DateLeaf } from '../Termine';
+import { PrepareTournament } from './PrepareTournament';
 import { ShareRow } from './ShareRow';
 
 interface Props {
   id: string;
   onBack(): void;
   onPoll(id: string): void;
+  onTournament(id: string): void;
 }
 
 const ATTEND: { answer: PollAnswer; label: string }[] = [
@@ -19,11 +21,12 @@ const ATTEND: { answer: PollAnswer; label: string }[] = [
 ];
 
 /** Spieleabend (Phase 6, AP-3): Termin, Ort, Set, Zu- und Absagen; Ersteller verschieben oder sagen ab. */
-export function NightScreen({ id, onBack, onPoll }: Props) {
+export function NightScreen({ id, onBack, onPoll, onTournament }: Props) {
   const [night, setNight] = useState<GameNight | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [share, setShare] = useState<{ url: string; title: string } | null>(null);
 
@@ -87,6 +90,9 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
     );
   }
 
+  const tournament = nightTournament(night);
+  const running = tournament !== null && tournament.status !== 'finished';
+
   const groups: [string, string[]][] = [
     ['Kommen', night.yes],
     ['Vielleicht', night.maybe],
@@ -134,7 +140,7 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
             </div>
           ) : null,
         )}
-        {night.yes.length + night.maybe.length + night.no.length === 0 && <p className="muted">Noch keine Zu- oder Absagen.</p>}
+        {night.poll_id && night.yes.length + night.maybe.length + night.no.length === 0 && <p className="muted">Noch keine Zu- oder Absagen.</p>}
       </section>
       {night.created_by && <p className="muted small">Geplant von {night.created_by}</p>}
 
@@ -143,6 +149,22 @@ export function NightScreen({ id, onBack, onPoll }: Props) {
           {error}
         </p>
       )}
+
+      {/* Turnier des Abends (AP-6): Gold auf dem nächsten Schritt */}
+      {tournament && (
+        <button className={running ? 'btn primary big' : 'btn'} onClick={() => onTournament(tournament.id)}>
+          {running ? 'Zum Turnier' : 'Ergebnis des Turniers'}: {tournament.set_code}
+        </button>
+      )}
+      {night.can_prepare &&
+        !running &&
+        (preparing ? (
+          <PrepareTournament night={night} onDone={onTournament} onCancel={() => setPreparing(false)} />
+        ) : (
+          <button className={tournament ? 'btn' : 'btn primary big'} onClick={() => setPreparing(true)}>
+            {tournament ? 'Weiteres Turnier vorbereiten' : 'Turnier vorbereiten'}
+          </button>
+        ))}
 
       {night.status !== 'cancelled' && (
         <a className="btn" href={`/api/v1/game-nights/${night.id}/ics`} download="spieleabend.ics">

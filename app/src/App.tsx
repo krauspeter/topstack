@@ -173,6 +173,7 @@ export function App() {
           onBack={() => navigate('/turnier')}
           onDeleted={() => navigate('/turnier', true)}
           onTable={() => navigate(`/turnier/${id}/tisch`)}
+          onNight={(nid) => navigate(`/termine/abend/${nid}`)}
           onPlay={(config, events) => {
             if (!match.openRemote(config, events)) return false;
             navigate('/');
@@ -193,7 +194,7 @@ export function App() {
       const poll = rest.match(/^umfrage\/([^/]+)$/);
       if (poll) return <PollScreen key={poll[1]} id={poll[1]} onBack={() => navigate('/termine')} onNight={(nid) => navigate(`/termine/abend/${nid}`)} />;
       const night = rest.match(/^abend\/([^/]+)$/);
-      if (night) return <NightScreen key={night[1]} id={night[1]} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} />;
+      if (night) return <NightScreen key={night[1]} id={night[1]} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} onTournament={(tid) => navigate(`/turnier/${tid}`)} />;
       return <Termine me={account.me} onGo={navigate} />;
     }
 

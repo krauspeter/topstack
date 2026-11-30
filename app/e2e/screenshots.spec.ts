@@ -496,7 +496,7 @@ test('Termine: Übersicht', async ({ page }) => {
   await signedIn(page);
   const night = {
     id: 'n-1', group_id: GROUP, poll_id: 'p-0', starts_at: new Date(2029, 11, 13, 19).toISOString(), ends_at: null, location: 'bei Ben', set_code: 'DSK',
-    status: 'planned', created_by: 'Ben', can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Dana'], maybe: ['Eli'], no: [], my_answer: 'yes',
+    status: 'planned', created_by: 'Ben', can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Dana'], maybe: ['Eli'], no: [], my_answer: 'yes', guests: [], can_prepare: true, tournaments: [],
   };
   const poll = { ...samplePoll(), options: samplePoll().options.map((o) => ({ ...o, my_answer: null })), voters: samplePoll().voters.slice(1) };
   await page.route('**/api/v1/groups/*/polls', (route) => json(route, [poll]));
@@ -529,4 +529,19 @@ test('Termine: Teilen', async ({ page }) => {
   const share = page.locator('section.share');
   await share.scrollIntoViewIfNeeded();
   await share.screenshot({ path: `${OUT}/termine-teilen.png` });
+});
+
+test('Termine: Turnier vorbereiten', async ({ page }) => {
+  await signedIn(page);
+  const night = {
+    id: 'n-1', group_id: GROUP, poll_id: null, starts_at: new Date(2029, 11, 13, 19).toISOString(), ends_at: null, location: 'bei Ben', set_code: 'DSK',
+    status: 'planned', created_by: 'Ben', can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Gustav'], maybe: ['Eli', 'Gerda'], no: ['Dana'], my_answer: 'yes',
+    guests: ['Gustav', 'Gerda'], can_prepare: true, tournaments: [],
+  };
+  await page.route('**/api/v1/groups/*/polls', (route) => json(route, []));
+  await page.route('**/api/v1/game-nights/n-1', (route) => json(route, night));
+  await page.goto('/termine/abend/n-1');
+  await page.getByRole('button', { name: 'Turnier vorbereiten' }).click();
+  await page.getByRole('button', { name: 'Turnier anlegen' }).scrollIntoViewIfNeeded();
+  await shoot(page, 'termine-turnier');
 });

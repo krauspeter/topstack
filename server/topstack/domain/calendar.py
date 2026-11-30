@@ -6,10 +6,11 @@ mit CRLF und werden nach 75 Bytes gefaltet.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
+
+from topstack.domain.poll import ends
 
 PRODID = "-//TopStack//Spieleabend//DE"
-DEFAULT_LENGTH = timedelta(hours=4)
 UID_DOMAIN = "topstack.win"
 
 
@@ -64,7 +65,7 @@ def _event(e: Event, now: datetime) -> list[str]:
         f"UID:{e.uid}@{UID_DOMAIN}",
         f"DTSTAMP:{stamp(now)}",
         f"DTSTART:{stamp(e.starts_at)}",
-        f"DTEND:{stamp(e.ends_at or e.starts_at + DEFAULT_LENGTH)}",
+        f"DTEND:{stamp(ends(e.starts_at, e.ends_at))}",
         f"SEQUENCE:{e.sequence}",
         f"SUMMARY:{escape(e.summary)}",
         f"STATUS:{'CANCELLED' if e.cancelled else 'CONFIRMED'}",

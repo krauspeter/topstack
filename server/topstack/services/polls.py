@@ -29,11 +29,13 @@ from topstack.db.models import (
     PollSetVote,
     PollVote,
     PollVoter,
+    Tournament,
 )
 from topstack.domain import groups as group_rules
 from topstack.domain import poll as rules
 from topstack.domain.groups import Permission
 from topstack.domain.poll import Answer
+from topstack.domain.reminders import local
 from topstack.services import groups, push
 from topstack.services.groups import Access, Conflict, Forbidden, NotFound, now
 from topstack.services.push import Message
@@ -600,16 +602,18 @@ class NightView:
     maybe: list[str]
     no: list[str]
     my_answer: str | None
+    guests: list[str]  # Gäste unter den Zu- und Absagen
+    can_prepare: bool
 
 
 def night_status(night: GameNight, at: datetime | None = None) -> str:
     if night.status == "cancelled":
         return "cancelled"
-    end = night.ends_at or night.starts_at
-    return "past" if end < (at or now()) else "planned"
+    end = rules.ends(night.starts_at, night.ends_at)
+    return "past" if end <= (at or now()) else "planned"
 
 
-async def _attendance(db: AsyncSession, night: GameNight) -> list[tuple[PollVoter, str]]:
+async def attendance(db: AsyncSession, night: GameNight) -> list[tuple[PollVoter, str]]:
     poll = await db.get(Poll, night.poll_id) if night.poll_id else None
     if poll is None or poll.chosen_option is None:
         return []
@@ -624,7 +628,7 @@ async def _attendance(db: AsyncSession, night: GameNight) -> list[tuple[PollVote
 
 async def night_view(db: AsyncSession, a: Access, night: GameNight, user: AppUser) -> NightView:
     who = await names(db, night.group_id)
-    rows = await _attendance(db, night)
+    rows = await attendance(db, night)
     lists: dict[str, list[str]] = {x.value: [] for x in Answer}
     mine = None
     for voter, ans in rows:
@@ -645,6 +649,12 @@ async def night_view(db: AsyncSession, a: Access, night: GameNight, user: AppUse
         maybe=lists["maybe"],
         no=lists["no"],
         my_answer=mine,
+        guests=[v.guest_name for v, _ in rows if v.guest_name is not None],
+        can_prepare=night.status == "planned"
+        and rules.can_prepare(night.starts_at, night.ends_at, now())
+        and a.can(Permission.PLAY)
+        and a.player is not None
+        and not a.archived,
     )
 
 
@@ -722,6 +732,15 @@ async def edit_night(
     if "set_code" in changes:
         night.set_code = rules.clean(changes["set_code"], rules.MAX_SET)  # type: ignore[arg-type]
     night.reminded_at = None if night.starts_at != before[0] else night.reminded_at
+    if (night.starts_at, night.location) != before:
+        # Ein vorbereitetes, noch nicht ausgelostes Turnier zieht mit um (AP-6)
+        for t in await db.scalars(
+            select(Tournament).where(
+                Tournament.game_night_id == night.id, Tournament.status == "setup"
+            )
+        ):
+            t.held_on = local(night.starts_at).date()
+            t.location = night.location
     night.sequence += 1  # Kalender erkennen die .ics als Update (AP-5)
     await db.flush()
     if (night.starts_at, night.location) != before:

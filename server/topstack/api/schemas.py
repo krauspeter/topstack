@@ -321,6 +321,7 @@ class TournamentOut(BaseModel):
     standings: list[StandingOut] = []
     suggestion: uuid.UUID | None = None  # Match, das freie Spieler vorziehen können
     cancel_vote: CancelVoteOut | None = None
+    game_night_id: uuid.UUID | None = None  # Spieleabend (Phase 6, AP-6)
     next_opponent: NextOpponentOut | None = None  # nur wenn ich gerade frei bin
     finished_at: datetime | None = None  # Abschluss; Startseite zeigt das Turnier 24 h danach
     rules: TournamentRulesOut | None = None  # gültige Regeln (Phase 5, AP-3)
@@ -805,6 +806,12 @@ class AttendanceBody(BaseModel):
     answer: PollAnswer
 
 
+class NightTournament(BaseModel):
+    id: uuid.UUID
+    set_code: str
+    status: str
+
+
 class GameNightOut(BaseModel):
     id: uuid.UUID
     group_id: uuid.UUID
@@ -821,6 +828,9 @@ class GameNightOut(BaseModel):
     maybe: list[str]
     no: list[str]
     my_answer: PollAnswer | None
+    guests: list[str]  # Gäste unter den Zu- und Absagen
+    can_prepare: bool  # „Turnier vorbereiten“ (AP-6)
+    tournaments: list[NightTournament]
 
 
 class PollShareLink(BaseModel):

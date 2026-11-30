@@ -115,7 +115,7 @@ Umgesetzt in #231. Entwurf A „Raster“ gewählt am 29.11.2026 (Übersicht, An
 ### AP-4 · Gäste per Link und WhatsApp (ca. 6 h) · Branch `feat/p6-poll-guests`
 
 - [x] Link zur Umfrage (wie Gäste-Link im Turnier), Gäste stimmen mit Namen ab, ohne Konto
-- [ ] Kommt ein Gast zum Turnier, wird er dort als Gast übernommen (T4) → mit AP-6 („Turnier aus Termin“)
+- [x] Kommt ein Gast zum Turnier, wird er dort als Gast übernommen (T4) → mit AP-6 („Turnier aus Termin“)
 - [x] „In WhatsApp teilen“ an der Umfrage: öffnet WhatsApp (bzw. das Teilen-Menü) mit fertigem Text und Link, z. B. „Nächster Draftabend: bitte bis Freitag abstimmen“ (T11)
 - [x] Link-Vorschau: kurze Adresse der Umfrage liefert für Vorschau-Abrufe eine kleine Seite mit Open-Graph-Angaben (Titel, Termine, Frist, Bild) und leitet Menschen in die App weiter; kein Name eines Abstimmenden in der Vorschau (T11)
 - [x] „Erinnerung in WhatsApp teilen“: fertiger Text mit den Terminen und wer noch fehlt (nur Vornamen bzw. Anzeigenamen), für Gäste ohne Push (T12)
@@ -136,9 +136,11 @@ Umgesetzt in #233 (29.11.2026). Migration 0015 (`app_user.calendar_token_hash`, 
 
 ### AP-6 · Turnier aus dem Termin (ca. 3 h) · Branch `feat/p6-night-tournament`
 
-- [ ] Am Spieleabend „Turnier vorbereiten“: Set und Teilnehmer (Zusagen, Gäste) übernommen
-- [ ] Turnier und Spieleabend sind verknüpft; ein Turnier ohne Umfrage legt seinen Spieleabend selbst an (T5)
-- [ ] Tests: Teilnehmer übernommen, Gäste als Gäste
+- [x] Am Spieleabend „Turnier vorbereiten“: Set und Teilnehmer (Zusagen, Gäste) übernommen
+- [x] Turnier und Spieleabend sind verknüpft; ein Turnier ohne Umfrage legt seinen Spieleabend selbst an (T5)
+- [x] Tests: Teilnehmer übernommen, Gäste als Gäste
+
+Umgesetzt in #234 (30.11.2026), Migration 0016 (`tournament.game_night_id`). Vorgaben von Claude, änderbar (T17 bis T19). Dabei behoben: Ein Abend ohne Endzeit galt ab seiner Startminute als vorbei; jetzt gelten vier Stunden, wie im Kalender.
 
 ### AP-7 · Release v1.2.0 (ca. 1 h)
 
@@ -219,6 +221,9 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T14 | Gäste sehen (AP-4) | Der Link gilt, solange es die Umfrage gibt; nach dem Festlegen zeigt er den Termin. Gäste sehen das Raster mit Namen und ändern ihre Stimme auf demselben Gerät (Peter, 29.11.2026) |
 | T15 | Link-Vorschau (AP-4) | Festes Bild „Terminumfrage“; Titel, Termine und Frist stehen im Vorschautext (Peter, 29.11.2026) |
 | T16 | Teilen-Knopf (AP-4) | „In WhatsApp teilen“ öffnet WhatsApp direkt (wa.me), daneben „Andere App …“ und „Text kopieren“ (Peter, 29.11.2026) |
+| T17 | Zusagen im Turnier (AP-6) | Ja ist dabei (auch Gäste), Mitglieder mit Vielleicht werden eingeladen, Gäste mit Vielleicht kommen nicht mit; wer vorbereitet, spielt mit (Vorgabe von Claude, 30.11.2026) |
+| T18 | Ab wann vorbereiten (AP-6) | Vom Vortag bis zum Ende des Abends, weil eine Gruppe nur ein offenes Turnier haben kann (Vorgabe von Claude, 30.11.2026) |
+| T19 | Turnier ohne Umfrage (AP-6) | Hängt sich an den Spieleabend von heute, sonst entsteht einer; ein selbst angelegter Abend verschwindet mit dem gelöschten Turnier (Vorgabe von Claude, 30.11.2026) |
 
 ---
 

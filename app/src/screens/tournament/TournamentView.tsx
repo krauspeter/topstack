@@ -62,10 +62,12 @@ interface Props {
   onPlay(config: MatchConfig, events: GameEvent[]): boolean;
   /** Tisch-Modus öffnen (AP-11). */
   onTable(): void;
+  /** Spieleabend des Turniers öffnen (Phase 6, AP-6). */
+  onNight(id: string): void;
 }
 
 /** Ein Turnier vorbereiten und spielen (UC-03 bis UC-17); der Ablauf ab Runde 1 steckt in TournamentPlay. */
-export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable }: Props) {
+export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onNight }: Props) {
   const [t, setT] = useState<Tournament | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -182,6 +184,12 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable }: P
           {t.imported && <span className="badge">importiert</span>}
         </div>
       </header>
+
+      {t.game_night_id && (
+        <button className="btn ghost night-link" onClick={() => onNight(t.game_night_id!)}>
+          Spieleabend ansehen
+        </button>
+      )}
 
       {t.rules && t.rules.custom.length > 0 && (
         <p className="small" aria-label="Regeln dieses Turniers">

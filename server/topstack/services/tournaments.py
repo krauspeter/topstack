@@ -19,6 +19,7 @@ from topstack.config import settings
 from topstack.db.models import (
     PLAYER_KINDS,
     AppUser,
+    GameNight,
     Invitation,
     Membership,
     Player,
@@ -247,10 +248,12 @@ async def start(
     set_code: str,
     location: str | None,
     rules: dict[str, Any] | None = None,
+    held_on: date | None = None,
 ) -> Tournament:
     """UC-03: jedes Mitglied darf starten; nur ein offenes Turnier pro Gruppe.
 
-    Fehlt die Saison für heute, beginnt hier die nächste (ADR-0018). ``rules``: Matchformat,
+    ``held_on``: Tag des Spieleabends statt heute (Phase 6, AP-6).
+    Fehlt die Saison für den Tag, beginnt hier die nächste (ADR-0018). ``rules``: Matchformat,
     Zeitlimit, Startleben und Punkte für dieses Turnier (AP-3); gespeichert wird nur, was von
     den Gruppenregeln abweicht.
     """
@@ -260,8 +263,8 @@ async def start(
         raise Forbidden
     if await open_tournament(db, group_id) is not None:
         raise Conflict("In der Gruppe läuft schon ein Turnier.")
-    today = date.today()
-    season = await group_svc.ensure_season(db, a.group, today)
+    day = held_on or date.today()
+    season = await group_svc.ensure_season(db, a.group, day)
     overrides = {}
     if rules:
         group_rules = group_svc.rules_dict(await group_repo.get_rules(db, group_id))
@@ -272,7 +275,7 @@ async def start(
         season_id=season.id if season else None,
         set_code=set_code,
         started_by=player.id,
-        held_on=today,
+        held_on=day,
         location=location,
     )
     try:
@@ -484,11 +487,26 @@ async def purge(db: AsyncSession, tournament: Tournament) -> None:
             .where(TournamentEntry.tournament_id == tournament.id, Player.kind == "guest")
         )
     )
+    night_id = tournament.game_night_id
     await db.delete(tournament)  # Einträge, Runden, Matches, Gästelinks per CASCADE
     await db.flush()
     for guest in guests:
         await db.delete(guest)
     await db.flush()
+    await _drop_own_night(db, night_id)
+
+
+async def _drop_own_night(db: AsyncSession, night_id: uuid.UUID | None) -> None:
+    """Einen Spieleabend, den das Turnier selbst angelegt hat, mit ihm löschen (Phase 6, AP-6)."""
+    night = await db.get(GameNight, night_id) if night_id else None
+    if night is None or night.poll_id is not None:
+        return
+    others = await db.scalar(
+        select(func.count()).select_from(Tournament).where(Tournament.game_night_id == night.id)
+    )
+    if not others:
+        await db.delete(night)
+        await db.flush()
 
 
 def public_url(path: str) -> str:

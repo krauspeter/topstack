@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Poll, PollOption } from '../api/types';
-import { badge, changed, cycle, endFrom, fromInputs, gridRows, needsMyVote, toInputs, votedCount, when, yesCounts } from './poll';
+import type { GameNight, Poll, PollOption } from '../api/types';
+import { badge, changed, cycle, draftName, endFrom, fromInputs, gridRows, needsMyVote, nightTournament, takeover, toInputs, votedCount, when, yesCounts } from './poll';
 
 const at = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
 
@@ -109,5 +109,28 @@ describe('Übersicht', () => {
   it('wie viele abgestimmt haben', () => {
     const p = poll({ voters: [{ id: 'v', name: 'Anna', is_guest: false, is_me: false, answers: { a: 'yes' }, set_id: null }] });
     expect(votedCount(p)).toEqual({ voted: 1, total: 3 });
+  });
+});
+
+describe('Turnier vorbereiten (TC-193)', () => {
+  const night = (extra: Partial<GameNight>) => ({ yes: [], maybe: [], no: [], guests: [], tournaments: [], ...extra }) as unknown as GameNight;
+
+  it('Ja ist dabei, Vielleicht wird eingeladen, Gäste mit Vielleicht nicht', () => {
+    const n = night({ yes: ['Anna', 'Gustav'], maybe: ['Ben', 'Gerda'], guests: ['Gustav', 'Gerda'] });
+    expect(takeover(n)).toEqual({ accepted: ['Anna', 'Gustav'], invited: ['Ben'], left: ['Gerda'] });
+  });
+
+  it('Set wird zum erlaubten Namen', () => {
+    expect(draftName('MKM')).toBe('MKM');
+    expect(draftName('Mörder/Karlov (neu)')).toBe('MörderKarlov neu');
+    expect(draftName('Ein sehr langer Set-Vorschlag')).toBe('Ein sehr langer Set-');
+    expect(draftName(null)).toBe('');
+  });
+
+  it('offenes Turnier vor beendetem, abgebrochene zählen nicht', () => {
+    const t = (id: string, status: string) => ({ id, set_code: 'MKM', status }) as GameNight['tournaments'][number];
+    expect(nightTournament(night({ tournaments: [t('a', 'finished'), t('b', 'running')] }))?.id).toBe('b');
+    expect(nightTournament(night({ tournaments: [t('a', 'finished')] }))?.id).toBe('a');
+    expect(nightTournament(night({ tournaments: [t('a', 'cancelled')] }))).toBeNull();
   });
 });

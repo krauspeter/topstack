@@ -15,6 +15,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Tournament from a game night (Phase 6, AP-6): "Turnier vorbereiten" takes over
+  the set, everyone who said yes (guests as guests) and invites members who said
+  maybe, from the day before until the night ends; tournaments and game nights
+  link to each other, and a tournament started without a poll joins today's night
+  or creates its own (#234)
 - Calendar and reminders (Phase 6, AP-5): each game night as an .ics file (also
   for guests via the poll link and in the WhatsApp text), a personal calendar
   subscription with a secret, renewable link in the profile, a push at 18:00 the
@@ -45,6 +50,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Fixed
 
+- Game nights without an end time no longer count as over from their first
+  minute; they last four hours, as in the calendar (#234)
 - Profile: with several groups the award shelf looked doubled; each shelf now
   shows its group name, and a group without awards shows one short line (#226)
 

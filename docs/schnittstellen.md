@@ -168,6 +168,7 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | GET | `/public/polls/{code}` | Ohne Anmeldung: `{poll, member_poll_id, group_name}`. Mitglieder bekommen nur `member_poll_id`; Gäste die Umfrage ohne „wer fehlt noch“. Kopfzeile `X-Gast-Token` erkennt den Gast auf diesem Gerät |
 | PUT | `/public/polls/{code}/vote` | Gast stimmt ab (`{name, answers, set_id?}`); beim ersten Mal kommt `token` zurück, danach mit `X-Gast-Token` ohne Namen. Name schon vergeben (Gast oder Mitglied): `409` |
 | GET | `/u/{code}` (außerhalb von `/api/v1`) | HTML mit Open-Graph-Angaben für Link-Vorschauen (Titel, Termine, Frist, festes Bild, nie Namen von Abstimmenden), leitet nach `/umfrage/<code>` weiter |
+| POST | `/game-nights/{nid}/tournament` | Turnier aus dem Spieleabend (`{set_code, rules?}`): Ja ist dabei (auch Gäste), Mitglieder mit Vielleicht werden eingeladen; vom Vortag bis zum Ende des Abends, sonst `409`. `POST /groups/{gid}/tournaments` hängt sich an den Abend von heute oder legt einen an; `TournamentOut.game_night_id`, `GameNightOut.tournaments`, `can_prepare`, `guests` (AP-6) |
 | GET | `/game-nights/{nid}/ics` | Spieleabend als .ics (RFC 5545, UTC, feste UID, `SEQUENCE` zählt Änderungen, abgesagt = `STATUS:CANCELLED`) (AP-5) |
 | GET | `/public/polls/{code}/termin.ics` | Festgelegter Termin als .ics für alle mit dem Umfrage-Link; `404`, solange nichts festgelegt ist |
 | GET | `/me/calendar` | Abo-Kalender: `{active, created_at}` |
