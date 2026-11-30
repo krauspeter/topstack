@@ -1,6 +1,6 @@
 # Phase 6 – Terminumfrage & Ausgaben (v1.2)
 
-Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T21 (Abschnitt 6)
+Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T25 (Abschnitt 6)
 
 Phase 6 bringt die Planung eines Spieleabends in die App: Termine vorschlagen, abstimmen, festlegen, in den Kalender übernehmen, rechtzeitig erinnern und daraus direkt ein Turnier vorbereiten. Danach teilen die Spieler die Ausgaben des Abends: Booster, Essen, Trinken. Nebenbei bekommt die App die untere Tab-Leiste aus ADR-0020.
 
@@ -150,11 +150,13 @@ Umgesetzt in #234 (30.11.2026), Migration 0016 (`tournament.game_night_id`). Vor
 
 ### AP-8 · Ausgaben: Server (ca. 6 h) · Branch `feat/p6-expenses-server`
 
-- [ ] Migration: `expense` (Spieleabend, bezahlt von, Art Booster/Essen/Trinken/Sonstiges, Betrag in Cent, Notiz), `expense_share` (wer mitzahlt), `settlement` (Überweisung abgehakt)
-- [ ] Fachlogik (`domain/expenses.py`): Booster gleich auf alle Teilnehmer des Abends, übrige auf ausgewählte; Cent-genau, Rest geht reihum; Salden je Abend und Vorschlag mit möglichst wenigen Überweisungen (T7)
-- [ ] PayPal.me-Name im Profil (optional, T8)
-- [ ] API: Posten anlegen, ändern, löschen (Ersteller oder Admin), Übersicht, Überweisung abhaken (Empfänger oder Zahler)
-- [ ] Tests: Rundung, wenige Überweisungen, Rechte
+- [x] Migration: `expense` (Spieleabend, bezahlt von, Art Booster/Essen/Trinken/Sonstiges, Betrag in Cent, Notiz), `expense_share` (wer mitzahlt), `settlement` (Überweisung abgehakt)
+- [x] Fachlogik (`domain/expenses.py`): Booster gleich auf alle Teilnehmer des Abends, übrige auf ausgewählte; Cent-genau, Rest geht reihum; Salden je Abend und Vorschlag mit möglichst wenigen Überweisungen (T7)
+- [x] PayPal.me-Name im Profil (optional, T8)
+- [x] API: Posten anlegen, ändern, löschen (Ersteller oder Admin), Übersicht, Überweisung abhaken (Empfänger oder Zahler)
+- [x] Tests: Rundung, wenige Überweisungen, Rechte
+
+Umgesetzt in #239 (30.11.2026), Migration 0017, Entscheidungen T22 bis T25. `expense_person` steht für eine Person am Abend, weil Turnier-Gäste mit dem Turnier verschwinden, ihre Ausgaben aber bleiben sollen. Ein selbst angelegter Abend mit Ausgaben bleibt, auch wenn sein Turnier gelöscht wird.
 
 ### AP-9 · Ausgaben: App (ca. 6 h) · Branch `feat/p6-expenses-app`
 
@@ -228,6 +230,10 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T19 | Turnier ohne Umfrage (AP-6) | Hängt sich an den Spieleabend von heute, sonst entsteht einer; ein selbst angelegter Abend verschwindet mit dem gelöschten Turnier (Vorgabe von Claude, 30.11.2026) |
 | T20 | Mehrere Gruppen | „Termine“ zeigt alle eigenen Gruppen gemeinsam nach Datum, ab zwei Gruppen mit Gruppenname und Filter (Entwurf A); Gruppenwahl beim Anlegen, Gruppenname in Detailansicht, Push und Teilen-Text, Punkt am Reiter über alle Gruppen (Peter, 30.11.2026, #237) |
 | T21 | Test vor v1.2.0 | Kein Durchlauf auf Beta; Peter testet mit den Mitspielern in der Produktion, Release am 30.11.2026 um 19 Uhr (Peter, 30.11.2026) |
+| T22 | Aufteilung (AP-8) | Wie bei Splitwise: Jeder trägt Posten selbst ein und stellt ein, wie viel wer zahlt: gleich, feste Beträge, Anteile oder Prozent, bei allen Arten (Peter, 30.11.2026). Vorausgewählt sind die Teilnehmer des Turniers, sonst die Zusagen |
+| T23 | Wer trägt ein (AP-8) | Jedes Mitglied; der Zahler ist wählbar, auch ein Gast. Ändern und löschen: wer eingetragen oder bezahlt hat, und Admins; Zuschauer sehen keine Ausgaben (Peter, 30.11.2026) |
+| T24 | Abhaken (AP-8) | Zahler oder Empfänger, mit Rückgängig; ist jemand ohne Konto beteiligt, auch der Ersteller des Abends und Admins (Peter, 30.11.2026). Abgehaktes zählt als Zahlung, spätere Änderungen rechnen nur den Rest neu |
+| T25 | Push zu Ausgaben (AP-8) | Einmal am Tag nach dem Abend ab 12 Uhr an alle mit offenem Betrag, und ein Hinweis beim Abhaken (Peter, 30.11.2026); wird später eingetragen, wartet die Erinnerung eine Stunde Ruhe ab |
 
 ---
 

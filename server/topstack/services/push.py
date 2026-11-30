@@ -52,6 +52,8 @@ EVENTS: dict[str, str] = {
     "attendance": "Zu- und Absagen für deine Spieleabende",
     "night_reminder": "Erinnerung am Vortag eines Spieleabends",
     "vote_reminder": "Erinnerung zum Abstimmen",
+    "expense_reminder": "Offene Beträge am Tag nach dem Spieleabend",
+    "expense_settled": "Jemand hat eine Überweisung abgehakt",
 }
 
 TTL_S = 6 * 3600  # Nachrichten, die nach 6 Stunden noch nicht zugestellt sind, verfallen

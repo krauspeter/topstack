@@ -54,3 +54,22 @@ def next_vote_reminder(created_at: datetime, last: datetime | None) -> datetime:
 
 def vote_due(created_at: datetime, last: datetime | None, now: datetime) -> bool:
     return next_vote_reminder(created_at, last) <= now
+
+
+EXPENSE_HOUR = 12
+EXPENSE_QUIET = timedelta(hours=1)
+EXPENSE_DAYS = 7
+
+
+def expenses_due(starts_at: datetime, last_change: datetime | None, now: datetime) -> bool:
+    """Offene Beträge (T25): ab 12 Uhr am Tag nach dem Abend, einmal.
+
+    Wird erst später eingetragen, wartet die Erinnerung, bis eine Stunde lang nichts mehr
+    dazukam; nachts ruht sie, und nach einer Woche entfällt sie.
+    """
+    if last_change is None or now < last_change + EXPENSE_QUIET:
+        return False
+    day = local(starts_at).date()
+    first = _berlin(day + timedelta(days=1), EXPENSE_HOUR)
+    last = _berlin(day + timedelta(days=1 + EXPENSE_DAYS), EXPENSE_HOUR)
+    return first <= now < last and out_of_quiet(now) == now

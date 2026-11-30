@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from topstack.db.models import (
     Award,
+    ExpensePerson,
     Game,
     GameEvent,
     Match,
@@ -24,6 +25,7 @@ from topstack.db.models import (
     TournamentCancelVote,
     TournamentEntry,
 )
+from topstack.services import expenses
 
 WITHOUT_ACCOUNT = ("guest", "reserved", "former")
 
@@ -50,6 +52,7 @@ def _player_columns() -> list[Column]:
         (Game.__table__, ("starting_player_id", "winner_player_id")),
         (GameEvent.__table__, ("player_id",)),
         (Award.__table__, ("player_id",)),
+        (ExpensePerson.__table__, ("player_id",)),
     ]
     return [table.c[name] for table, names in tables for name in names]
 
@@ -109,6 +112,7 @@ async def merge(db: AsyncSession, p: MergePlan) -> None:
     await db.execute(
         update(TournamentEntry).where(TournamentEntry.player_id == src).values(player_id=dst)
     )
+    await expenses.forget_player(db, p.source, p.target)
     for col in _player_columns():
         await db.execute(update(col.table).where(col == src).values({col.name: dst}))
     # Ein Gast oder Ehemaliger, der in einem Vorgemerkten aufgeht, macht diesen nicht zum Gast

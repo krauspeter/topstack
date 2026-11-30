@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from topstack.db.models import GameNight, Poll, PollVote, PollVoter
 from topstack.domain import poll as poll_rules
 from topstack.domain import reminders as rules
-from topstack.services import polls
+from topstack.services import expenses, polls
 from topstack.services.groups import now
 from topstack.services.push import Message
 
@@ -32,6 +32,7 @@ LOOP_SECONDS = 300
 class Sent:
     nights: int = 0
     polls: int = 0
+    expenses: int = 0
 
 
 async def reminder_loop() -> None:
@@ -42,8 +43,13 @@ async def reminder_loop() -> None:
             async with get_sessionmaker()() as db:
                 sent = await run(db)
                 await db.commit()
-            if sent.nights or sent.polls:
-                log.info("Erinnerungen: %s Abende, %s Umfragen", sent.nights, sent.polls)
+            if sent.nights or sent.polls or sent.expenses:
+                log.info(
+                    "Erinnerungen: %s Abende, %s Umfragen, %s Abrechnungen",
+                    sent.nights,
+                    sent.polls,
+                    sent.expenses,
+                )
         except Exception:  # Datenbank kurz weg o. Ä.: beim nächsten Durchlauf
             log.exception("Erinnerungen nicht verschickt")
         await asyncio.sleep(LOOP_SECONDS)
@@ -79,6 +85,21 @@ async def run(db: AsyncSession, *, at: datetime | None = None) -> Sent:
         if rules.vote_due(poll.created_at, poll.last_reminder_at, at):
             await _remind_vote(db, poll, at)
             sent.polls += 1
+    settled = await db.scalars(
+        select(GameNight)
+        .where(
+            GameNight.expenses_reminded_at.is_(None),
+            GameNight.starts_at < at,
+            GameNight.starts_at > at - timedelta(days=rules.EXPENSE_DAYS + 2),
+        )
+        .with_for_update(skip_locked=True)
+    )
+    for night in list(settled):
+        changed = await expenses.last_change(db, night)
+        if rules.expenses_due(night.starts_at, changed, at) and await expenses.remind(
+            db, night, at
+        ):
+            sent.expenses += 1
     await db.flush()
     return sent
 

@@ -12,6 +12,7 @@ from topstack import __version__
 from topstack.api import (
     auth,
     calendar,
+    expenses,
     feedback,
     groups,
     imports,
@@ -121,6 +122,7 @@ api.include_router(tournaments.router)
 api.include_router(spectator.router)
 api.include_router(polls.router)
 api.include_router(calendar.router)
+api.include_router(expenses.router)
 api.include_router(push.router)
 api.include_router(leaderboard.router)
 api.include_router(feedback.router)

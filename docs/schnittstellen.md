@@ -181,6 +181,20 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 
 Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin; ohne Ja oder Vielleicht kein Vorschlag. Push geht an alle Mitglieder mit Spielrecht außer dem Auslöser. Wer in mehreren Gruppen ist, sieht den Gruppennamen vor dem Text.
 
+### Ausgaben (Phase 6, AP-8)
+
+Personen heißen `p:<Spieler-ID>` oder `g:<Gastname>`; ein neuer Gast entsteht durch seinen Namen. Alle Beträge in Cent. Jede Änderung liefert die ganze Übersicht zurück. Zuschauer der Gruppe bekommen `403`.
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| GET | `/game-nights/{nid}/expenses` | Übersicht: `people` (mit `attending` für die Vorauswahl und `balance_cents`), `expenses`, `transfers` (wer wem wie viel, möglichst wenige, mit `paypal_url`), `settlements`, `total_cents` |
+| POST | `/game-nights/{nid}/expenses` | Posten eintragen: `{payer, kind, amount_cents, note?, split, shares: [{person, value?}]}`; `kind` = `booster`, `food`, `drinks`, `other`; `split` = `equal` (ohne `value`), `exact` (Cent, Summe = Betrag), `shares` (Anteile), `percent` (Hundertstel Prozent, Summe 10000) |
+| PUT, DELETE | `/expenses/{eid}` | Ändern oder löschen: wer eingetragen oder bezahlt hat, und Admins |
+| POST | `/game-nights/{nid}/settlements` | Vorgeschlagene Überweisung abhaken (`{from_person, to_person, amount_cents}`); `409`, wenn sich der Vorschlag geändert hat |
+| DELETE | `/settlements/{sid}` | Abhaken zurücknehmen |
+
+`PATCH /me` nimmt `paypal_name` (Name, `@Name` oder Link; leer entfernt ihn). Rest beim Teilen geht Cent für Cent reihum (`domain/expenses.py`, T7). Erinnerung: einmal am Tag nach dem Abend ab 12 Uhr (`game_night.expenses_reminded_at`).
+
 ### Push
 
 | Methode | Pfad | Zweck |
@@ -189,7 +203,7 @@ Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleic
 | POST | `/push/subscriptions` | Abo speichern, Format wie `PushSubscription.toJSON()`; gleicher Endpunkt = kein zweites Abo |
 | DELETE | `/push/subscriptions?endpoint=` | Abo dieses Geräts löschen |
 | GET | `/me/notifications` | Anzahl Geräte mit Abo und alle Ereignisse mit `enabled` |
-| PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested`, `poll_new`, `night_fixed`, `night_changed`, `attendance`, `night_reminder`, `vote_reminder` |
+| PUT | `/me/notifications/{event}` | Ereignis ein-/ausschalten (`{enabled}`): `your_turn`, `new_round`, `tournament_end`, `invitation`, `result_corrected`, `cancel_requested`, `poll_new`, `night_fixed`, `night_changed`, `attendance`, `night_reminder`, `vote_reminder`, `expense_reminder`, `expense_settled` |
 | POST | `/push/test` | Testnachricht an alle eigenen Geräte; `503`, wenn VAPID fehlt |
 
 Wer etwas selbst auslöst, bekommt dazu keine Nachricht. Bei einer neuen Runde bekommt jeder Spieler mit Match „Du bist dran“ (mit Gegner), wer Pause hat „Neue Runde“. Abgelaufene Abos (404/410 vom Push-Dienst) werden beim Senden gelöscht. **Ruhe im Match (AP-13, 28.11.2026):** Läuft das eigene Match (Runde gestartet, Ergebnis offen), wartet jede Nachricht außer „Du bist dran“, „Neue Runde“ und „Abbruch beantragt“ in `held_push`. Nach dem Ergebnis, dem Turnierende oder dem Abbruch kommt alles als eine Nachricht „Während deines Matches: …“ (Tag `held`); was älter als 6 Stunden ist, verfällt.

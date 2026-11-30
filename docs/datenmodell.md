@@ -41,6 +41,7 @@ erDiagram
 | Terminumfrage | `poll`, `poll_option`, `poll_voter`, `poll_vote` | Seit v1.2 (ADR-0023): Umfrage einer Gruppe mit bis zu 10 Terminen (Beginn, Ende, Ort), Frist und Notiz. Abstimmende sind Konten oder Gäste mit Namen (`poll_voter`), je Termin Ja, Vielleicht oder Nein. |
 | Set-Frage | `poll_set`, `poll_set_vote` | Freie Set-Vorschläge einer Umfrage und eine Stimme je Abstimmendem. |
 | Spieleabend | `game_night` | Festgelegter Termin einer Gruppe mit Ort, Set und Status (geplant, abgesagt). Zu- und Absagen sind die Stimmen auf dem gewählten Termin der Umfrage. Turniere hängen am Abend (`tournament.game_night_id`); ohne Umfrage legt das Turnier ihn selbst an. |
+| Ausgaben | `expense`, `expense_share`, `expense_person`, `settlement` | Posten eines Spieleabends in Cent mit Aufteilung je Person; eine Person ist ein Spieler der Gruppe oder ein Gast mit Namen. Abgehakte Überweisungen (`settlement`) zählen als Zahlung. |
 
 ## Änderungen gegenüber dem Entwurf aus Phase 0
 

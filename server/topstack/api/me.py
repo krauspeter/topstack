@@ -10,6 +10,7 @@ from topstack.api.deps import CurrentUser, Db
 from topstack.api.problems import problem
 from topstack.api.schemas import AvatarBody, GroupMembership, Me, MePatch
 from topstack.db.models import AppUser, Membership, PasskeyCredential, Player, PlayGroup
+from topstack.domain import expenses
 from topstack.services import avatars, feedback
 
 router = APIRouter(tags=["Profil"])
@@ -46,6 +47,7 @@ async def build_me(db: AsyncSession, user: AppUser) -> Me:
         locale=user.locale,
         has_passkey=bool(passkeys),
         avatar=avatars.of_user(user),
+        paypal_name=user.paypal_name,
         groups=[
             GroupMembership(
                 id=gid, name=name, role=role, player_id=pid, archived=archived, has_image=has_image
@@ -72,6 +74,11 @@ async def patch_me(body: MePatch, user: CurrentUser, db: Db) -> Me:
         )
     if body.favorite_colors is not None:
         user.favorite_colors = body.favorite_colors
+    if body.paypal_name is not None:
+        try:
+            user.paypal_name = expenses.paypal_name(body.paypal_name)
+        except expenses.Invalid as exc:
+            raise problem(422, str(exc)) from None
     await db.commit()
     return await build_me(db, user)
 

@@ -35,6 +35,7 @@ CREATE TABLE app_user (
     avatar_updated_at  timestamptz,
     calendar_token_hash bytea UNIQUE,       -- geheimer Abo-Kalender, nur gehasht (AP-5, Phase 6)
     calendar_created_at timestamptz,
+    paypal_name         text,               -- PayPal.me-Name, freiwillig (AP-8, Phase 6)
     CONSTRAINT app_user_avatar_image_check CHECK ((avatar_image IS NULL) = (avatar_image_type IS NULL))
 );
 
@@ -411,7 +412,8 @@ CREATE TABLE game_night (
     created_by  uuid REFERENCES app_user(id) ON DELETE SET NULL,
     created_at  timestamptz NOT NULL DEFAULT now(),
     reminded_at timestamptz,                 -- Erinnerung am Vortag (AP-5)
-    sequence    integer NOT NULL DEFAULT 0   -- Änderungen für Kalender (RFC 5545, AP-5)
+    sequence    integer NOT NULL DEFAULT 0,  -- Änderungen für Kalender (RFC 5545, AP-5)
+    expenses_reminded_at timestamptz         -- Erinnerung an offene Beträge (AP-8)
 );
 CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_at);
 
@@ -419,6 +421,52 @@ CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_a
 ALTER TABLE tournament
     ADD COLUMN game_night_id uuid REFERENCES game_night(id) ON DELETE SET NULL;
 CREATE INDEX tournament_game_night_id_idx ON tournament (game_night_id);
+
+-- Ausgaben (AP-8): Person am Abend ist ein Spieler der Gruppe oder ein Gast mit Namen
+CREATE TABLE expense_person (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    game_night_id uuid NOT NULL REFERENCES game_night(id) ON DELETE CASCADE,
+    player_id     uuid REFERENCES player(id) ON DELETE SET NULL,
+    guest_name    text,
+    UNIQUE (game_night_id, player_id)
+);
+CREATE UNIQUE INDEX expense_person_guest_idx
+    ON expense_person (game_night_id, lower(guest_name)) WHERE guest_name IS NOT NULL;
+
+CREATE TABLE expense (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    game_night_id uuid NOT NULL REFERENCES game_night(id) ON DELETE CASCADE,
+    payer_id      uuid NOT NULL REFERENCES expense_person(id) ON DELETE CASCADE,
+    kind          text NOT NULL CHECK (kind IN ('booster', 'food', 'drinks', 'other')),
+    amount_cents  integer NOT NULL CHECK (amount_cents > 0),
+    note          text,
+    split         text NOT NULL CHECK (split IN ('equal', 'exact', 'shares', 'percent')),
+    position      integer NOT NULL DEFAULT 0,   -- Reihenfolge, auch für den Rest reihum (T7)
+    created_by    uuid REFERENCES app_user(id) ON DELETE SET NULL,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX expense_game_night_id_idx ON expense (game_night_id);
+
+CREATE TABLE expense_share (
+    expense_id   uuid NOT NULL REFERENCES expense(id) ON DELETE CASCADE,
+    person_id    uuid NOT NULL REFERENCES expense_person(id) ON DELETE CASCADE,
+    value        integer,                       -- Eingabe: Cent, Anteile oder Hundertstel Prozent
+    amount_cents integer NOT NULL CHECK (amount_cents >= 0),
+    PRIMARY KEY (expense_id, person_id)
+);
+
+CREATE TABLE settlement (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    game_night_id uuid NOT NULL REFERENCES game_night(id) ON DELETE CASCADE,
+    from_id       uuid NOT NULL REFERENCES expense_person(id) ON DELETE CASCADE,
+    to_id         uuid NOT NULL REFERENCES expense_person(id) ON DELETE CASCADE,
+    amount_cents  integer NOT NULL CHECK (amount_cents > 0),
+    marked_by     uuid REFERENCES app_user(id) ON DELETE SET NULL,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    CHECK (from_id <> to_id)
+);
+CREATE INDEX settlement_game_night_id_idx ON settlement (game_night_id);
 
 -- ---------------------------------------------------------------------------
 -- Phase 4: Feedback aus der App (AP-5). Wird als GitHub-Issue weitergegeben;

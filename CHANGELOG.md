@@ -13,6 +13,15 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Added
+
+- Expenses of a game night on the server (Phase 6, AP-8): members enter items and
+  split them equally, by exact amounts, shares or percent among members and
+  guests, to the cent; balances and a proposal with as few transfers as possible,
+  which payer or receiver tick off (undoable), with an optional PayPal.me link;
+  one reminder on the day after the night and a push when a transfer is ticked
+  off. The screens follow with AP-9 (#239)
+
 ## [1.2.0] - 2026-11-30
 
 ### Added
