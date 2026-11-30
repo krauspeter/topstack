@@ -415,6 +415,11 @@ CREATE TABLE game_night (
 );
 CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_at);
 
+-- Turnier am Spieleabend (AP-6); ältere und importierte Turniere haben keinen
+ALTER TABLE tournament
+    ADD COLUMN game_night_id uuid REFERENCES game_night(id) ON DELETE SET NULL;
+CREATE INDEX tournament_game_night_id_idx ON tournament (game_night_id);
+
 -- ---------------------------------------------------------------------------
 -- Phase 4: Feedback aus der App (AP-5). Wird als GitHub-Issue weitergegeben;
 -- bleibt hier, bis GitHub die Übergabe bestätigt (sent_at, issue_number).

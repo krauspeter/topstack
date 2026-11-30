@@ -3,7 +3,7 @@
  * und was sich gegenüber dem gespeicherten Stand geändert hat. Ohne React, damit testbar.
  * Den Vorschlag der App berechnet der Server (`domain/poll.py`).
  */
-import type { Poll, PollAnswer } from '../api/types';
+import type { GameNight, Poll, PollAnswer } from '../api/types';
 
 export const MAX_OPTIONS = 10;
 export const MIN_YES = 4;
@@ -132,4 +132,28 @@ export function badge(poll: Poll): { text: string; hot: boolean } {
 export function votedCount(poll: Poll): { voted: number; total: number } {
   const voted = poll.voters.filter((v) => Object.keys(v.answers).length > 0).length;
   return { voted, total: voted + poll.missing.length };
+}
+
+/** Wer beim „Turnier vorbereiten“ (AP-6) mitkommt; genauso entscheidet der Server (`services/nights.py`). */
+export function takeover(night: GameNight): { accepted: string[]; invited: string[]; left: string[] } {
+  const guests = new Set(night.guests);
+  return {
+    accepted: night.yes,
+    invited: night.maybe.filter((n) => !guests.has(n)),
+    left: night.maybe.filter((n) => guests.has(n)),
+  };
+}
+
+/** Set-Vorschlag als Name des Drafts: nur erlaubte Zeichen, höchstens 20. */
+export function draftName(set: string | null): string {
+  return (set ?? '')
+    .replace(/[^\p{L}\p{N}_ .,'&:+-]/gu, '')
+    .slice(0, 20)
+    .trim();
+}
+
+/** Das Turnier des Abends, das gerade zählt: offen vor beendet, abgebrochene nie. */
+export function nightTournament(night: GameNight): GameNight['tournaments'][number] | null {
+  const valid = night.tournaments.filter((t) => t.status !== 'cancelled');
+  return valid.find((t) => t.status !== 'finished') ?? valid[valid.length - 1] ?? null;
 }

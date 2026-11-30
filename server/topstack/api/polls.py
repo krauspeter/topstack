@@ -18,6 +18,7 @@ from topstack.api.schemas import (
     GameNightPatch,
     GuestVoteBody,
     GuestVoteOut,
+    NightTournament,
     PollCreate,
     PollFix,
     PollOptionIn,
@@ -34,7 +35,7 @@ from topstack.api.schemas import (
 from topstack.config import settings
 from topstack.db.models import AppUser, PlayGroup
 from topstack.domain.poll import Answer
-from topstack.services import auth, groups
+from topstack.services import auth, groups, nights
 from topstack.services import polls as svc
 
 router = APIRouter(tags=["Termine"])
@@ -106,7 +107,7 @@ def _poll_out(v: svc.PollView) -> PollOut:
     )
 
 
-def _night_out(v: svc.NightView) -> GameNightOut:
+async def _night_out(db: Db, v: svc.NightView) -> GameNightOut:
     n = v.night
     return GameNightOut(
         id=n.id,
@@ -124,6 +125,12 @@ def _night_out(v: svc.NightView) -> GameNightOut:
         maybe=v.maybe,
         no=v.no,
         my_answer=v.my_answer,  # type: ignore[arg-type]
+        guests=v.guests,
+        can_prepare=v.can_prepare,
+        tournaments=[
+            NightTournament(id=t.id, set_code=t.set_code, status=t.status)
+            for t in await nights.of_night(db, n)
+        ],
     )
 
 
@@ -219,7 +226,7 @@ async def fix(pid: uuid.UUID, body: PollFix, user: CurrentUser, db: Db) -> GameN
         poll, a = await svc.load_poll(db, pid, user)
         night = await svc.fix(db, a, poll, user, body.option_id, body.set_code)
     await db.commit()
-    return _night_out(await svc.night_view(db, a, night, user))
+    return await _night_out(db, await svc.night_view(db, a, night, user))
 
 
 @router.delete("/polls/{pid}", status_code=status.HTTP_204_NO_CONTENT)
@@ -240,12 +247,12 @@ async def list_nights(gid: uuid.UUID, user: CurrentUser, db: Db) -> list[GameNig
     """Kommende Abende zuerst (früheste oben), danach vergangene und abgesagte."""
     async with errors("Gruppe"):
         a = await groups.access(db, gid, user)
-        return [_night_out(v) for v in await svc.nights_of_group(db, a, user)]
+        return [await _night_out(db, v) for v in await svc.nights_of_group(db, a, user)]
 
 
 async def _night(db: Db, nid: uuid.UUID, user: CurrentUser) -> GameNightOut:
     night, a = await svc.load_night(db, nid, user)
-    return _night_out(await svc.night_view(db, a, night, user))
+    return await _night_out(db, await svc.night_view(db, a, night, user))
 
 
 @router.get("/game-nights/{nid}")

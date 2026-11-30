@@ -40,7 +40,7 @@ erDiagram
 | Ereignis | `game_event` | Unveränderliche Änderung: Lebenspunkte, W20, Rückgängig, Spielende. |
 | Terminumfrage | `poll`, `poll_option`, `poll_voter`, `poll_vote` | Seit v1.2 (ADR-0023): Umfrage einer Gruppe mit bis zu 10 Terminen (Beginn, Ende, Ort), Frist und Notiz. Abstimmende sind Konten oder Gäste mit Namen (`poll_voter`), je Termin Ja, Vielleicht oder Nein. |
 | Set-Frage | `poll_set`, `poll_set_vote` | Freie Set-Vorschläge einer Umfrage und eine Stimme je Abstimmendem. |
-| Spieleabend | `game_night` | Festgelegter Termin einer Gruppe mit Ort, Set und Status (geplant, abgesagt). Zu- und Absagen sind die Stimmen auf dem gewählten Termin der Umfrage. |
+| Spieleabend | `game_night` | Festgelegter Termin einer Gruppe mit Ort, Set und Status (geplant, abgesagt). Zu- und Absagen sind die Stimmen auf dem gewählten Termin der Umfrage. Turniere hängen am Abend (`tournament.game_night_id`); ohne Umfrage legt das Turnier ihn selbst an. |
 
 ## Änderungen gegenüber dem Entwurf aus Phase 0
 

@@ -89,6 +89,7 @@ def _public(out: TournamentOut) -> TournamentOut:
     return out.model_copy(
         update={
             "actions": [],
+            "game_night_id": None,
             "my_player_id": None,
             "suggestion": None,
             "cancel_vote": None,

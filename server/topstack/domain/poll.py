@@ -9,7 +9,7 @@ gewinnt das Set mit den meisten Stimmen, bei Gleichstand das zuerst vorgeschlage
 from collections import Counter
 from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 
 from topstack.domain.spectator import berlin_offset
@@ -94,3 +94,29 @@ def when(at: datetime) -> str:
     """Termin für Push und Teilen-Text in deutscher Zeit: „Sa 27.12. · 19:00“."""
     local = at.astimezone(UTC) + berlin_offset(at)
     return f"{WEEKDAYS[local.weekday()]} {local:%d.%m.} · {local:%H:%M}"
+
+
+# Ein Abend ohne Ende gilt vier Stunden lang, auch im Kalender (``domain/calendar.py``)
+DEFAULT_LENGTH = timedelta(hours=4)
+
+
+def ends(starts_at: datetime, ends_at: datetime | None) -> datetime:
+    return ends_at or starts_at + DEFAULT_LENGTH
+
+
+def _day(at: datetime) -> int:
+    """Tag in deutscher Zeit als fortlaufende Zahl."""
+    return (at.astimezone(UTC) + berlin_offset(at)).toordinal()
+
+
+def night_is_on(starts_at: datetime, ends_at: datetime | None, now: datetime) -> bool:
+    """Ist der Abend heute oder läuft er noch (nach Mitternacht)?"""
+    return _day(starts_at) == _day(now) or starts_at <= now < ends(starts_at, ends_at)
+
+
+def can_prepare(starts_at: datetime, ends_at: datetime | None, now: datetime) -> bool:
+    """Turnier vorbereiten: vom Vortag bis zum Ende des Abends (AP-6).
+
+    Früher nicht, weil eine Gruppe nur ein offenes Turnier haben kann.
+    """
+    return night_is_on(starts_at, ends_at, now) or _day(starts_at) - _day(now) == 1

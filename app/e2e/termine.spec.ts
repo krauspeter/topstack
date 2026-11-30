@@ -17,6 +17,8 @@ async function fakeServer(page: Page) {
     night: null as null | Record<string, unknown>,
     attendance: null as Answer | null,
     puts: [] as unknown[],
+    canPrepare: false,
+    tournaments: [] as { id: string; set_code: string; status: string }[],
   };
   const options = () => (state.poll!.options as { id: string; starts_at: string }[]).map((o) => {
     const all = [state.mine[o.id], ...Object.values(state.others).map((a) => a[o.id])].filter(Boolean);
@@ -58,6 +60,9 @@ async function fakeServer(page: Page) {
     maybe: [],
     no: state.attendance === 'no' ? ['Anna'] : [],
     my_answer: state.attendance ?? state.mine[state.night!.option as string] ?? null,
+    guests: ['Gustav'],
+    can_prepare: state.canPrepare,
+    tournaments: state.tournaments,
   });
 
   await page.route('**/api/v1/me', (route) =>
@@ -258,4 +263,35 @@ test('Kalender: Termin als .ics und Abo im Profil (TC-191)', async ({ page }) =>
   await expect(section.getByRole('link', { name: 'Im Kalender abonnieren' })).toHaveAttribute('href', 'webcal://topstack.win/api/v1/calendar/geheim.ics');
   await section.getByRole('button', { name: 'Abo beenden' }).click();
   await expect(section.getByRole('button', { name: 'Kalender abonnieren' })).toBeVisible();
+});
+
+test('Turnier aus dem Spieleabend vorbereiten (TC-193)', async ({ page }) => {
+  const state = await fakeServer(page);
+  state.poll = { id: 'p-1', title: 'Draftabend Januar', options: [{ id: 'o-1', starts_at: '2030-01-11T18:00:00Z' }] };
+  state.mine = { 'o-1': 'yes' };
+  state.night = { id: 'n-1', group_id: GROUP, poll_id: 'p-1', option: 'o-1', starts_at: '2030-01-11T18:00:00Z', ends_at: null, location: 'bei Ben', set_code: 'MKM', status: 'planned', created_by: 'Anna', can_manage: true, can_answer: true };
+  state.canPrepare = true;
+  const sent: unknown[] = [];
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.route(`**/api/v1/groups/${GROUP}`, (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404}' }));
+  await page.route('**/api/v1/game-nights/n-1/tournament', (route) => {
+    sent.push(route.request().postDataJSON());
+    state.tournaments = [{ id: 't-1', set_code: 'MKM', status: 'setup' }];
+    return json(route, { id: 't-1' }, 201);
+  });
+  await page.route('**/api/v1/tournaments/t-1', (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404,"detail":"Nicht gefunden."}' }));
+  await page.goto('/termine/abend/n-1');
+  await page.getByRole('button', { name: 'Turnier vorbereiten' }).click();
+  const form = page.getByRole('form', { name: 'Turnier vorbereiten' });
+  await expect(form.getByLabel(/Name des Drafts/)).toHaveValue('MKM');
+  await expect(form.getByText('Dabei: Ben, Anna')).toBeVisible();
+  await form.getByRole('button', { name: 'Turnier anlegen' }).click();
+  await expect(page).toHaveURL(/\/turnier\/t-1$/);
+  expect(sent).toEqual([{ set_code: 'MKM' }]);
+
+  // Danach führt der Abend zum Turnier, statt ein zweites anzubieten
+  await page.goto('/termine/abend/n-1');
+  await expect(page.getByRole('button', { name: 'Turnier vorbereiten' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Zum Turnier: MKM' }).click();
+  await expect(page).toHaveURL(/\/turnier\/t-1$/);
 });

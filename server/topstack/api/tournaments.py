@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 
 from topstack import live
 from topstack.api.deps import CurrentUser, Db
+from topstack.api.polls import errors as poll_errors
 from topstack.api.problems import problem
 from topstack.api.schemas import (
     AwardOut,
@@ -56,7 +57,7 @@ from topstack.domain.elo import START
 from topstack.domain.groups import InvalidRules
 from topstack.domain.h2h import pair
 from topstack.domain.tournament import Status, allowed_actions
-from topstack.services import avatars, awards, invitations, notify, rounds, tracker
+from topstack.services import avatars, awards, invitations, nights, notify, polls, rounds, tracker
 from topstack.services import elo as elo_svc
 from topstack.services import h2h as h2h_svc
 from topstack.services import tournaments as svc
@@ -166,6 +167,7 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
         held_on=t.held_on,
         location=t.location,
         started_by=t.started_by,
+        game_night_id=t.game_night_id,
         seating=Seating(**seating) if seating else None,
         entries=[
             EntryOut(
@@ -345,7 +347,25 @@ async def start_tournament(
         t = await svc.start(
             db, gid, user, set_code=body.set_code, location=body.location, rules=body.rules
         )
+        await nights.attach(db, t, user)  # Spieleabend von heute oder ein eigener (T5)
         return await reload(db, t.id, user)
+
+
+@router.post("/game-nights/{nid}/tournament", status_code=status.HTTP_201_CREATED)
+async def prepare_tournament(
+    nid: uuid.UUID, body: TournamentCreate, user: CurrentUser, db: Db
+) -> TournamentOut:
+    """Turnier aus dem Spieleabend: Zusagen sind dabei, Vielleicht wird eingeladen (AP-6)."""
+    async with poll_errors("Spieleabend"), errors():
+        night, a = await polls.load_night(db, nid, user)
+        t, invited = await nights.prepare(
+            db, a, night, user, set_code=body.set_code, overrides=body.rules
+        )
+        out = await reload(db, t.id, user)
+        if invited:
+            by = a.player.display_name if a.player else user.display_name
+            await notify.invited(db, t, invited, by)
+        return out
 
 
 @router.get("/groups/{gid}/tournaments")
