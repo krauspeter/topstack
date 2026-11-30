@@ -130,6 +130,7 @@ class AppUser(Base):
     # Abo-Kalender (Phase 6, AP-5): nur der Hash des geheimen Links
     calendar_token_hash: Mapped[bytes | None] = mapped_column(LargeBinary, unique=True)
     calendar_created_at: Mapped[datetime | None] = mapped_column(TZ)
+    paypal_name: Mapped[str | None] = mapped_column(Text)  # freiwillig (Phase 6, AP-8)
 
 
 class PasskeyCredential(Base):
@@ -692,6 +693,103 @@ class GameNight(Base):
     created_at: Mapped[datetime] = created_at()
     reminded_at: Mapped[datetime | None] = mapped_column(TZ)
     sequence: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    expenses_reminded_at: Mapped[datetime | None] = mapped_column(TZ)
+
+
+class ExpensePerson(Base):
+    """Person in den Ausgaben eines Abends: Spieler der Gruppe oder Gast mit Namen (AP-8)."""
+
+    __tablename__ = "expense_person"
+    __table_args__ = (
+        UniqueConstraint("game_night_id", "player_id"),
+        Index(
+            "expense_person_guest_idx",
+            "game_night_id",
+            text("lower(guest_name)"),
+            unique=True,
+            postgresql_where=text("guest_name IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    game_night_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("game_night.id", "CASCADE"), nullable=False
+    )
+    player_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("player.id", "SET NULL"))
+    guest_name: Mapped[str | None] = mapped_column(Text)
+
+
+class Expense(Base):
+    """Posten: wer wie viel bezahlt hat und wie es aufgeteilt wird (Phase 6, AP-8)."""
+
+    __tablename__ = "expense"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('booster', 'food', 'drinks', 'other')", name="expense_kind_check"
+        ),
+        CheckConstraint("amount_cents > 0", name="expense_amount_cents_check"),
+        CheckConstraint(
+            "split IN ('equal', 'exact', 'shares', 'percent')", name="expense_split_check"
+        ),
+        Index("expense_game_night_id_idx", "game_night_id"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    game_night_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("game_night.id", "CASCADE"), nullable=False
+    )
+    payer_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("expense_person.id", "CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
+    split: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "SET NULL"))
+    created_at: Mapped[datetime] = created_at()
+    updated_at: Mapped[datetime] = mapped_column(TZ, nullable=False, server_default=NOW)
+
+
+class ExpenseShare(Base):
+    __tablename__ = "expense_share"
+    __table_args__ = (
+        CheckConstraint("amount_cents >= 0", name="expense_share_amount_cents_check"),
+    )
+
+    expense_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("expense.id", "CASCADE"), primary_key=True
+    )
+    person_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("expense_person.id", "CASCADE"), primary_key=True
+    )
+    value: Mapped[int | None] = mapped_column(Integer)
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class Settlement(Base):
+    """Abgehakte Überweisung (Phase 6, AP-8)."""
+
+    __tablename__ = "settlement"
+    __table_args__ = (
+        CheckConstraint("amount_cents > 0", name="settlement_amount_cents_check"),
+        CheckConstraint("from_id <> to_id", name="settlement_check"),
+        Index("settlement_game_night_id_idx", "game_night_id"),
+    )
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    game_night_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("game_night.id", "CASCADE"), nullable=False
+    )
+    from_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("expense_person.id", "CASCADE"), nullable=False
+    )
+    to_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, fk("expense_person.id", "CASCADE"), nullable=False
+    )
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    marked_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("app_user.id", "SET NULL"))
+    created_at: Mapped[datetime] = created_at()
 
 
 # ---------------------------------------------------------------------------

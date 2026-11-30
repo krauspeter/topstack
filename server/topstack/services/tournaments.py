@@ -19,6 +19,7 @@ from topstack.config import settings
 from topstack.db.models import (
     PLAYER_KINDS,
     AppUser,
+    Expense,
     GameNight,
     Invitation,
     Membership,
@@ -504,7 +505,10 @@ async def _drop_own_night(db: AsyncSession, night_id: uuid.UUID | None) -> None:
     others = await db.scalar(
         select(func.count()).select_from(Tournament).where(Tournament.game_night_id == night.id)
     )
-    if not others:
+    spent = await db.scalar(
+        select(func.count()).select_from(Expense).where(Expense.game_night_id == night.id)
+    )
+    if not others and not spent:  # Ausgaben bleiben erhalten (AP-8)
         await db.delete(night)
         await db.flush()
 

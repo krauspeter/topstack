@@ -53,11 +53,13 @@ class Me(BaseModel):
     has_passkey: bool
     groups: list[GroupMembership]
     avatar: str | None = None  # „preset:<Wesen>“ oder Adresse des eigenen Bildes (AP-15)
+    paypal_name: str | None = None  # PayPal.me-Name (Phase 6, AP-8)
 
 
 class MePatch(BaseModel):
     display_name: DisplayName | None = None
     favorite_colors: str | None = Field(default=None, max_length=10)
+    paypal_name: str | None = Field(default=None, max_length=100)  # leer = entfernen (AP-8)
 
     @field_validator("display_name")
     @classmethod
@@ -855,3 +857,89 @@ class GuestVoteBody(BaseModel):
 class GuestVoteOut(BaseModel):
     token: str | None
     poll: PollOut
+
+
+# ---------------------------------------------------------------------------
+# Ausgaben (Phase 6, AP-8)
+# ---------------------------------------------------------------------------
+
+ExpenseKind = Literal["booster", "food", "drinks", "other"]
+ExpenseSplit = Literal["equal", "exact", "shares", "percent"]
+# „p:<Spieler-ID>“ oder „g:<Gastname>“
+PersonKey = Annotated[str, Field(min_length=3, max_length=100)]
+
+
+class ExpenseShareIn(BaseModel):
+    person: PersonKey
+    # equal: ohne Wert; exact: Cent; shares: Anteile; percent: Hundertstel Prozent
+    value: int | None = Field(default=None, ge=0, le=1_000_000)
+
+
+class ExpenseIn(BaseModel):
+    payer: PersonKey
+    kind: ExpenseKind
+    amount_cents: int = Field(gt=0, le=1_000_000)
+    note: str | None = Field(default=None, max_length=200)
+    split: ExpenseSplit = "equal"
+    shares: list[ExpenseShareIn] = Field(min_length=1, max_length=30)
+
+
+class ExpensePersonOut(BaseModel):
+    key: str
+    name: str
+    is_guest: bool
+    attending: bool  # vorausgewählt: Teilnehmer des Turniers, sonst Zusagen
+    balance_cents: int  # positiv bekommt Geld, negativ schuldet
+
+
+class ExpenseShareOut(BaseModel):
+    person: str
+    value: int | None
+    amount_cents: int
+
+
+class ExpenseOut(BaseModel):
+    id: uuid.UUID
+    payer: str
+    kind: ExpenseKind
+    amount_cents: int
+    note: str | None
+    split: ExpenseSplit
+    shares: list[ExpenseShareOut]
+    created_by: str | None
+    created_at: datetime
+    can_edit: bool
+
+
+class TransferOut(BaseModel):
+    from_person: str
+    to_person: str
+    amount_cents: int
+    can_settle: bool
+    paypal_url: str | None
+
+
+class SettlementIn(BaseModel):
+    from_person: PersonKey
+    to_person: PersonKey
+    amount_cents: int = Field(gt=0)
+
+
+class SettlementOut(BaseModel):
+    id: uuid.UUID
+    from_person: str
+    to_person: str
+    amount_cents: int
+    created_at: datetime
+    can_undo: bool
+
+
+class ExpensesOut(BaseModel):
+    game_night_id: uuid.UUID
+    me: str | None
+    can_add: bool
+    total_cents: int
+    people: list[ExpensePersonOut]
+    expenses: list[ExpenseOut]
+    transfers: list[TransferOut]
+    settlements: list[SettlementOut]
