@@ -1,6 +1,6 @@
 # Phase 6 – Terminumfrage & Ausgaben (v1.2)
 
-Stand: 29.11.2026 · Status: **geplant am 29.11.2026, Umsetzung ab sofort** (statt April 2027) · Entscheidungen T1 bis T12 (Abschnitt 6)
+Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T21 (Abschnitt 6)
 
 Phase 6 bringt die Planung eines Spieleabends in die App: Termine vorschlagen, abstimmen, festlegen, in den Kalender übernehmen, rechtzeitig erinnern und daraus direkt ein Turnier vorbereiten. Danach teilen die Spieler die Ausgaben des Abends: Booster, Essen, Trinken. Nebenbei bekommt die App die untere Tab-Leiste aus ADR-0020.
 
@@ -144,8 +144,9 @@ Umgesetzt in #234 (30.11.2026), Migration 0016 (`tournament.game_night_id`). Vor
 
 ### AP-7 · Release v1.2.0 (ca. 1 h)
 
-- [ ] `v1.2.0-rc.1` auf Beta (Release-PR #236, 30.11.2026), eine echte Umfrage für den nächsten Draftabend
-- [ ] „Was ist neu“, Release `v1.2.0`
+- [x] `v1.2.0-rc.1` auf Beta (Release-PR #236, 30.11.2026)
+- [x] „Was ist neu“, Release `v1.2.0` (Release-PR #238, für den 30.11.2026 um 19 Uhr geplant)
+- [ ] Eine echte Umfrage für den nächsten Draftabend, mit Gästen, WhatsApp-Vorschau, Abo-Kalender und Erinnerungen: in der Produktion mit den Mitspielern statt auf Beta (Entscheidung T21)
 
 ### AP-8 · Ausgaben: Server (ca. 6 h) · Branch `feat/p6-expenses-server`
 
@@ -226,6 +227,7 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T18 | Ab wann vorbereiten (AP-6) | Vom Vortag bis zum Ende des Abends, weil eine Gruppe nur ein offenes Turnier haben kann (Vorgabe von Claude, 30.11.2026) |
 | T19 | Turnier ohne Umfrage (AP-6) | Hängt sich an den Spieleabend von heute, sonst entsteht einer; ein selbst angelegter Abend verschwindet mit dem gelöschten Turnier (Vorgabe von Claude, 30.11.2026) |
 | T20 | Mehrere Gruppen | „Termine“ zeigt alle eigenen Gruppen gemeinsam nach Datum, ab zwei Gruppen mit Gruppenname und Filter (Entwurf A); Gruppenwahl beim Anlegen, Gruppenname in Detailansicht, Push und Teilen-Text, Punkt am Reiter über alle Gruppen (Peter, 30.11.2026, #237) |
+| T21 | Test vor v1.2.0 | Kein Durchlauf auf Beta; Peter testet mit den Mitspielern in der Produktion, Release am 30.11.2026 um 19 Uhr (Peter, 30.11.2026) |
 
 ---
 

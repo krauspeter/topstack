@@ -13,15 +13,7 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
-### Changed
-
-- "Termine" shows the game nights and polls of all your groups together, sorted
-  by date; with two or more groups each entry names its group and a filter
-  narrows the list. Starting a poll asks for the group, and the group name shows
-  in the detail screens, push messages and shared texts; the dot on the tab
-  checks all groups (#237)
-
-## [1.2.0-rc.1] - 2026-11-30
+## [1.2.0] - 2026-11-30
 
 ### Added
 
@@ -58,6 +50,14 @@ section into a release; a short German "Was ist neu" for the app lives in
   date creates a game night with attendance, moving and cancelling, plus four new
   push events (#230)
 
+### Changed
+
+- "Termine" shows the game nights and polls of all your groups together, sorted
+  by date; with two or more groups each entry names its group and a filter
+  narrows the list. Starting a poll asks for the group, and the group name shows
+  in the detail screens, push messages and shared texts; the dot on the tab
+  checks all groups (#237)
+
 ### Fixed
 
 - Date poll grid: your own boxes now sit centred under their dates, also on wide
@@ -66,6 +66,10 @@ section into a release; a short German "Was ist neu" for the app lives in
   minute; they last four hours, as in the calendar (#234)
 - Profile: with several groups the award shelf looked doubled; each shelf now
   shows its group name, and a group without awards shows one short line (#226)
+
+## [1.2.0-rc.1] - 2026-11-30
+
+Release candidate on beta; its changes are listed under 1.2.0.
 
 ## [1.1.1] - 2026-11-29
 
@@ -359,7 +363,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.2.0-rc.1...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/krauspeter/topstack/compare/v1.2.0-rc.1...v1.2.0
 [1.2.0-rc.1]: https://github.com/krauspeter/topstack/compare/v1.1.1...v1.2.0-rc.1
 [1.1.1]: https://github.com/krauspeter/topstack/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/krauspeter/topstack/compare/v1.1.0-rc.1...v1.1.0
