@@ -295,3 +295,22 @@ test('Turnier aus dem Spieleabend vorbereiten (TC-193)', async ({ page }) => {
   await page.getByRole('button', { name: 'Zum Turnier: MKM' }).click();
   await expect(page).toHaveURL(/\/turnier\/t-1$/);
 });
+
+for (const width of [390, 1280]) {
+  test(`Raster: eigene Kästchen stehen mittig unter dem Datum (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const state = await fakeServer(page);
+    state.others = { Ben: { 'o-1': 'yes', 'o-2': 'no', 'o-3': 'maybe' }, Chris: {} };
+    state.mine = { 'o-1': 'maybe', 'o-2': 'maybe', 'o-3': 'maybe' };
+    state.poll = { id: 'p-1', title: 'Draft', options: ['2030-01-04', '2030-01-11', '2030-01-18'].map((d, i) => ({ id: `o-${i + 1}`, starts_at: `${d}T18:00:00Z` })) };
+    await page.goto('/termine/umfrage/p-1');
+    const grid = page.getByRole('region', { name: 'Abstimmung' });
+    await expect(grid.locator('.cell-btn')).toHaveCount(3);
+    const offsets = await grid.evaluate((el) => {
+      const mid = (e: Element) => e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2;
+      const heads = [...el.querySelectorAll('thead th')].slice(1).map(mid);
+      return [...el.querySelectorAll('tbody tr')].flatMap((tr) => [...tr.querySelectorAll('td')].map((td, i) => Math.abs(mid(td.querySelector('.cell') ?? td) - heads[i])));
+    });
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
+  });
+}

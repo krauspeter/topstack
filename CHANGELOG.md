@@ -50,6 +50,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Fixed
 
+- Date poll grid: your own boxes now sit centred under their dates, also on wide
+  screens (#235)
 - Game nights without an end time no longer count as over from their first
   minute; they last four hours, as in the calendar (#234)
 - Profile: with several groups the award shelf looked doubled; each shelf now

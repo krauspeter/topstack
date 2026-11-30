@@ -748,7 +748,9 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 .cell.maybe { background: var(--maybe-bg); color: var(--maybe); }
 .cell.no { background: var(--no-bg); color: var(--no); }
 .cell.empty { border: 1px dashed var(--line); color: var(--muted); }
-.cell-btn { background: none; border: 0; padding: 4px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+/* Der Knopf füllt die ganze Zelle: mittig unter dem Datum und leicht zu treffen */
+.poll-grid tr.me td:has(.cell-btn) { padding: 0; }
+.cell-btn { background: none; border: 0; padding: 4px; width: 100%; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 .legend { line-height: 1.5; }
 .option-details summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
 .choice { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); text-align: left; }
