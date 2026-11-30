@@ -144,7 +144,7 @@ Umgesetzt in #234 (30.11.2026), Migration 0016 (`tournament.game_night_id`). Vor
 
 ### AP-7 · Release v1.2.0 (ca. 1 h)
 
-- [ ] `v1.2.0-rc.1` auf Beta, eine echte Umfrage für den nächsten Draftabend
+- [ ] `v1.2.0-rc.1` auf Beta (Release-PR #236, 30.11.2026), eine echte Umfrage für den nächsten Draftabend
 - [ ] „Was ist neu“, Release `v1.2.0`
 
 ### AP-8 · Ausgaben: Server (ca. 6 h) · Branch `feat/p6-expenses-server`
