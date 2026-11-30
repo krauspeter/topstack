@@ -9,8 +9,9 @@ from tests.api.helpers import is_problem
 from tests.api.test_push import outbox as outbox_fixture
 from tests.api.test_push import subscribe, to
 from tests.api.test_tournaments import admin_group, as_user
-from tests.db.factories import make_member
+from tests.db.factories import make_group, make_member
 from topstack.db.models import AppUser, Poll
+from topstack.db.repo import groups
 from topstack.services import push
 from topstack.services.groups import now
 
@@ -360,3 +361,48 @@ async def test_preview_page_without_voter_names(client, session):  # TC-199
     assert "Stimm ab, wann du kannst." in page and f"/umfrage/{code}" in page
     assert "Peter" not in page  # kein Name von Abstimmenden (T11)
     assert (await client.get("/u/gibtsnix")).status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Mehrere Gruppen (T20)
+# ---------------------------------------------------------------------------
+
+
+async def test_own_groups_together(client, session):  # TC-200
+    first, peter, _ = await admin_group(client, session)
+    a = (await new_poll(client, first, title="Draft")).json()
+    second, _, _ = await admin_group(client, session)  # andere Gruppe, anderes Konto
+    b = (await new_poll(client, second, title="Commander")).json()
+    option = b["options"][0]["id"]
+    await client.post(f"/api/v1/polls/{b['id']}/fix", json={"option_id": option})
+    third, _, _ = await admin_group(client, session)  # hier ist Peter nicht dabei
+    await new_poll(client, third, title="Fremd")
+
+    await groups.add_member(session, group_id=second.id, user=peter)
+    await session.commit()
+    await as_user(client, session, peter)
+    polls = (await client.get("/api/v1/me/polls")).json()
+    assert {(p["title"], p["group_id"]) for p in polls} == {
+        ("Draft", str(first.id)),
+        ("Commander", str(second.id)),
+    }
+    nights = (await client.get("/api/v1/me/game-nights")).json()
+    assert [n["group_id"] for n in nights] == [str(second.id)]
+    assert a["group_id"] == str(first.id)
+    client.cookies.clear()
+    assert is_problem(await client.get("/api/v1/me/polls"), 401)
+
+
+async def test_push_names_group_only_with_several(client, session, outbox):  # TC-200
+    group, peter, _ = await admin_group(client, session)
+    ben = await member(client, session, group, "Ben")
+    chris = await member(client, session, group, "Chris")
+    other = await make_group(session, "Commander-Kreis")
+    await groups.add_member(session, group_id=other.id, user=ben)
+    for u, n in ((ben, "ben"), (chris, "chris")):
+        await subscribe(client, session, u, n)
+    await as_user(client, session, peter)
+    await new_poll(client, group)
+    await push.drain()
+    assert to(outbox, "ben")[0]["body"].startswith("Draft-Runde: Peter fragt")
+    assert to(outbox, "chris")[0]["body"].startswith("Peter fragt")

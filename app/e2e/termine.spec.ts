@@ -78,7 +78,8 @@ async function fakeServer(page: Page) {
     }
     return json(route, state.poll ? [pollOut()] : []);
   });
-  await page.route('**/api/v1/groups/*/game-nights', (route) => json(route, state.night ? [nightOut()] : []));
+  await page.route('**/api/v1/me/polls', (route) => json(route, state.poll ? [pollOut()] : []));
+  await page.route('**/api/v1/me/game-nights', (route) => json(route, state.night ? [nightOut()] : []));
   await page.route('**/api/v1/polls/p-1', (route) => json(route, pollOut()));
   await page.route('**/api/v1/polls/p-1/vote', (route) => {
     const body = route.request().postDataJSON() as { answers: Record<string, Answer> };
@@ -314,3 +315,64 @@ for (const width of [390, 1280]) {
     expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
   });
 }
+
+test('Mehrere Gruppen: gemeinsam nach Datum, Filter und Gruppenwahl (TC-200)', async ({ page }) => {
+  await page.route('**/api/v1/me', (route) =>
+    json(route, {
+      id: 'u1', email: 'anna@example.org', display_name: 'Anna', favorite_colors: '', locale: 'de', has_passkey: true,
+      groups: [
+        { id: 'g-1', name: 'Draft-Runde', role: 'member', player_id: 'p-1' },
+        { id: 'g-2', name: 'Commander-Kreis', role: 'member', player_id: 'p-2' },
+        { id: 'g-3', name: 'Nur Zuschauen', role: 'viewer', player_id: null },
+      ],
+    }),
+  );
+  const night = (id: string, group_id: string, day: string) => ({
+    id, group_id, poll_id: 'p-x', starts_at: `${day}T18:00:00Z`, ends_at: null, location: null, set_code: null, status: 'planned', created_by: 'Anna', can_manage: false,
+    can_answer: true, yes: [], maybe: [], no: [], my_answer: null, guests: [], can_prepare: false, tournaments: [],
+  });
+  await page.route('**/api/v1/me/game-nights', (route) => json(route, [night('n-1', 'g-1', '2030-01-20'), night('n-2', 'g-2', '2030-01-10')]));
+  await page.route('**/api/v1/me/polls', (route) => json(route, [{ ...guestPoll(), id: 'p-2', group_id: 'g-2', title: 'Commander im Februar', can_vote: true }]));
+  await page.route('**/api/v1/game-nights/n-2', (route) => json(route, night('n-2', 'g-2', '2030-01-10')));
+  let created = '';
+  await page.route('**/api/v1/groups/*/polls', (route) => {
+    created = new URL(route.request().url()).pathname;
+    return json(route, { ...guestPoll(), id: 'p-9' }, 201);
+  });
+  await page.goto('/termine');
+  const cards = page.locator('.night-card');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('Commander-Kreis'); // 10.01. vor 20.01.
+  await expect(page.locator('.poll-card')).toContainText('Commander-Kreis');
+
+  const filter = page.getByRole('group', { name: 'Gruppe filtern' });
+  await filter.getByRole('button', { name: 'Draft-Runde' }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(page.locator('.poll-card')).toHaveCount(0);
+  await filter.getByRole('button', { name: 'Nur Zuschauen' }).click();
+  await expect(page.getByRole('button', { name: 'Umfrage starten' })).toHaveCount(0);
+
+  // Ohne Filter keine Vorauswahl, Zuschauer-Gruppe nicht wählbar
+  await filter.getByRole('button', { name: 'Alle' }).click();
+  await page.getByRole('button', { name: 'Umfrage starten' }).click();
+  await page.getByLabel('Titel').fill('Neue Runde');
+  await page.getByLabel('Datum Termin 1').fill('2030-03-01');
+  const start = page.getByRole('button', { name: 'Umfrage starten' });
+  await expect(start).toBeDisabled();
+  await expect(page.getByRole('radio')).toHaveCount(2);
+  await page.getByRole('radio', { name: 'Commander-Kreis' }).check();
+  await start.click();
+  await expect.poll(() => created).toBe('/api/v1/groups/g-2/polls');
+
+  await page.goto('/termine/abend/n-2');
+  await expect(page.locator('.title-bar')).toContainText('Commander-Kreis');
+});
+
+test('Eine Gruppe: kein Filter, kein Gruppenname', async ({ page }) => {
+  const state = await fakeServer(page);
+  state.poll = { id: 'p-1', title: 'Draft', options: [{ id: 'o-1', starts_at: '2030-02-01T18:00:00Z' }] };
+  await page.goto('/termine');
+  await expect(page.locator('.poll-card')).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Gruppe filtern' })).toHaveCount(0);
+  await expect(page.locator('.group-name')).toHaveCount(0);
+});

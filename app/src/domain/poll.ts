@@ -157,3 +157,36 @@ export function nightTournament(night: GameNight): GameNight['tournaments'][numb
   const valid = night.tournaments.filter((t) => t.status !== 'cancelled');
   return valid.find((t) => t.status !== 'finished') ?? valid[valid.length - 1] ?? null;
 }
+
+/** Umfragen aller Gruppen: was auf mich wartet zuerst, dann nach dem frühesten Termin (T20). */
+export function sortPolls(polls: readonly Poll[]): Poll[] {
+  const first = (p: Poll) => p.options.reduce((min, o) => Math.min(min, Date.parse(o.starts_at)), Infinity);
+  return [...polls].sort((a, b) => Number(badge(b).hot) - Number(badge(a).hot) || first(a) - first(b));
+}
+
+/** Spieleabende aller Gruppen: kommende früheste zuerst, vergangene und abgesagte neueste zuerst. */
+export function splitNights(nights: readonly GameNight[]): { upcoming: GameNight[]; past: GameNight[] } {
+  const time = (n: GameNight) => Date.parse(n.starts_at);
+  return {
+    upcoming: nights.filter((n) => n.status === 'planned').sort((a, b) => time(a) - time(b)),
+    past: nights.filter((n) => n.status !== 'planned').sort((a, b) => time(b) - time(a)),
+  };
+}
+
+interface GroupLike {
+  id: string;
+  name: string;
+  role: string;
+  archived?: boolean;
+}
+
+/** Gruppenname zur Anzeige; mit nur einer Gruppe `null`, dann gibt es nichts zu unterscheiden. */
+export function groupLabel(groups: readonly GroupLike[], id: string): string | null {
+  if (groups.length < 2) return null;
+  return groups.find((g) => g.id === id)?.name ?? null;
+}
+
+/** Gruppen, in denen man eine Umfrage starten darf. */
+export function pollGroups<G extends GroupLike>(groups: readonly G[]): G[] {
+  return groups.filter((g) => g.role !== 'viewer' && !g.archived);
+}

@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../api/client';
 import type { GameNight, Me, Poll } from '../api/types';
-import { badge, dayMonth, monthShort, votedCount, weekday, when } from '../domain/poll';
-import { useActiveGroup } from '../store/activeGroup';
-import { GroupSwitcher } from './GroupSwitcher';
+import { badge, dayMonth, groupLabel, monthShort, pollGroups, sortPolls, splitNights, votedCount, weekday, when } from '../domain/poll';
 
 interface Props {
   me: Me;
@@ -31,23 +29,19 @@ export function attendanceLine(n: GameNight): string {
 
 /**
  * Reiter „Termine“ (Phase 6, AP-3, Entwurf gewählt am 29.11.2026): nächster Spieleabend,
- * offene Umfragen, „Umfrage starten“ und vergangene Abende.
+ * offene Umfragen, „Umfrage starten“ und vergangene Abende. Alle eigenen Gruppen gemeinsam nach
+ * Datum, ab zwei Gruppen mit Gruppenname und Filter (T20, Entwurf A vom 30.11.2026).
  */
 export function Termine({ me, onGo }: Props) {
-  const [group, selectGroup] = useActiveGroup(me.groups);
   const [polls, setPolls] = useState<Poll[] | null>(null);
   const [nights, setNights] = useState<GameNight[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showPast, setShowPast] = useState(false);
-  const gid = group?.id;
+  const [filter, setFilter] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!gid) return;
     let active = true;
-    setPolls(null);
-    setNights(null);
-    setError(null);
-    Promise.all([api<Poll[]>(`/groups/${gid}/polls`), api<GameNight[]>(`/groups/${gid}/game-nights`)])
+    Promise.all([api<Poll[]>('/me/polls'), api<GameNight[]>('/me/game-nights')])
       .then(([p, n]) => {
         if (!active) return;
         setPolls(p);
@@ -57,9 +51,9 @@ export function Termine({ me, onGo }: Props) {
     return () => {
       active = false;
     };
-  }, [gid]);
+  }, []);
 
-  if (!group) {
+  if (me.groups.length === 0) {
     return (
       <main className="page">
         <h2>Termine</h2>
@@ -70,10 +64,11 @@ export function Termine({ me, onGo }: Props) {
     );
   }
 
-  const upcoming = nights?.filter((n) => n.status === 'planned') ?? [];
-  const past = nights?.filter((n) => n.status !== 'planned') ?? [];
-  const open = polls?.filter((p) => p.status === 'open' || p.status === 'closed') ?? [];
-  const canStart = group.role !== 'viewer' && !group.archived;
+  const shown = (x: { group_id: string }) => filter === null || x.group_id === filter;
+  const { upcoming, past } = splitNights((nights ?? []).filter(shown));
+  const open = sortPolls((polls ?? []).filter(shown).filter((p) => p.status === 'open' || p.status === 'closed'));
+  const label = (id: string) => groupLabel(me.groups, id);
+  const canStart = pollGroups(me.groups).some((g) => filter === null || g.id === filter);
   // Gold genau einmal (ADR-0011): auf einer Umfrage, die auf mich wartet, sonst auf „Umfrage starten“
   const waiting = open.find((p) => badge(p).hot);
 
@@ -82,10 +77,20 @@ export function Termine({ me, onGo }: Props) {
       <header className="title-bar plain">
         <div className="title">
           <h2>Termine</h2>
-          {me.groups.length > 1 && <span className="muted small">{group.name}</span>}
         </div>
       </header>
-      <GroupSwitcher groups={me.groups} active={group} onSelect={selectGroup} />
+      {me.groups.length > 1 && (
+        <div className="filter-chips" role="group" aria-label="Gruppe filtern">
+          <button className={filter === null ? 'fchip on' : 'fchip'} aria-pressed={filter === null} onClick={() => setFilter(null)}>
+            Alle
+          </button>
+          {me.groups.map((g) => (
+            <button key={g.id} className={filter === g.id ? 'fchip on' : 'fchip'} aria-pressed={filter === g.id} onClick={() => setFilter(g.id)}>
+              {g.name}
+            </button>
+          ))}
+        </div>
+      )}
       {error && (
         <p className="warn" role="alert">
           {error}
@@ -100,6 +105,7 @@ export function Termine({ me, onGo }: Props) {
             <button key={n.id} className="night-card" onClick={() => onGo(`/termine/abend/${n.id}`)}>
               <DateLeaf iso={n.starts_at} />
               <span className="nc-body">
+                {label(n.group_id) && <span className="group-name">{label(n.group_id)}</span>}
                 <strong>{when(n.starts_at, n.ends_at)}</strong>
                 <span className="muted small">{[n.location, n.set_code && `Set ${n.set_code}`].filter(Boolean).join(' · ') || 'Ort folgt'}</span>
                 <span className="muted small">{attendanceLine(n)}</span>
@@ -117,6 +123,7 @@ export function Termine({ me, onGo }: Props) {
             const { voted, total } = votedCount(p);
             return (
               <button key={p.id} className={p === waiting ? 'poll-card hot' : 'poll-card'} onClick={() => onGo(`/termine/umfrage/${p.id}`)}>
+                {label(p.group_id) && <span className="group-name">{label(p.group_id)}</span>}
                 <span className="pc-head">
                   <strong>{p.title}</strong>
                   <span className={b.hot ? 'pill hot' : 'pill'}>{b.text}</span>
@@ -142,7 +149,7 @@ export function Termine({ me, onGo }: Props) {
       )}
 
       {canStart && polls !== null && (
-        <button className={waiting ? 'btn big' : 'btn primary big'} onClick={() => onGo('/termine/neu')}>
+        <button className={waiting ? 'btn big' : 'btn primary big'} onClick={() => onGo(filter ? `/termine/neu?gruppe=${filter}` : '/termine/neu')}>
           Umfrage starten
         </button>
       )}
@@ -157,7 +164,10 @@ export function Termine({ me, onGo }: Props) {
               {past.map((n) => (
                 <li key={n.id}>
                   <button className="btn ghost row-btn" onClick={() => onGo(`/termine/abend/${n.id}`)}>
-                    <strong>{when(n.starts_at)}</strong>
+                    <span className="past-when">
+                      <strong>{when(n.starts_at)}</strong>
+                      {label(n.group_id) && <span className="muted small">{label(n.group_id)}</span>}
+                    </span>
                     <span className="muted small">{n.status === 'cancelled' ? 'abgesagt' : n.set_code ?? attendanceLine(n)}</span>
                   </button>
                 </li>

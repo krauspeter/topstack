@@ -3,7 +3,7 @@ import { api, errorText } from '../../api/client';
 import { pollText, reminderText } from '../../domain/share';
 import { PollGrid } from './PollGrid';
 import { ShareRow } from './ShareRow';
-import type { GameNight, Poll, PollAnswer } from '../../api/types';
+import type { GameNight, GroupMembership, Poll, PollAnswer } from '../../api/types';
 import {
   MAX_OPTIONS,
   MIN_YES,
@@ -12,6 +12,7 @@ import {
   clock,
   dayMonth,
   fromInputs,
+  groupLabel,
   myAnswers,
   weekday,
   when,
@@ -19,6 +20,7 @@ import {
 
 interface Props {
   id: string;
+  groups: readonly GroupMembership[];
   onBack(): void;
   onNight(id: string): void;
 }
@@ -27,7 +29,7 @@ interface Props {
  * Abstimmen als Raster (Phase 6, AP-3, Entwurf A): Zeilen sind Leute, Spalten Termine, die
  * eigene Zeile oben. Ein Tippen schaltet Ja → Vielleicht → Nein, „Stimme speichern“ schickt ab.
  */
-export function PollScreen({ id, onBack, onNight }: Props) {
+export function PollScreen({ id, groups, onBack, onNight }: Props) {
   const [poll, setPoll] = useState<Poll | null>(null);
   const [draft, setDraft] = useState<Record<string, PollAnswer>>({});
   const [mySet, setMySet] = useState<string | null>(null);
@@ -89,6 +91,8 @@ export function PollScreen({ id, onBack, onNight }: Props) {
     );
   }
 
+  const groupName = groupLabel(groups, poll.group_id);
+
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError(null);
@@ -124,6 +128,7 @@ export function PollScreen({ id, onBack, onNight }: Props) {
         </button>
         <div className="title">
           <h2>{poll.title}</h2>
+          {groupName && <span className="muted small">{groupName}</span>}
           {poll.status !== 'open' && <span className="pill">{STATUS_LABEL[poll.status]}</span>}
         </div>
       </header>
@@ -233,7 +238,7 @@ export function PollScreen({ id, onBack, onNight }: Props) {
               </button>
             </div>
           )}
-          <ShareRow text={shareKind === 'reminder' && poll.missing.length > 0 ? reminderText(poll, shareUrl) : pollText(poll, shareUrl)} />
+          <ShareRow text={shareKind === 'reminder' && poll.missing.length > 0 ? reminderText(poll, shareUrl, groupName) : pollText(poll, shareUrl, groupName)} />
           <p className="muted small">Wer den Link hat, sieht die Umfrage und kann auch ohne Konto mit seinem Namen abstimmen.</p>
         </section>
       )}

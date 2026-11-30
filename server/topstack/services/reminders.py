@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from topstack.db.models import GameNight, Poll, PollVote, PollVoter
 from topstack.domain import poll as poll_rules
 from topstack.domain import reminders as rules
-from topstack.services import polls, push
+from topstack.services import polls
 from topstack.services.groups import now
 from topstack.services.push import Message
 
@@ -112,7 +112,7 @@ async def _remind_night(db: AsyncSession, night: GameNight, at: datetime) -> Non
         tag=f"night:{night.id}:reminder",
     )
     users = await _attending(db, night)
-    await push.send(db, [(u, "night_reminder", msg) for u in users])
+    await polls.send(db, night.group_id, "night_reminder", msg, users)
 
 
 async def _remind_vote(db: AsyncSession, poll: Poll, at: datetime) -> None:
@@ -131,4 +131,4 @@ async def _remind_vote(db: AsyncSession, poll: Poll, at: datetime) -> None:
         url=f"/termine/umfrage/{poll.id}",
         tag=f"poll:{poll.id}:reminder",
     )
-    await push.send(db, [(u, "vote_reminder", msg) for u in missing])
+    await polls.send(db, poll.group_id, "vote_reminder", msg, missing)

@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
-import type { GameNight, Poll, PollAnswer } from '../../api/types';
-import { endFrom, fromInputs, nightTournament, toInputs, when } from '../../domain/poll';
+import type { GameNight, GroupMembership, Poll, PollAnswer } from '../../api/types';
+import { endFrom, fromInputs, groupLabel, nightTournament, toInputs, when } from '../../domain/poll';
 import { nightText } from '../../domain/share';
 import { DateLeaf } from '../Termine';
 import { PrepareTournament } from './PrepareTournament';
@@ -9,6 +9,7 @@ import { ShareRow } from './ShareRow';
 
 interface Props {
   id: string;
+  groups: readonly GroupMembership[];
   onBack(): void;
   onPoll(id: string): void;
   onTournament(id: string): void;
@@ -21,7 +22,7 @@ const ATTEND: { answer: PollAnswer; label: string }[] = [
 ];
 
 /** Spieleabend (Phase 6, AP-3): Termin, Ort, Set, Zu- und Absagen; Ersteller verschieben oder sagen ab. */
-export function NightScreen({ id, onBack, onPoll, onTournament }: Props) {
+export function NightScreen({ id, groups: myGroups, onBack, onPoll, onTournament }: Props) {
   const [night, setNight] = useState<GameNight | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -66,12 +67,16 @@ export function NightScreen({ id, onBack, onPoll, onTournament }: Props) {
     }
   };
 
+  const groupName = night ? groupLabel(myGroups, night.group_id) : null;
   const header = (
     <header className="title-bar">
       <button className="btn ghost" onClick={onBack}>
         ‹ Zurück
       </button>
-      <h2>Spieleabend</h2>
+      <div className="title">
+        <h2>Spieleabend</h2>
+        {groupName && <span className="muted small">{groupName}</span>}
+      </div>
     </header>
   );
 
@@ -175,7 +180,7 @@ export function NightScreen({ id, onBack, onPoll, onTournament }: Props) {
       {night.status === 'planned' && (
         <section className="stack share">
           <h3 className="sec-title">Teilen</h3>
-          <ShareRow label="Termin in WhatsApp teilen" text={nightText(night, share?.title ?? 'Spieleabend', share?.url ?? null)} />
+          <ShareRow label="Termin in WhatsApp teilen" text={nightText(night, share?.title ?? 'Spieleabend', share?.url ?? null, groupName)} />
         </section>
       )}
 
