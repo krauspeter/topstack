@@ -2,7 +2,7 @@
 
 TopStack ist eine selbst gehostete App für eine Magic-the-Gathering-Spielgruppe: Life-Tracker im Spiel (offline-fähige PWA), Draft-Turniere mit Live-Ansicht und eine dauerhafte Rangliste. Später kommen weitere Formate, KI und ein eigenes Steuergerät (ESP32) dazu. Das Repo ist öffentlich und Teil von Peters Portfolio.
 
-Stand dieser Datei: 29.11.2026. **v1.1.1 geht in die Produktion (dazu Awards, Spieler des Abends, Teilen-Bild, Lebenspunkte-Kurve, Tisch-Modus). Offen in Phase 5: Altdaten importieren (kommen in einigen Wochen, `/altdaten`) und das Testturnier in zwei Gruppen für G5; Plan in [`docs/phase5/README.md`](docs/phase5/README.md). Phase 6 (v1.2: Terminumfrage & Ausgaben) läuft ab 29.11.2026, Plan in [`docs/phase6/README.md`](docs/phase6/README.md).** Plan, Anforderungen und alle Festlegungen für die kommenden Phasen stehen in [`docs/roadmap.md`](docs/roadmap.md).
+Stand dieser Datei: 30.11.2026. **v1.2.0 geht in die Produktion (Terminumfrage, Gäste-Link und WhatsApp, Kalender und Erinnerungen, Turnier aus dem Spieleabend, Tab-Leiste). Phase 6 läuft weiter mit den Ausgaben (v1.2.1, AP-8 bis AP-10), Plan in [`docs/phase6/README.md`](docs/phase6/README.md). Offen in Phase 5: Altdaten importieren (kommen in einigen Wochen, `/altdaten`) und das Testturnier in zwei Gruppen für G5; Plan in [`docs/phase5/README.md`](docs/phase5/README.md).** Plan, Anforderungen und alle Festlegungen für die kommenden Phasen stehen in [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Mit wem du arbeitest
 
