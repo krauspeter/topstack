@@ -484,7 +484,7 @@ function samplePoll() {
 test('Termine: Abstimmen im Raster', async ({ page }) => {
   await signedIn(page);
   await page.route('**/api/v1/polls/p-1', (route) => json(route, samplePoll()));
-  await page.route('**/api/v1/groups/*/polls', (route) => json(route, [samplePoll()]));
+  await page.route('**/api/v1/me/polls', (route) => json(route, [samplePoll()]));
   await page.goto('/termine/umfrage/p-1');
   await expect(page.getByRole('region', { name: 'Abstimmung' })).toBeVisible();
   await shoot(page, 'termine-umfrage');
@@ -499,8 +499,8 @@ test('Termine: Übersicht', async ({ page }) => {
     status: 'planned', created_by: 'Ben', can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Dana'], maybe: ['Eli'], no: [], my_answer: 'yes', guests: [], can_prepare: true, tournaments: [],
   };
   const poll = { ...samplePoll(), options: samplePoll().options.map((o) => ({ ...o, my_answer: null })), voters: samplePoll().voters.slice(1) };
-  await page.route('**/api/v1/groups/*/polls', (route) => json(route, [poll]));
-  await page.route('**/api/v1/groups/*/game-nights', (route) => json(route, [night]));
+  await page.route('**/api/v1/me/polls', (route) => json(route, [poll]));
+  await page.route('**/api/v1/me/game-nights', (route) => json(route, [night]));
   await page.route('**/api/v1/game-nights/n-1', (route) => json(route, night));
   await page.goto('/termine');
   await expect(page.getByText('Nächster Spieleabend')).toBeVisible();
@@ -524,7 +524,7 @@ test('Termine: Teilen', async ({ page }) => {
   await signedIn(page);
   await page.route('**/api/v1/polls/p-1', (route) => json(route, samplePoll()));
   await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
-  await page.route('**/api/v1/groups/*/polls', (route) => json(route, [samplePoll()]));
+  await page.route('**/api/v1/me/polls', (route) => json(route, [samplePoll()]));
   await page.goto('/termine/umfrage/p-1');
   const share = page.locator('section.share');
   await share.scrollIntoViewIfNeeded();
@@ -538,10 +538,33 @@ test('Termine: Turnier vorbereiten', async ({ page }) => {
     status: 'planned', created_by: 'Ben', can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Gustav'], maybe: ['Eli', 'Gerda'], no: ['Dana'], my_answer: 'yes',
     guests: ['Gustav', 'Gerda'], can_prepare: true, tournaments: [],
   };
-  await page.route('**/api/v1/groups/*/polls', (route) => json(route, []));
+  await page.route('**/api/v1/me/polls', (route) => json(route, []));
   await page.route('**/api/v1/game-nights/n-1', (route) => json(route, night));
   await page.goto('/termine/abend/n-1');
   await page.getByRole('button', { name: 'Turnier vorbereiten' }).click();
   await page.getByRole('button', { name: 'Turnier anlegen' }).scrollIntoViewIfNeeded();
   await shoot(page, 'termine-turnier');
+});
+
+test('Termine: mehrere Gruppen', async ({ page }) => {
+  await signedIn(page);
+  await page.route('**/api/v1/me', (route) =>
+    json(route, {
+      id: 'u1', email: 'anna@example.org', display_name: 'Anna', favorite_colors: 'UR', locale: 'de', has_passkey: true,
+      groups: [{ id: GROUP, name: 'Draft-Runde', role: 'admin', player_id: ME }, { id: 'g-2', name: 'Commander-Kreis', role: 'member', player_id: 'p-x' }],
+    }),
+  );
+  const night = (id: string, group_id: string, day: number, location: string, set_code: string | null, yes: string[]) => ({
+    id, group_id, poll_id: 'p-0', starts_at: new Date(2029, 11, day, 19).toISOString(), ends_at: null, location, set_code, status: 'planned', created_by: 'Ben',
+    can_manage: false, can_answer: true, yes, maybe: [], no: [], my_answer: 'yes', guests: [], can_prepare: false, tournaments: [],
+  });
+  const open = samplePoll();
+  const missing = { ...open, id: 'p-2', group_id: 'g-2', title: 'Januar-Runde', options: open.options.slice(0, 3).map((o) => ({ ...o, my_answer: null })), voters: open.voters.slice(1, 3), missing: ['Anna', 'Finn', 'Gerda'] };
+  await page.route('**/api/v1/me/polls', (route) => json(route, [open, missing]));
+  await page.route('**/api/v1/me/game-nights', (route) =>
+    json(route, [night('n-1', GROUP, 13, 'bei Ben', 'DSK', ['Anna', 'Ben', 'Chris']), night('n-2', 'g-2', 18, 'bei Gerda', null, ['Anna', 'Gerda', 'Finn', 'Dana'])]),
+  );
+  await page.goto('/termine');
+  await expect(page.getByText('Januar-Runde')).toBeVisible();
+  await shoot(page, 'termine-gruppen');
 });

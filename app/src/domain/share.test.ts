@@ -30,6 +30,8 @@ describe('Teilen-Texte (TC-199)', () => {
 
   it('Erinnerung nennt, wer noch fehlt', () => {
     expect(reminderText(poll(), 'u')).toBe('Erinnerung: Draftabend Januar, bitte bis Fr 17.12. abstimmen.\nNoch offen: Ben, Chris.\nu');
+    expect(reminderText(poll(), 'u', 'Draft-Runde')).toContain('Erinnerung: Draftabend Januar (Draft-Runde), bitte');
+    expect(pollText(poll(), 'u', 'Draft-Runde')).toContain('Draftabend Januar (Draft-Runde): bitte');
     expect(reminderText(poll({ missing: [] }), 'u')).not.toContain('Noch offen');
   });
 

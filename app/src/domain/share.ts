@@ -17,21 +17,24 @@ function until(poll: Poll): string {
   return poll.deadline ? ` bis ${weekday(poll.deadline)} ${dayMonth(poll.deadline)}` : '';
 }
 
+/** Titel, bei mehreren Gruppen mit Gruppenname (T20): „Draftabend Januar (Draft-Runde)“. */
+const titled = (title: string, group: string | null) => (group ? `${title} (${group})` : title);
+
 /** Neue Umfrage: „Draftabend Januar: bitte bis Fr 19.12. abstimmen“ mit Terminen und Link. */
-export function pollText(poll: Poll, url: string): string {
-  return `${poll.title}: bitte${until(poll)} abstimmen, wann du kannst.\n${dates(poll)}\n${url}`;
+export function pollText(poll: Poll, url: string, group: string | null = null): string {
+  return `${titled(poll.title, group)}: bitte${until(poll)} abstimmen, wann du kannst.\n${dates(poll)}\n${url}`;
 }
 
 /** Erinnerung (T12): wer noch fehlt, nur Anzeigenamen. */
-export function reminderText(poll: Poll, url: string): string {
+export function reminderText(poll: Poll, url: string, group: string | null = null): string {
   const who = poll.missing.length ? `Noch offen: ${poll.missing.join(', ')}.\n` : '';
-  return `Erinnerung: ${poll.title}, bitte${until(poll)} abstimmen.\n${who}${url}`;
+  return `Erinnerung: ${titled(poll.title, group)}, bitte${until(poll)} abstimmen.\n${who}${url}`;
 }
 
 /** Festgelegter Termin. */
-export function nightText(night: GameNight, title: string, url: string | null): string {
+export function nightText(night: GameNight, title: string, url: string | null, group: string | null = null): string {
   const extra = [night.location, night.set_code && `Set ${night.set_code}`].filter(Boolean).join(' · ');
-  const lines = [`${title}: Der Termin steht!`, `${when(night.starts_at, night.ends_at)}${extra ? ` · ${extra}` : ''}`];
+  const lines = [`${titled(title, group)}: Der Termin steht!`, `${when(night.starts_at, night.ends_at)}${extra ? ` · ${extra}` : ''}`];
   if (url) lines.push(url);
   return lines.join('\n');
 }

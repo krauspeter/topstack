@@ -11,10 +11,10 @@ from __future__ import annotations
 import secrets
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from topstack.db.models import (
@@ -520,6 +520,16 @@ async def _build(
     )
 
 
+async def all_access(db: AsyncSession, user: AppUser) -> list[Access]:
+    """Zugang zu allen eigenen Gruppen, für „Termine“ über alle Gruppen (T20)."""
+    ids = await db.scalars(
+        select(Membership.group_id)
+        .join(PlayGroup, PlayGroup.id == Membership.group_id)
+        .where(Membership.app_user_id == user.id, PlayGroup.deleted_at.is_(None))
+    )
+    return [await groups.access(db, gid, user) for gid in list(ids)]
+
+
 async def of_group(db: AsyncSession, a: Access, user: AppUser) -> list[PollView]:
     """Offene Umfragen zuerst, dann die letzten abgeschlossenen; höchstens 20."""
     polls = list(
@@ -694,21 +704,13 @@ async def attend(
         Answer.MAYBE: f"{name} kommt vielleicht",
         Answer.NO: f"{name} sagt ab",
     }[answer]
-    await push.send(
-        db,
-        [
-            (
-                night.created_by,
-                "attendance",
-                Message(
-                    title="Zu- und Absagen",
-                    body=f"{text}: {rules.when(night.starts_at)}",
-                    url=f"/termine/abend/{night.id}",
-                    tag=f"night:{night.id}:attendance",
-                ),
-            )
-        ],
+    msg = Message(
+        title="Zu- und Absagen",
+        body=f"{text}: {rules.when(night.starts_at)}",
+        url=f"/termine/abend/{night.id}",
+        tag=f"night:{night.id}:attendance",
     )
+    await send(db, night.group_id, "attendance", msg, [night.created_by])
 
 
 async def edit_night(
@@ -775,10 +777,28 @@ def _night_message(title: str, night: GameNight) -> Message:
     )
 
 
+async def send(
+    db: AsyncSession, gid: uuid.UUID, event: str, msg: Message, users: list[uuid.UUID]
+) -> None:
+    """Push an Konten; wer in mehreren Gruppen ist, sieht den Gruppennamen davor (T20)."""
+    if not users:
+        return
+    group = await db.get(PlayGroup, gid)
+    rows = await db.execute(
+        select(Membership.app_user_id, func.count())
+        .join(PlayGroup, PlayGroup.id == Membership.group_id)
+        .where(Membership.app_user_id.in_(users), PlayGroup.deleted_at.is_(None))
+        .group_by(Membership.app_user_id)
+    )
+    count = {u: n for u, n in rows.all()}
+    named = replace(msg, body=f"{group.name}: {msg.body}") if group else msg
+    await push.send(db, [(u, event, named if count.get(u, 0) > 1 else msg) for u in users])
+
+
 async def _push_members(db: AsyncSession, a: Access, by: AppUser, event: str, msg: Message) -> None:
     """An alle Mitglieder mit Spielrecht außer dem Auslöser."""
     users = [u for u in await players(db, a.group.id) if u != by.id]
-    await push.send(db, [(u, event, msg) for u in users])
+    await send(db, a.group.id, event, msg, users)
 
 
 # ---------------------------------------------------------------------------

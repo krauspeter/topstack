@@ -13,6 +13,14 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Changed
+
+- "Termine" shows the game nights and polls of all your groups together, sorted
+  by date; with two or more groups each entry names its group and a filter
+  narrows the list. Starting a poll asks for the group, and the group name shows
+  in the detail screens, push messages and shared texts; the dot on the tab
+  checks all groups (#237)
+
 ## [1.2.0-rc.1] - 2026-11-30
 
 ### Added

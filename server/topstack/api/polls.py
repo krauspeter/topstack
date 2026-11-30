@@ -156,6 +156,17 @@ async def list_polls(gid: uuid.UUID, user: CurrentUser, db: Db) -> list[PollOut]
         return [_poll_out(v) for v in await svc.of_group(db, a, user)]
 
 
+@router.get("/me/polls")
+async def my_polls(user: CurrentUser, db: Db) -> list[PollOut]:
+    """Umfragen aller eigenen Gruppen (T20); die App sortiert und filtert."""
+    async with errors():
+        return [
+            _poll_out(v)
+            for a in await svc.all_access(db, user)
+            for v in await svc.of_group(db, a, user)
+        ]
+
+
 @router.post("/groups/{gid}/polls", status_code=status.HTTP_201_CREATED)
 async def create_poll(gid: uuid.UUID, body: PollCreate, user: CurrentUser, db: Db) -> PollOut:
     async with errors("Gruppe"):
@@ -248,6 +259,17 @@ async def list_nights(gid: uuid.UUID, user: CurrentUser, db: Db) -> list[GameNig
     async with errors("Gruppe"):
         a = await groups.access(db, gid, user)
         return [await _night_out(db, v) for v in await svc.nights_of_group(db, a, user)]
+
+
+@router.get("/me/game-nights")
+async def my_nights(user: CurrentUser, db: Db) -> list[GameNightOut]:
+    """Spieleabende aller eigenen Gruppen (T20); die App sortiert und filtert."""
+    async with errors("Spieleabend"):
+        return [
+            await _night_out(db, v)
+            for a in await svc.all_access(db, user)
+            for v in await svc.nights_of_group(db, a, user)
+        ]
 
 
 async def _night(db: Db, nid: uuid.UUID, user: CurrentUser) -> GameNightOut:

@@ -150,6 +150,7 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 
 | Methode | Pfad | Zweck |
 | --- | --- | --- |
+| GET | `/me/polls`, `/me/game-nights` | Umfragen und Spieleabende aller eigenen Gruppen (T20); die App sortiert und filtert |
 | GET | `/groups/{gid}/polls` | Umfragen der Gruppe, offene zuerst (höchstens 20) |
 | POST | `/groups/{gid}/polls` | Umfrage anlegen (`{title, note?, deadline?, ask_set, options: [{starts_at, ends_at?, location?}], sets?}`), 1 bis 10 Termine in der Zukunft; Mitglieder und Admins, keine Zuschauer |
 | GET | `/polls/{pid}` | Umfrage mit Terminen (Ja, Vielleicht, Nein, Punkte, eigene Antwort), wer wie gestimmt hat, Set-Vorschlägen, wer noch fehlt, `suggestion` (Vorschlag der App), `too_few` (unter 4 Zusagen) und `best_set` |
@@ -178,7 +179,7 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 
 **Erinnerungen (AP-5):** Eine Schleife in der API prüft alle 5 Minuten. Am Vortag um 18 Uhr deutscher Zeit geht „Morgen ist Spieleabend“ an alle mit Ja oder Vielleicht, genau einmal (`game_night.reminded_at`, beim Verschieben zurückgesetzt). Offene Umfragen erinnern alle 24 Stunden nach dem Anlegen die Mitglieder ohne Stimme; Zeitpunkte zwischen 22 und 8 Uhr rücken auf 8 Uhr (`poll.last_reminder_at`). Ruhe im Match gilt.
 
-Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin; ohne Ja oder Vielleicht kein Vorschlag. Push geht an alle Mitglieder mit Spielrecht außer dem Auslöser.
+Der Vorschlag der App (`domain/poll.py`): Ja zählt 1, Vielleicht 0,5, bei Gleichstand der frühere Termin; ohne Ja oder Vielleicht kein Vorschlag. Push geht an alle Mitglieder mit Spielrecht außer dem Auslöser. Wer in mehreren Gruppen ist, sieht den Gruppennamen vor dem Text.
 
 ### Push
 

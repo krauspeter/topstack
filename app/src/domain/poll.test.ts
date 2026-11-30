@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameNight, Poll, PollOption } from '../api/types';
-import { badge, changed, cycle, draftName, endFrom, fromInputs, gridRows, needsMyVote, nightTournament, takeover, toInputs, votedCount, when, yesCounts } from './poll';
+import { badge, changed, cycle, draftName, endFrom, fromInputs, gridRows, groupLabel, needsMyVote, nightTournament, pollGroups, sortPolls, splitNights, takeover, toInputs, votedCount, when, yesCounts } from './poll';
 
 const at = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
 
@@ -132,5 +132,27 @@ describe('Turnier vorbereiten (TC-193)', () => {
     expect(nightTournament(night({ tournaments: [t('a', 'finished'), t('b', 'running')] }))?.id).toBe('b');
     expect(nightTournament(night({ tournaments: [t('a', 'finished')] }))?.id).toBe('a');
     expect(nightTournament(night({ tournaments: [t('a', 'cancelled')] }))).toBeNull();
+  });
+});
+
+describe('Mehrere Gruppen (TC-200)', () => {
+  it('Umfragen: Wartendes zuerst, dann nach frühestem Termin', () => {
+    const voted = (id: string, day: number) => poll({ id, options: [option('x', { starts_at: at(2027, 1, day, 19), my_answer: 'yes' })] });
+    const waiting = poll({ id: 'w', options: [option('x', { starts_at: at(2027, 1, 30, 19) })] });
+    expect(sortPolls([voted('b', 20), voted('a', 5), waiting]).map((p) => p.id)).toEqual(['w', 'a', 'b']);
+  });
+
+  it('Abende: kommende aufsteigend, vergangene absteigend', () => {
+    const n = (id: string, day: number, status: string) => ({ id, starts_at: at(2027, 1, day, 19), status }) as GameNight;
+    const { upcoming, past } = splitNights([n('c', 9, 'planned'), n('a', 2, 'past'), n('d', 5, 'planned'), n('b', 3, 'cancelled')]);
+    expect(upcoming.map((x) => x.id)).toEqual(['d', 'c']);
+    expect(past.map((x) => x.id)).toEqual(['b', 'a']);
+  });
+
+  it('Gruppenname erst ab zwei Gruppen, starten nur mit Spielrecht', () => {
+    const g = (id: string, role = 'member', archived = false) => ({ id, name: `Gruppe ${id}`, role, archived });
+    expect(groupLabel([g('a')], 'a')).toBeNull();
+    expect(groupLabel([g('a'), g('b')], 'b')).toBe('Gruppe b');
+    expect(pollGroups([g('a'), g('b', 'viewer'), g('c', 'admin', true)]).map((x) => x.id)).toEqual(['a']);
   });
 });

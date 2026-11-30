@@ -1,8 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { Me, Poll } from '../../api/types';
-import { MAX_OPTIONS, endFrom, fromInputs, toInputs, when } from '../../domain/poll';
-import { useActiveGroup } from '../../store/activeGroup';
+import { MAX_OPTIONS, endFrom, fromInputs, pollGroups, toInputs, when } from '../../domain/poll';
 
 interface Row {
   key: number;
@@ -25,8 +24,11 @@ function suggestDate(rows: Row[]): string {
 }
 
 /** Umfrage anlegen (Phase 6, AP-3): Termine, Frist, Set-Frage und Notiz. */
-export function PollCreate({ me, onCreated, onBack }: { me: Me; onCreated(id: string): void; onBack(): void }) {
-  const [group] = useActiveGroup(me.groups);
+export function PollCreate({ me, preset, onCreated, onBack }: { me: Me; preset: string | null; onCreated(id: string): void; onBack(): void }) {
+  // Mehrere Gruppen: ohne Filter keine Vorauswahl, damit nichts in der falschen Gruppe landet (T20)
+  const choices = pollGroups(me.groups);
+  const [gid, setGid] = useState<string | null>(() => choices.find((g) => g.id === preset)?.id ?? (choices.length === 1 ? choices[0].id : null));
+  const group = choices.find((g) => g.id === gid) ?? null;
   const [title, setTitle] = useState('');
   const [rows, setRows] = useState<Row[]>(() => [emptyRow(suggestDate([]))]);
   const [deadlineDate, setDeadlineDate] = useState('');
@@ -36,8 +38,6 @@ export function PollCreate({ me, onCreated, onBack }: { me: Me; onCreated(id: st
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!group) return null;
 
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const options = rows
@@ -51,6 +51,10 @@ export function PollCreate({ me, onCreated, onBack }: { me: Me; onCreated(id: st
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!group) {
+      setError('Wähl die Gruppe, für die du die Umfrage startest.');
+      return;
+    }
     if (options.length === 0) {
       setError('Trag mindestens einen Termin mit Datum und Uhrzeit ein.');
       return;
@@ -91,6 +95,20 @@ export function PollCreate({ me, onCreated, onBack }: { me: Me; onCreated(id: st
         <h2>Umfrage starten</h2>
       </header>
       <form className="stack" onSubmit={submit}>
+        {me.groups.length > 1 && (
+          <fieldset className="field">
+            <legend>Gruppe</legend>
+            <div className="stack" role="radiogroup" aria-label="Gruppe">
+              {choices.map((g) => (
+                <label key={g.id} className={g.id === gid ? 'choice on' : 'choice'}>
+                  <input type="radio" name="poll-group" checked={g.id === gid} onChange={() => setGid(g.id)} />
+                  <span>{g.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
         <label className="field">
           <span>Titel</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={80} placeholder="z. B. Draftabend Januar" autoComplete="off" />
@@ -172,10 +190,10 @@ export function PollCreate({ me, onCreated, onBack }: { me: Me; onCreated(id: st
             {error}
           </p>
         )}
-        <button type="submit" className="btn primary big" disabled={busy || !title.trim()}>
+        <button type="submit" className="btn primary big" disabled={busy || !title.trim() || !group}>
           Umfrage starten
         </button>
-        <p className="muted small center-text">Alle Mitglieder der Gruppe bekommen danach einen Push.</p>
+        <p className="muted small center-text">{group && me.groups.length > 1 ? `Alle Mitglieder von „${group.name}“` : 'Alle Mitglieder der Gruppe'} bekommen danach einen Push.</p>
       </form>
     </main>
   );

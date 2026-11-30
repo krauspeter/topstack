@@ -65,7 +65,7 @@ export function App() {
   // Seiten mit unterer Tab-Leiste (Phase 6, AP-1): nur angemeldet, nicht im Life-Tracker
   const tab = tabFor(url.pathname);
   const showTabs = account.status === 'signed-in' && tab !== null && (tab !== 'start' || (!record && screen === 'home'));
-  const pollDot = usePollDot(account.status === 'signed-in' ? account.me.groups : [], showTabs, url.pathname);
+  const pollDot = usePollDot(showTabs, url.pathname);
 
   const page = ((): ReactNode => {
 
@@ -189,12 +189,12 @@ export function App() {
       if (account.status !== 'signed-in') return <main className="page center muted">Termine brauchen eine Anmeldung.</main>;
       const rest = url.pathname.slice('/termine/'.length);
       if (rest === 'neu') {
-        return <PollCreate me={account.me} onCreated={(id) => navigate(`/termine/umfrage/${id}`, true)} onBack={() => navigate('/termine')} />;
+        return <PollCreate me={account.me} preset={url.searchParams.get('gruppe')} onCreated={(id) => navigate(`/termine/umfrage/${id}`, true)} onBack={() => navigate('/termine')} />;
       }
       const poll = rest.match(/^umfrage\/([^/]+)$/);
-      if (poll) return <PollScreen key={poll[1]} id={poll[1]} onBack={() => navigate('/termine')} onNight={(nid) => navigate(`/termine/abend/${nid}`)} />;
+      if (poll) return <PollScreen key={poll[1]} id={poll[1]} groups={account.me.groups} onBack={() => navigate('/termine')} onNight={(nid) => navigate(`/termine/abend/${nid}`)} />;
       const night = rest.match(/^abend\/([^/]+)$/);
-      if (night) return <NightScreen key={night[1]} id={night[1]} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} onTournament={(tid) => navigate(`/turnier/${tid}`)} />;
+      if (night) return <NightScreen key={night[1]} id={night[1]} groups={account.me.groups} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} onTournament={(tid) => navigate(`/turnier/${tid}`)} />;
       return <Termine me={account.me} onGo={navigate} />;
     }
 

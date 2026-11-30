@@ -781,3 +781,11 @@ select { min-height: 48px; padding: 0 12px; border-radius: var(--radius-sm); bor
 /* ---------- Kalender (Phase 6, AP-5) ---------- */
 a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text); }
 a.btn.primary { color: var(--gold-ink); }
+
+/* ---------- Termine aller Gruppen (Phase 6, T20, Entwurf A) ---------- */
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.fchip.on { color: var(--text); border-color: var(--text); background: var(--surface-2); font-weight: 600; }
+.group-name { font-size: 0.8rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.night-card .group-name, .poll-card .group-name { color: var(--muted); }
+.past-when { display: grid; gap: 2px; text-align: left; }

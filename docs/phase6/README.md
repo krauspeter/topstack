@@ -185,6 +185,7 @@ Umgesetzt in #234 (30.11.2026), Migration 0016 (`tournament.game_night_id`). Vor
 | TC-192 | Erinnerung | Am Vortag 18 Uhr genau ein Push an Ja/Vielleicht; nicht bei Absage | AP-5 | hoch |
 | TC-198 | Abstimm-Erinnerung | Wer nicht abgestimmt hat, bekommt alle 24 h einen Push, nachts verschoben; nach der Stimme oder dem Festlegen keiner mehr | AP-5 | hoch |
 | TC-199 | WhatsApp und Vorschau | Teilen-Text mit Link; der Link liefert für Vorschau-Abrufe Titel, Termine und Bild, Menschen landen in der Umfrage | AP-4 | hoch |
+| TC-200 | Mehrere Gruppen | Abende und Umfragen aller eigenen Gruppen nach Datum, Filter, Gruppenwahl beim Anlegen; Gruppenname nur ab zwei Gruppen, auch im Push | AP-7 | hoch |
 | TC-193 | Turnier aus Termin | Set und Zusagen (auch Gäste) stehen im neuen Turnier | AP-6 | hoch |
 | TC-194 | Ausgaben verteilen | Booster gleich auf alle, Pizza auf drei; Summen Cent-genau | AP-8 | hoch |
 | TC-195 | Wenige Überweisungen | Vier Personen, drei Zahler: höchstens drei Überweisungen, Salden aufgehen | AP-8 | hoch |
@@ -224,6 +225,7 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T17 | Zusagen im Turnier (AP-6) | Ja ist dabei (auch Gäste), Mitglieder mit Vielleicht werden eingeladen, Gäste mit Vielleicht kommen nicht mit; wer vorbereitet, spielt mit (Vorgabe von Claude, 30.11.2026) |
 | T18 | Ab wann vorbereiten (AP-6) | Vom Vortag bis zum Ende des Abends, weil eine Gruppe nur ein offenes Turnier haben kann (Vorgabe von Claude, 30.11.2026) |
 | T19 | Turnier ohne Umfrage (AP-6) | Hängt sich an den Spieleabend von heute, sonst entsteht einer; ein selbst angelegter Abend verschwindet mit dem gelöschten Turnier (Vorgabe von Claude, 30.11.2026) |
+| T20 | Mehrere Gruppen | „Termine“ zeigt alle eigenen Gruppen gemeinsam nach Datum, ab zwei Gruppen mit Gruppenname und Filter (Entwurf A); Gruppenwahl beim Anlegen, Gruppenname in Detailansicht, Push und Teilen-Text, Punkt am Reiter über alle Gruppen (Peter, 30.11.2026, #237) |
 
 ---
 
