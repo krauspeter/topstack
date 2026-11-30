@@ -202,7 +202,13 @@ async def test_settle_undo_and_paypal(client, session, outbox):  # TC-196
         ("Ben", "Peter", 1000),
         ("Anna", "Peter", 1000),
     ]
-    assert {t["paypal_url"] for t in out["transfers"]} == {"https://paypal.me/PeterK/10.00EUR"}
+    # Den PayPal.me-Link bekommt nur, wer selbst zahlen muss
+    assert {t["paypal_url"] for t in out["transfers"]} == {None}
+    await as_user(client, session, users["Anna"])
+    links = {t["from_person"]: t["paypal_url"] for t in (await get(client, night))["transfers"]}
+    assert links[keys(out)["Anna"]] == "https://paypal.me/PeterK/10.00EUR"
+    assert links[keys(out)["Ben"]] is None
+    await as_user(client, session, users["Peter"])
     k = keys(out)
     body = {"from_person": k["Anna"], "to_person": k["Peter"], "amount_cents": 1000}
     url = f"/api/v1/game-nights/{night['id']}/settlements"

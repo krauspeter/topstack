@@ -160,10 +160,12 @@ Umgesetzt in #239 (30.11.2026), Migration 0017, Entscheidungen T22 bis T25. `exp
 
 ### AP-9 · Ausgaben: App (ca. 6 h) · Branch `feat/p6-expenses-app`
 
-- [ ] Entwurf als Artifact, Peter wählt
-- [ ] Am Spieleabend: Posten eintragen, wer schuldet wem, abhaken; offene Beträge je Person in der Übersicht
-- [ ] PayPal.me-Link mit Betrag, wenn der Empfänger einen Namen hinterlegt hat
-- [ ] E2E: Posten eintragen, Verteilung, Abhaken
+- [x] Entwurf als Artifact, Peter wählt
+- [x] Am Spieleabend: Posten eintragen, wer schuldet wem, abhaken; offene Beträge je Person in der Übersicht
+- [x] PayPal.me-Link mit Betrag, wenn der Empfänger einen Namen hinterlegt hat
+- [x] E2E: Posten eintragen, Verteilung, Abhaken
+
+Umgesetzt in #240. Entwurf A „Eigene Seite“ gewählt am 30.11.2026: Karte am Spieleabend, eigene Seite unter `/termine/abend/<id>/ausgaben`. Den PayPal.me-Link bekommt nur, wer selbst zahlen muss. Die Vorschau beim Eintragen kann um einen Cent je Person abweichen, weil der Rest reihum geht; verbindlich rechnet der Server.
 
 ### AP-10 · Release v1.2.1 und Gate G6 (ca. 1 h)
 

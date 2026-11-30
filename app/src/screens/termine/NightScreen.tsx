@@ -4,6 +4,7 @@ import type { GameNight, GroupMembership, Poll, PollAnswer } from '../../api/typ
 import { endFrom, fromInputs, groupLabel, nightTournament, toInputs, when } from '../../domain/poll';
 import { nightText } from '../../domain/share';
 import { DateLeaf } from '../Termine';
+import { ExpensesCard } from './ExpensesScreen';
 import { PrepareTournament } from './PrepareTournament';
 import { ShareRow } from './ShareRow';
 
@@ -13,6 +14,7 @@ interface Props {
   onBack(): void;
   onPoll(id: string): void;
   onTournament(id: string): void;
+  onExpenses(): void;
 }
 
 const ATTEND: { answer: PollAnswer; label: string }[] = [
@@ -22,7 +24,7 @@ const ATTEND: { answer: PollAnswer; label: string }[] = [
 ];
 
 /** Spieleabend (Phase 6, AP-3): Termin, Ort, Set, Zu- und Absagen; Ersteller verschieben oder sagen ab. */
-export function NightScreen({ id, groups: myGroups, onBack, onPoll, onTournament }: Props) {
+export function NightScreen({ id, groups: myGroups, onBack, onPoll, onTournament, onExpenses }: Props) {
   const [night, setNight] = useState<GameNight | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,6 +172,8 @@ export function NightScreen({ id, groups: myGroups, onBack, onPoll, onTournament
             {tournament ? 'Weiteres Turnier vorbereiten' : 'Turnier vorbereiten'}
           </button>
         ))}
+
+      <ExpensesCard nightId={night.id} onOpen={onExpenses} />
 
       {night.status !== 'cancelled' && (
         <a className="btn" href={`/api/v1/game-nights/${night.id}/ics`} download="spieleabend.ics">

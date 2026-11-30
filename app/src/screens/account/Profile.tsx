@@ -2,6 +2,7 @@ import { GroupMembers } from './GroupMembers';
 import { MyAwards } from './MyAwards';
 import { CalendarSubscription } from './CalendarSubscription';
 import { Notifications } from './Notifications';
+import { PaypalName } from './PaypalName';
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import { createPasskey, passkeysSupported } from '../../api/passkeys';
@@ -188,6 +189,8 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
       <Notifications />
 
       <CalendarSubscription />
+
+      <PaypalName me={me} onChange={onChange} />
 
       <section className="stack">
         <h3>Gruppen</h3>
