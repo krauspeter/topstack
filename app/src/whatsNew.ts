@@ -7,6 +7,12 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.2.0': [
+    'Termine: Umfrage starten, im Raster abstimmen und den Spieleabend festlegen.',
+    'Umfrage in WhatsApp teilen: Gäste stimmen über den Link ohne Konto ab.',
+    'Spieleabende im Kalender deines Handys, dazu eine Erinnerung am Vortag.',
+    'Am Spieleabend mit einem Tipp das Turnier vorbereiten, die Zusagen sind schon drin.',
+  ],
   '1.1.1': [
     'Awards: Nach jedem Turnier gibt es Medaillen wie Phönix, Blitzsieg oder Dampfhammer, dazu wählt ihr den Spieler des Abends.',
     'Im Profil zeigt ein Regal deine Awards und wer „Bester der letzten 3 Drafts“ ist.',
