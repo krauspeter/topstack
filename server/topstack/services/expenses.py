@@ -353,7 +353,10 @@ async def overview(db: AsyncSession, a: Access, night: GameNight, user: AppUser)
                 t.to,
                 t.amount,
                 _may_settle(a, night, known.get(t.from_), known.get(t.to), user),
-                rules.paypal_url(paypal[t.to], t.amount) if t.to in paypal else None,
+                # Den PayPal.me-Namen sieht nur, wer selbst zahlen muss
+                rules.paypal_url(paypal[t.to], t.amount)
+                if t.to in paypal and known[t.from_].user_id == user.id
+                else None,
             )
             for t in moves
         ],
@@ -487,7 +490,7 @@ async def settle(
             msg = Message(
                 title="Ausgaben",
                 body=f"{other.name} {verb}: {rules.euro(amount)}",
-                url=f"/termine/abend/{night.id}",
+                url=f"/termine/abend/{night.id}/ausgaben",
                 tag=f"night:{night.id}:settled",
             )
             await polls.send(db, night.group_id, "expense_settled", msg, [me.user_id])
@@ -539,7 +542,7 @@ async def remind(db: AsyncSession, night: GameNight, at: datetime) -> int:
         msg = Message(
             title="Ausgaben vom Spieleabend",
             body="Du schuldest " + " und ".join(parts),
-            url=f"/termine/abend/{night.id}",
+            url=f"/termine/abend/{night.id}/ausgaben",
             tag=f"night:{night.id}:expenses",
         )
         await polls.send(db, night.group_id, "expense_reminder", msg, [user_id])

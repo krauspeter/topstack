@@ -568,3 +568,42 @@ test('Termine: mehrere Gruppen', async ({ page }) => {
   await expect(page.getByText('Januar-Runde')).toBeVisible();
   await shoot(page, 'termine-gruppen');
 });
+
+test('Termine: Ausgaben', async ({ page }) => {
+  await signedIn(page);
+  const night = {
+    id: 'n-1', group_id: GROUP, poll_id: null, starts_at: new Date(2029, 11, 13, 19).toISOString(), ends_at: null, location: 'bei Ben', set_code: 'DSK', status: 'past', created_by: 'Ben',
+    can_manage: false, can_answer: false, yes: ['Anna', 'Ben', 'Gustav'], maybe: [], no: [], my_answer: 'yes', guests: ['Gustav'], can_prepare: false, tournaments: [],
+  };
+  const p = (key: string, name: string, balance_cents: number, attending = true) => ({ key, name, is_guest: key.startsWith('g:'), attending, balance_cents });
+  const e = (id: string, payer: string, kind: string, amount_cents: number, note: string | null, split: string, n: number, can_edit: boolean) => ({
+    id, payer, kind, amount_cents, note, split, created_by: 'Ben', created_at: '2029-12-13T22:00:00Z', can_edit, shares: Array.from({ length: n }, (_, i) => ({ person: `x${i}`, value: null, amount_cents: 1 })),
+  });
+  const overview = {
+    game_night_id: 'n-1', me: 'p:anna', can_add: true, total_cents: 11080,
+    people: [p('p:anna', 'Anna', -1750), p('p:ben', 'Ben', 4390), p('p:dana', 'Dana', -520), p('g:Gustav', 'Gustav', -2120), p('p:chris', 'Chris', 0, false)],
+    expenses: [e('e1', 'p:ben', 'booster', 7200, '12 Booster DSK', 'equal', 4, false), e('e2', 'p:anna', 'food', 2480, 'Pizza', 'exact', 3, true), e('e3', 'p:ben', 'drinks', 1400, null, 'shares', 4, false)],
+    transfers: [
+      { from_person: 'p:anna', to_person: 'p:ben', amount_cents: 1750, can_settle: true, paypal_url: 'https://paypal.me/BenB/17.50EUR' },
+      { from_person: 'p:dana', to_person: 'p:ben', amount_cents: 520, can_settle: false, paypal_url: null },
+      { from_person: 'g:Gustav', to_person: 'p:ben', amount_cents: 2120, can_settle: false, paypal_url: null },
+    ],
+    settlements: [],
+  };
+  await page.route('**/api/v1/game-nights/n-1', (route) => json(route, night));
+  await page.route('**/api/v1/game-nights/n-1/expenses', (route) => json(route, overview));
+  await page.route('**/api/v1/me/polls', (route) => json(route, []));
+  await page.goto('/termine/abend/n-1/ausgaben');
+  await expect(page.locator('.saldo')).toBeVisible();
+  await shoot(page, 'ausgaben');
+  await page.getByRole('button', { name: 'Ausgabe eintragen' }).click();
+  await page.getByRole('button', { name: 'Essen' }).click();
+  await page.getByLabel('Betrag in Euro').fill('24,80');
+  await page.getByLabel('Wofür').fill('Pizza');
+  await page.getByRole('button', { name: 'Beträge' }).click();
+  await page.getByLabel('Euro für Du').fill('9,80');
+  await page.getByLabel('Euro für Ben').fill('8');
+  await page.getByLabel('Euro für Gustav').fill('5');
+  await page.getByLabel('Euro für Gustav').blur();
+  await shoot(page, 'ausgaben-eintragen');
+});

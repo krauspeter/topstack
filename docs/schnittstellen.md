@@ -187,7 +187,7 @@ Personen heißen `p:<Spieler-ID>` oder `g:<Gastname>`; ein neuer Gast entsteht d
 
 | Methode | Pfad | Zweck |
 | --- | --- | --- |
-| GET | `/game-nights/{nid}/expenses` | Übersicht: `people` (mit `attending` für die Vorauswahl und `balance_cents`), `expenses`, `transfers` (wer wem wie viel, möglichst wenige, mit `paypal_url`), `settlements`, `total_cents` |
+| GET | `/game-nights/{nid}/expenses` | Übersicht: `people` (mit `attending` für die Vorauswahl und `balance_cents`), `expenses`, `transfers` (wer wem wie viel, möglichst wenige; `paypal_url` nur in der eigenen Schuld), `settlements`, `total_cents` |
 | POST | `/game-nights/{nid}/expenses` | Posten eintragen: `{payer, kind, amount_cents, note?, split, shares: [{person, value?}]}`; `kind` = `booster`, `food`, `drinks`, `other`; `split` = `equal` (ohne `value`), `exact` (Cent, Summe = Betrag), `shares` (Anteile), `percent` (Hundertstel Prozent, Summe 10000) |
 | PUT, DELETE | `/expenses/{eid}` | Ändern oder löschen: wer eingetragen oder bezahlt hat, und Admins |
 | POST | `/game-nights/{nid}/settlements` | Vorgeschlagene Überweisung abhaken (`{from_person, to_person, amount_cents}`); `409`, wenn sich der Vorschlag geändert hat |

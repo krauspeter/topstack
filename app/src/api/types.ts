@@ -22,6 +22,8 @@ export interface Me {
   groups: GroupMembership[];
   /** Profilbild (AP-15): „preset:<Wesen>“ oder Adresse des eigenen Bildes. */
   avatar?: string | null;
+  /** PayPal.me-Name, freiwillig (Phase 6, AP-9). */
+  paypal_name?: string | null;
 }
 
 export interface InvitationInfo {
@@ -654,4 +656,37 @@ export interface PublicPoll {
   poll: Poll | null;
   member_poll_id: string | null;
   group_name: string;
+}
+
+// ---------------------------------------------------------------------------
+// Ausgaben eines Spieleabends (Phase 6, AP-8/AP-9); Beträge in Cent
+// ---------------------------------------------------------------------------
+
+export type ExpenseKind = 'booster' | 'food' | 'drinks' | 'other';
+export type ExpenseSplit = 'equal' | 'exact' | 'shares' | 'percent';
+
+export interface Expense {
+  id: string;
+  payer: string;
+  kind: ExpenseKind;
+  amount_cents: number;
+  note: string | null;
+  split: ExpenseSplit;
+  /** `value`: Cent, Anteile oder Hundertstel Prozent, je nach Aufteilung. */
+  shares: { person: string; value: number | null; amount_cents: number }[];
+  created_by: string | null;
+  created_at: string;
+  can_edit: boolean;
+}
+
+export interface Expenses {
+  game_night_id: string;
+  /** Eigener Schlüssel „p:<Spieler-ID>“; Gäste heißen „g:<Name>“. */
+  me: string | null;
+  can_add: boolean;
+  total_cents: number;
+  people: { key: string; name: string; is_guest: boolean; attending: boolean; balance_cents: number }[];
+  expenses: Expense[];
+  transfers: { from_person: string; to_person: string; amount_cents: number; can_settle: boolean; paypal_url: string | null }[];
+  settlements: { id: string; from_person: string; to_person: string; amount_cents: number; created_at: string; can_undo: boolean }[];
 }

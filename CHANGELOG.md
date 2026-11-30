@@ -15,6 +15,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Expenses in the app (Phase 6, AP-9, design A): a card on the game night shows
+  your balance and opens the expenses with who pays whom, the items and what is
+  done; entering an item takes a kind, an amount, a payer and one of four splits
+  with the missing rest shown right away, guests by name included. The profile
+  takes an optional PayPal.me name, which yields a link with the amount (#240)
 - Expenses of a game night on the server (Phase 6, AP-8): members enter items and
   split them equally, by exact amounts, shares or percent among members and
   guests, to the cent; balances and a proposal with as few transfers as possible,

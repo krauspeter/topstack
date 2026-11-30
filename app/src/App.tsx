@@ -19,6 +19,7 @@ import { ChooseStarter, MatchEnd } from './screens/Between';
 import { Home } from './screens/Home';
 import { TabBar, tabFor } from './screens/TabBar';
 import { Termine } from './screens/Termine';
+import { ExpensesScreen } from './screens/termine/ExpensesScreen';
 import { GuestPoll } from './screens/termine/GuestPoll';
 import { NightScreen } from './screens/termine/NightScreen';
 import { PollCreate } from './screens/termine/PollCreate';
@@ -194,7 +195,9 @@ export function App() {
       const poll = rest.match(/^umfrage\/([^/]+)$/);
       if (poll) return <PollScreen key={poll[1]} id={poll[1]} groups={account.me.groups} onBack={() => navigate('/termine')} onNight={(nid) => navigate(`/termine/abend/${nid}`)} />;
       const night = rest.match(/^abend\/([^/]+)$/);
-      if (night) return <NightScreen key={night[1]} id={night[1]} groups={account.me.groups} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} onTournament={(tid) => navigate(`/turnier/${tid}`)} />;
+      if (night) return <NightScreen key={night[1]} id={night[1]} groups={account.me.groups} onBack={() => navigate('/termine')} onPoll={(pid) => navigate(`/termine/umfrage/${pid}`)} onTournament={(tid) => navigate(`/turnier/${tid}`)} onExpenses={() => navigate(`/termine/abend/${night[1]}/ausgaben`)} />;
+      const spent = rest.match(/^abend\/([^/]+)\/ausgaben$/);
+      if (spent) return <ExpensesScreen key={spent[1]} nightId={spent[1]} groups={account.me.groups} onBack={() => navigate(`/termine/abend/${spent[1]}`)} />;
       return <Termine me={account.me} onGo={navigate} />;
     }
 
