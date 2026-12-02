@@ -9,7 +9,7 @@ Alle Befehle sind für **Git Bash** unter Windows geschrieben.
 ## 0. Kurzfassung
 
 ```bash
-cd /d/OneDrive/Projekte/git/Projects/topstack
+cd /c/dev/topstack
 git switch main
 git pull
 cd app
@@ -26,7 +26,7 @@ Dann `http://localhost:5173` am PC öffnen oder die angezeigte `Network`-Adresse
 Jedes neue Git-Bash-Fenster startet in deinem Benutzerordner. Wechsle deshalb immer zuerst ins Projekt:
 
 ```bash
-cd /d/OneDrive/Projekte/git/Projects/topstack
+cd /c/dev/topstack
 ```
 
 **Den gemergten Stand testen (empfohlen):**
@@ -198,7 +198,7 @@ Eine kurze Checkliste für einen vollständigen Durchlauf:
 
 | Meldung | Ursache | Lösung |
 | --- | --- | --- |
-| `Could not read package.json ... C:\Users\Peter\package.json` | Terminal steht im falschen Ordner | `cd /d/OneDrive/Projekte/git/Projects/topstack/app` |
+| `Could not read package.json ... C:\Users\Peter\package.json` | Terminal steht im falschen Ordner | `cd /c/dev/topstack/app` |
 | `command not found: cloudflared` | Noch nicht installiert oder Terminal zu alt | `winget install Cloudflare.cloudflared`, Git Bash neu öffnen |
 | `Blocked request. This host is not allowed` | Vite kennt die Tunnel-Adresse nicht | Neuesten Stand holen (`git pull`), dort ist es erlaubt |
 | Handy erreicht die WLAN-Adresse nicht | Firewall oder anderes WLAN | Zugriff für private Netzwerke erlauben, gleiches WLAN prüfen |
