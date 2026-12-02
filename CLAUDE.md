@@ -9,7 +9,7 @@ Stand dieser Datei: 30.11.2026. **v1.2.0 geht in die Produktion (Terminumfrage, 
 Peter ist Product Owner, Entwickler und Betreiber in einer Person. Er hat einen Hintergrund in Maschinenbau und Embedded-Software (Automotive), ist aber neu bei GitHub, Web-Entwicklung und Betrieb.
 
 - **Sprache:** Mit Peter Deutsch. Code-Kommentare, Doku, UI-Texte und PR-Beschreibungen auf Deutsch. **Commit-Nachrichten auf Englisch**, immer mit Beschreibung (Betreffzeile plus Absatz, was und warum), nie nur eine Zeile.
-- **Wo läuft ein Befehl?** Bei jedem Befehl, den Peter ausführen soll, dazusagen, ob er auf dem **PC** (Git Bash unter Windows, Repo unter `/d/OneDrive/Projekte/git/Projects/topstack`) oder auf dem **Heimserver** (per SSH, `peter@heimserver`) läuft, und in welchem Ordner.
+- **Wo läuft ein Befehl?** Bei jedem Befehl, den Peter ausführen soll, dazusagen, ob er auf dem **PC** (Git Bash unter Windows, Repo unter `/c/dev/topstack`) oder auf dem **Heimserver** (per SSH, `peter@heimserver`) läuft, und in welchem Ordner.
 - **Befehle einzeln:** Peter kopiert Befehle ins Terminal. Lange Blöcke einzeln geben, nie mehrere Befehle für `nano` oder interaktive Programme in einem Block.
 - **GitHub Schritt für Schritt:** PRs mergen, Actions ansehen, Releases: genau erklären, wo man klickt.
 - **PR-Beschreibung:** immer mit dem Abschnitt „Nach dem Einspielen“, der sagt, welche Version und Update-Nummer die App danach unten auf dem Startbildschirm zeigt (z. B. „v1.0.1 · Update #166“). Die Update-Nummer ist die Nummer des PRs, aus dem das Image stammt.
