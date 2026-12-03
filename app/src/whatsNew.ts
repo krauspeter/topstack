@@ -7,6 +7,12 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.2.1': [
+    'Ausgaben teilen: Booster, Pizza und Getränke am Spieleabend eintragen, TopStack rechnet aus, wer wem was zahlt.',
+    'Aufteilen gleich, nach Beträgen, Anteilen oder Prozent; abhaken, wenn bezahlt.',
+    'PayPal.me im Profil hinterlegen, dann bekommen andere einen Link mit dem Betrag.',
+    'Tour durch die App, jederzeit im Profil.',
+  ],
   '1.2.0': [
     'Termine: Umfrage starten, im Raster abstimmen und den Spieleabend festlegen.',
     'Umfrage in WhatsApp teilen: Gäste stimmen über den Link ohne Konto ab.',
