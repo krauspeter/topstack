@@ -170,7 +170,7 @@ Umgesetzt in #240. Entwurf A „Eigene Seite“ gewählt am 30.11.2026: Karte am
 ### AP-10 · Release v1.2.1 und Gate G6 (ca. 1 h)
 
 - [x] Tour durch die App vor dem Release (T26, #243)
-- [ ] „Was ist neu“, Release `v1.2.1`
+- [x] „Was ist neu“, Release `v1.2.1` (Release-PR #244, 03.12.2026)
 - [ ] Abnahme G6: echter Spieleabend per Umfrage geplant, Ausgaben verteilt
 - [ ] Roadmap und Plan auf „abgeschlossen“
 
