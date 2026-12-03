@@ -73,6 +73,7 @@ export function TabBar({ active, dots = [], onGo }: { active: Tab; dots?: Tab[];
           className={t.id === active ? 'tab on' : 'tab'}
           aria-current={t.id === active ? 'page' : undefined}
           onClick={() => onGo(t.path)}
+          data-tour={t.id}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" {...ICON}>
             {t.icon}

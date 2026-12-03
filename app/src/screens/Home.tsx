@@ -18,6 +18,8 @@ interface Props {
   onOpenTournament(id: string): void;
   /** Anmeldestand neu abfragen (Knopf „Erneut versuchen“ im Offline-Hinweis). */
   onRetry(): void;
+  /** Beim Update ersetzt das Tour-Angebot „Was ist neu“ (v1.2.1). */
+  hideWhatsNew?: boolean;
 }
 
 export function Home({
@@ -29,6 +31,7 @@ export function Home({
   onFeedback,
   onOpenTournament,
   onRetry,
+  hideWhatsNew = false,
 }: Props) {
   const me = account.status === 'signed-in' ? account.me : null;
   const { cards, reload } = useHomeCards(me);
@@ -52,14 +55,14 @@ export function Home({
         ))}
 
         <nav className="stack">
-          <button className={matchPrimary ? 'btn primary big' : 'btn big'} onClick={onNewMatch}>
+          <button className={matchPrimary ? 'btn primary big' : 'btn big'} onClick={onNewMatch} data-tour="match">
             Freies Match
           </button>
           {/* Rangliste und Turniere sind seit Phase 6 (AP-1) in der Tab-Leiste */}
         </nav>
 
         <Footer account={account} onLogin={onLogin} onProfile={onProfile} onFeedback={onFeedback} onRetry={onRetry} />
-        <WhatsNew />
+        {!hideWhatsNew && <WhatsNew />}
       </main>
     );
   }
@@ -77,17 +80,17 @@ export function Home({
       </header>
 
       <nav className="stack">
-        <button className="btn primary big" onClick={onNewMatch}>
+        <button className="btn primary big" onClick={onNewMatch} data-tour="match">
           Freies Match
         </button>
         {/* Angemeldet in einer Gruppe: Turnier und Rangliste in der Tab-Leiste (Phase 6, AP-1) */}
-        <button className="btn big" onClick={onSeating}>
+        <button className="btn big" onClick={onSeating} data-tour="seating">
           Draftplätze auslosen
         </button>
       </nav>
 
       <Footer account={account} onLogin={onLogin} onProfile={onProfile} onFeedback={onFeedback} onRetry={onRetry} />
-      <WhatsNew />
+      {!hideWhatsNew && <WhatsNew />}
     </main>
   );
 }
@@ -113,7 +116,7 @@ function Footer({
           </button>
         )}
         {account.status === 'anonymous' && (
-          <button className="btn ghost account" onClick={onLogin}>
+          <button className="btn ghost account" onClick={onLogin} data-tour="login">
             Anmelden
           </button>
         )}

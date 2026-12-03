@@ -19,6 +19,10 @@ import { ChooseStarter, MatchEnd } from './screens/Between';
 import { Home } from './screens/Home';
 import { TabBar, tabFor } from './screens/TabBar';
 import { Termine } from './screens/Termine';
+import { Tour, TourOffer } from './screens/Tour';
+import { type TourKind, markTourSeen, tourAction, tourSeen } from './domain/tour';
+import { BUILD } from './build';
+import { markVersionSeen, seenAtStartup } from './whatsNew';
 import { ExpensesScreen } from './screens/termine/ExpensesScreen';
 import { GuestPoll } from './screens/termine/GuestPoll';
 import { NightScreen } from './screens/termine/NightScreen';
@@ -67,6 +71,19 @@ export function App() {
   const tab = tabFor(url.pathname);
   const showTabs = account.status === 'signed-in' && tab !== null && (tab !== 'start' || (!record && screen === 'home'));
   const pollDot = usePollDot(showTabs, url.pathname);
+
+  // Tour durch die App (v1.2.1): einmal von selbst, beim Update als Angebot, sonst aus dem Profil
+  const [tour, setTour] = useState<TourKind | null>(null);
+  const [offer, setOffer] = useState(false);
+  const onStart = url.pathname === '/' && screen === 'home' && !record;
+  const accountReady = account.status === 'signed-in' || account.status === 'anonymous';
+  useEffect(() => {
+    if (!onStart || !accountReady || tour || offer || !autoTour()) return;
+    const kind: TourKind = account.status === 'signed-in' ? 'member' : 'guest';
+    const action = tourAction(kind === 'member', seenAtStartup(), tourSeen(kind));
+    if (action === 'start') setTour(kind);
+    else if (action === 'offer') setOffer(true);
+  }, [onStart, accountReady, account.status, tour, offer]);
 
   const page = ((): ReactNode => {
 
@@ -291,6 +308,10 @@ export function App() {
               void signOut().then(home);
             }}
             onBack={home}
+            onTour={() => {
+              navigate('/');
+              setTour('member');
+            }}
           />
         );
       }
@@ -445,16 +466,46 @@ export function App() {
             onFeedback={() => navigate('/feedback')}
             onOpenTournament={(id) => navigate(`/turnier/${id}`)}
             onRetry={() => void refresh()}
+            hideWhatsNew={offer}
           />
         );
     }
   })();
 
-  if (!showTabs || tab === null) return page;
+  const overlay = tour ? (
+    <Tour kind={tour} onClose={() => setTour(null)} />
+  ) : offer ? (
+    <TourOffer
+      onStart={() => {
+        markVersionSeen(BUILD.version);
+        setOffer(false);
+        setTour('member');
+      }}
+      onLater={() => {
+        markVersionSeen(BUILD.version);
+        markTourSeen('member');
+        setOffer(false);
+      }}
+    />
+  ) : null;
+
+  if (!showTabs || tab === null)
+    return (
+      <>
+        {page}
+        {overlay}
+      </>
+    );
   return (
     <>
       <div className="with-tabs">{page}</div>
       <TabBar active={tab} dots={pollDot ? ['termine'] : []} onGo={(path) => navigate(path)} />
+      {overlay}
     </>
   );
+}
+
+/** In den E2E-Tests startet die Tour nur, wenn ein Test sie ausdrücklich will. */
+function autoTour(): boolean {
+  return import.meta.env.MODE !== 'e2e' || (window as { __TOPSTACK_TOUR__?: boolean }).__TOPSTACK_TOUR__ === true;
 }

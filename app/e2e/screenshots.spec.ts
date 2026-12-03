@@ -607,3 +607,30 @@ test('Termine: Ausgaben', async ({ page }) => {
   await page.getByLabel('Euro für Gustav').blur();
   await shoot(page, 'ausgaben-eintragen');
 });
+
+test('Tour durch die App', async ({ page }) => {
+  await signedIn(page);
+  await page.route('**/api/v1/groups/*/tournaments', (route) => json(route, []));
+  await page.route('**/api/v1/me/polls', (route) => json(route, []));
+  await page.addInitScript(() => {
+    (window as { __TOPSTACK_TOUR__?: boolean }).__TOPSTACK_TOUR__ = true;
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('Termine');
+  await shoot(page, 'tour-termine');
+});
+
+test('Tour: Angebot beim Update', async ({ page }) => {
+  await signedIn(page);
+  await page.route('**/api/v1/groups/*/tournaments', (route) => json(route, []));
+  await page.route('**/api/v1/me/polls', (route) => json(route, []));
+  await page.addInitScript(() => {
+    (window as { __TOPSTACK_TOUR__?: boolean }).__TOPSTACK_TOUR__ = true;
+    localStorage.setItem('topstack.seenVersion', '1.2.0');
+  });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Tour starten' })).toBeVisible();
+  await shoot(page, 'tour-angebot');
+});
