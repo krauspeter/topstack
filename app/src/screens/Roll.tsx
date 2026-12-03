@@ -3,6 +3,7 @@ import { rollDie, rollWinner } from '../domain/dice';
 import type { MatchPlayer } from '../domain/match';
 import { buzz } from '../hooks';
 import { halfStyle, playerColors } from '../theme';
+import { D20 } from './D20';
 
 const ROLL_MS = 900;
 
@@ -68,15 +69,12 @@ export function Roll({ players, onStart, onCancel }: Props) {
             style={halfStyle(playerColors(p, i === 0 ? 0 : 1))}
           >
             <button
-              className={`die ${spinning[p.id] !== undefined ? 'spinning' : ''} ${winner === p.id ? 'won' : ''}`}
+              className={`die ${spinning[p.id] !== undefined ? 'spinning' : ''} ${winner === p.id ? 'won' : winner ? 'lost' : ''}`}
               onClick={() => roll(p.id)}
               disabled={done || winner !== null}
               aria-label={`${p.name} würfelt`}
             >
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <polygon points="50,4 93,28 93,72 50,96 7,72 7,28" />
-              </svg>
-              <span data-testid={`roll-${p.id}`}>{value ?? 'W20'}</span>
+              <D20 value={value} testId={`roll-${p.id}`} />
             </button>
             <p className="who">{p.name}</p>
             {winner === p.id ? (

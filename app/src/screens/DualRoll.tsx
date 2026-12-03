@@ -4,6 +4,7 @@ import type { TrackerInfo } from '../api/types';
 import { rollDie } from '../domain/dice';
 import type { MatchConfig } from '../domain/match';
 import { buzz } from '../hooks';
+import { D20 } from './D20';
 import { halfStyle, playerColors } from '../theme';
 
 const ROLL_MS = 900;
@@ -83,11 +84,8 @@ export function DualRoll({ config, device, onInfo, onStart, onCancel }: Props) {
   return (
     <main className="table dual">
       <section className="half roll" style={halfStyle(playerColors(opp, oppIndex))} data-testid="half-opponent">
-        <div className={`die ${winner === opp.id ? "won" : ""}`} role="img" aria-label={`W20 von ${opp.name}`}>
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <polygon points="50,4 93,28 93,72 50,96 7,72 7,28" />
-          </svg>
-          <span data-testid={`roll-${opp.id}`}>{oppRoll ?? (oppHere ? '…' : '?')}</span>
+        <div className={`die ${winner === opp.id ? "won" : winner ? "lost" : ""}`} role="img" aria-label={`W20 von ${opp.name}`}>
+          <D20 value={oppRoll ?? (oppHere ? '…' : '?')} testId={`roll-${opp.id}`} />
         </div>
         <p className="who">{opp.name}</p>
         <p className="hint" data-testid="opponent-status">
@@ -112,15 +110,12 @@ export function DualRoll({ config, device, onInfo, onStart, onCancel }: Props) {
 
       <section className="half roll" style={halfStyle(playerColors(mine, meIndex))} data-testid="half-me">
         <button
-          className={`die ${spin !== null ? 'spinning' : ''} ${winner === me ? 'won' : ''}`}
+          className={`die ${spin !== null ? 'spinning' : ''} ${winner === me ? 'won' : winner ? 'lost' : ''}`}
           onClick={roll}
           disabled={!oppHere || !meHere || myRoll !== undefined || sending || spin !== null}
           aria-label={`${mine.name} würfelt`}
         >
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <polygon points="50,4 93,28 93,72 50,96 7,72 7,28" />
-          </svg>
-          <span data-testid={`roll-${me}`}>{spin ?? myRoll ?? 'W20'}</span>
+          <D20 value={spin ?? myRoll ?? 'W20'} testId={`roll-${me}`} />
         </button>
         <p className="who">{mine.name}</p>
         {!meHere ? (

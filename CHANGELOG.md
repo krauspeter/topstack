@@ -19,6 +19,9 @@ section into a release; a short German "Was ist neu" for the app lives in
   with a lamp glow at the top, Big Shoulders for page titles and big numbers,
   rounder cards and buttons, a gold mark on the active tab; the start page shows
   the group and the next game night (#245)
+- New look "Spielbrett", part 2: life tracker with huge life totals in Big
+  Shoulders, drawn icons for undo and menu, and a real W20 die shape for the
+  start roll; the losing die dims, the winning one glows gold (#246)
 
 ## [1.2.1] - 2026-12-03
 
