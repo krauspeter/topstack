@@ -46,8 +46,8 @@ export default defineConfig(({ mode }) => ({
         lang: 'de',
         start_url: '/',
         scope: '/',
-        theme_color: '#121218',
-        background_color: '#121218',
+        theme_color: '#15120e',
+        background_color: '#15120e',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

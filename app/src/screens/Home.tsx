@@ -4,6 +4,8 @@ import { markVersionSeen, pendingWhatsNew, seenAtStartup } from '../whatsNew';
 import { type Account, reauthenticate } from '../store/useAccount';
 import { TournamentCard, useHomeCards } from './HomeTournament';
 import { ResetAppButton } from '../UpdateBanner';
+import { useActiveGroup } from '../store/activeGroup';
+import { NextNight } from './NextNight';
 
 interface Props {
   account: Account;
@@ -16,6 +18,8 @@ interface Props {
   onProfile(): void;
   onFeedback(): void;
   onOpenTournament(id: string): void;
+  /** Nächster Spieleabend (Design „Spielbrett“). */
+  onOpenNight(id: string): void;
   /** Anmeldestand neu abfragen (Knopf „Erneut versuchen“ im Offline-Hinweis). */
   onRetry(): void;
   /** Beim Update ersetzt das Tour-Angebot „Was ist neu“ (v1.2.1). */
@@ -30,24 +34,27 @@ export function Home({
   onProfile,
   onFeedback,
   onOpenTournament,
+  onOpenNight,
   onRetry,
   hideWhatsNew = false,
 }: Props) {
   const me = account.status === 'signed-in' ? account.me : null;
+  const [group] = useActiveGroup(me?.groups ?? []);
   const { cards, reload } = useHomeCards(me);
   // Gold (ADR-0011): im laufenden Turnier gehört es der Karte, sonst dem freien Match
   const matchPrimary = !cards.some((c) => c.hot || c.primary);
 
-  if (cards.length > 0) {
+  if (me) {
     return (
-      <main className="page home with-tournament">
-        <header className="brand compact">
+      <main className="page home signed">
+        <header className="home-head">
           <svg viewBox="0 0 64 64" aria-hidden="true" className="brand-mark">
             <rect x="14" y="22" width="36" height="26" rx="4" />
             <rect x="18" y="16" width="28" height="26" rx="4" />
             <rect x="22" y="10" width="20" height="26" rx="4" />
           </svg>
           <h1>TopStack</h1>
+          {group && <span className="group-chip">{group.name}</span>}
         </header>
 
         {cards.map((c) => (
@@ -58,8 +65,12 @@ export function Home({
           <button className={matchPrimary ? 'btn primary big' : 'btn big'} onClick={onNewMatch} data-tour="match">
             Freies Match
           </button>
-          {/* Rangliste und Turniere sind seit Phase 6 (AP-1) in der Tab-Leiste */}
+          <button className="btn big" onClick={onSeating} data-tour="seating">
+            Draftplätze auslosen
+          </button>
         </nav>
+
+        <NextNight onOpen={onOpenNight} />
 
         <Footer account={account} onLogin={onLogin} onProfile={onProfile} onFeedback={onFeedback} onRetry={onRetry} />
         {!hideWhatsNew && <WhatsNew />}
