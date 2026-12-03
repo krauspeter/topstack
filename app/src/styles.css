@@ -860,3 +860,39 @@ a.btn.primary { color: var(--gold-ink); }
 .db-month { font-size: 0.75rem; font-weight: 600; }
 .nr-body { display: grid; gap: 4px; min-width: 0; }
 .nr-body strong { font-size: 1.0625rem; }
+
+/* ---------- Design „Spielbrett“ (ADR-0024), Teil 2: Life-Tracker und Würfeln ---------- */
+/* Licht fällt von der Mitte auf beide Spielerflächen (die obere ist gedreht) */
+.table > .half { position: relative; isolation: isolate; }
+.table > .half::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 90% at 50% 0%, rgb(255 240 210 / 0.1), rgb(255 240 210 / 0) 70%); }
+.table > .half:first-child::before { background: radial-gradient(120% 90% at 50% 100%, rgb(255 240 210 / 0.1), rgb(255 240 210 / 0) 70%); }
+.table > .half.flipped::before { background: radial-gradient(120% 90% at 50% 0%, rgb(255 240 210 / 0.1), rgb(255 240 210 / 0) 70%); }
+.step { font-size: 2.75rem; font-weight: 300; color: color-mix(in srgb, var(--text) 72%, transparent); }
+.life .value { font-family: var(--font-display); font-weight: 800; font-size: clamp(7rem, 40vw, 13rem); line-height: 0.82; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.life .who { color: var(--text); font-size: 1.1875rem; font-weight: 600; }
+.delta { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; }
+.delta.down { color: color-mix(in srgb, var(--down) 70%, #ffc2b8); }
+.life .badge { text-transform: none; letter-spacing: 0; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; }
+.pips i { width: 12px; height: 12px; border-color: color-mix(in srgb, var(--text) 60%, transparent); }
+.pips i.on { background: var(--gold); border-color: var(--gold); }
+.center-bar { min-height: 68px; padding: 0 10px; }
+.center-bar .btn.icon { width: 48px; min-width: 48px; min-height: 48px; display: grid; place-items: center; }
+.bar-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bar-icon.dots { fill: currentColor; stroke: none; }
+.score strong { font-size: 1rem; }
+.score span { font-size: 0.875rem; }
+
+/* W20 als Würfelform */
+.die { width: 170px; height: 188px; }
+.die .d20 { position: absolute; inset: 0; width: 100%; height: 100%; }
+.die .d20-face { fill: rgb(0 0 0 / 0.18); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.die .d20-inner { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; }
+.die .d20-edges { fill: none; stroke: var(--text); stroke-width: 1.2; opacity: 0.6; }
+.die .d20-value { position: relative; top: 6px; font-family: var(--font-display); font-weight: 800; font-size: 3.4rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.die.spinning .d20 { animation: spin 0.35s linear infinite; }
+.die.won .d20-face, .die.won .d20-inner, .die.won .d20-edges { stroke: var(--gold); }
+.die.won .d20-face { stroke-width: 3; }
+.die.won .d20-value { color: color-mix(in srgb, var(--gold) 55%, #fff6dc); }
+.die.lost { opacity: 0.55; }
+.roll .who { font-size: 1.125rem; }
+@media (prefers-reduced-motion: reduce) { .die.spinning .d20 { animation: none; } }

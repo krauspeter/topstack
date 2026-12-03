@@ -136,7 +136,9 @@ export function Tracker({ config, state, events, onChange, onUndo, onWin, onAbor
 
       <div className="center-bar">
         <button className="btn ghost icon" onClick={onUndo} aria-label="Rückgängig">
-          ↶
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="bar-icon">
+            <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
         </button>
         <div className="score" data-testid="score">
           <strong>Spiel {game.number}</strong>
@@ -159,7 +161,11 @@ export function Tracker({ config, state, events, onChange, onUndo, onWin, onAbor
           </span>
         </div>
         <button className="btn ghost icon" onClick={() => setMenu(true)} aria-label="Menü">
-          ⋯
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="bar-icon dots">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
         </button>
       </div>
 

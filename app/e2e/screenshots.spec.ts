@@ -170,6 +170,7 @@ test('Life-Tracker', async ({ page }) => {
     if (await ben.isEnabled()) await ben.click();
     await expect(start).toBeEnabled({ timeout: 2500 });
   }).toPass({ timeout: 30_000 });
+  await shoot(page, 'wuerfeln');
   await start.click();
   for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Ben −1' }).click();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Anna −1' }).click();
