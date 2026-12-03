@@ -13,6 +13,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-03
+
 ### Added
 
 - Tour through the app (design A): a spotlight walks through Freies Match and the
@@ -381,7 +383,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/krauspeter/topstack/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/krauspeter/topstack/compare/v1.2.0-rc.1...v1.2.0
 [1.2.0-rc.1]: https://github.com/krauspeter/topstack/compare/v1.1.1...v1.2.0-rc.1
 [1.1.1]: https://github.com/krauspeter/topstack/compare/v1.1.0...v1.1.1
