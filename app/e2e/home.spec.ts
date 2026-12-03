@@ -243,3 +243,32 @@ test('Magic-Link bei abgelaufener Cloudflare-Anmeldung: Link bleibt gültig, wei
   await alert.getByRole('button', { name: 'Bei Cloudflare anmelden und weiter' }).click();
   await expect.poll(() => next).toBe('/anmelden?token=abc123');
 });
+
+test.describe('Design „Spielbrett“', () => {
+  test.use({ timezoneId: 'Europe/Berlin' });
+
+test('Gruppe und nächster Spieleabend auf der Startseite', async ({ page }) => {
+  await page.route('**/api/v1/me', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'u1', email: 'anna@example.org', display_name: 'Anna', favorite_colors: '', locale: 'de', has_passkey: true, groups: [{ id: 'g-1', name: 'Mittwochsrunde', role: 'member', player_id: 'p-anna' }] }) }),
+  );
+  await page.route('**/api/v1/groups/*/tournaments', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/v1/me/polls', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  const night = (id: string, starts_at: string, status = 'planned') => ({
+    id, group_id: 'g-1', poll_id: null, starts_at, ends_at: null, location: 'bei Ben', set_code: 'DSK', status, created_by: 'Ben',
+    can_manage: false, can_answer: true, yes: ['Anna', 'Ben', 'Chris', 'Dana'], maybe: ['Eli'], no: [], my_answer: 'yes', guests: [], can_prepare: false, tournaments: [],
+  });
+  await page.route('**/api/v1/me/game-nights', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([night('n-2', '2030-01-20T18:00:00Z'), night('n-1', '2030-01-10T18:00:00Z'), night('n-0', '2029-01-01T18:00:00Z', 'past')]) }),
+  );
+  await page.route('**/api/v1/game-nights/n-1', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(night('n-1', '2030-01-10T18:00:00Z')) }));
+  await page.goto('/');
+  await expect(page.locator('.group-chip')).toHaveText('Mittwochsrunde');
+  const next = page.getByRole('region', { name: 'Nächster Spieleabend' });
+  await expect(next).toContainText('Donnerstag, 19:00');
+  await expect(next).toContainText('bei Ben, Set DSK');
+  await expect(next).toContainText('4 Zusagen, 1 vielleicht');
+  await expect(page.getByRole('button', { name: 'Freies Match' })).toHaveClass(/primary/);
+  await next.getByRole('button').click();
+  await expect(page).toHaveURL(/\/termine\/abend\/n-1$/);
+});
+});

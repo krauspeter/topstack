@@ -13,6 +13,13 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Changed
+
+- New look "Spielbrett" (design variant A, ADR-0024), part 1: warm brown tokens
+  with a lamp glow at the top, Big Shoulders for page titles and big numbers,
+  rounder cards and buttons, a gold mark on the active tab; the start page shows
+  the group and the next game night (#245)
+
 ## [1.2.1] - 2026-12-03
 
 ### Added

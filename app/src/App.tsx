@@ -465,6 +465,7 @@ export function App() {
             onProfile={() => navigate('/profil')}
             onFeedback={() => navigate('/feedback')}
             onOpenTournament={(id) => navigate(`/turnier/${id}`)}
+            onOpenNight={(id) => navigate(`/termine/abend/${id}`)}
             onRetry={() => void refresh()}
             hideWhatsNew={offer}
           />
