@@ -813,3 +813,20 @@ a.btn.primary { color: var(--gold-ink); }
 .share-input { width: 92px; min-height: 44px; text-align: right; flex: none; }
 .share-cents { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
 .warn-box .btn.inline { color: var(--text); }
+
+/* ---------- Tour durch die App (v1.2.1, Entwurf A „Lichtkegel“) ---------- */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour-block { position: absolute; inset: 0; }
+.tour-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgb(8 8 12 / 0.76); outline: 2px solid var(--gold); outline-offset: 0; transition: all 0.3s ease; pointer-events: none; }
+.tour-spot.none { left: 50%; top: 45%; width: 0; height: 0; outline: none; }
+.tour-sheet { position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); max-width: 480px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 8px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.5); }
+.tour-sheet.bottom { bottom: calc(84px + env(safe-area-inset-bottom)); }
+.tour-sheet.top { top: calc(16px + env(safe-area-inset-top)); }
+.tour-sheet h2 { font-size: 1.15rem; }
+.tour-sheet p { line-height: 1.5; }
+.tour-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tour-actions .btn { min-width: 110px; }
+.tour-skip { justify-self: start; min-height: 40px; padding: 0 4px; color: var(--muted); }
+.tour-offer { text-align: left; }
+@media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
+.tour-sheet .btn:focus-visible { outline-color: var(--text); }

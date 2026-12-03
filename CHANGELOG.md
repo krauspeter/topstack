@@ -15,6 +15,10 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ### Added
 
+- Tour through the app (design A): a spotlight walks through Freies Match and the
+  five tabs in seven steps, three without an account; it starts once after the
+  first sign-in on a device, is offered once instead of "Was ist neu" on the
+  update to v1.2.1, can be skipped at any step and restarted from the profile (#243)
 - Expenses in the app (Phase 6, AP-9, design A): a card on the game night shows
   your balance and opens the expenses with who pays whom, the items and what is
   done; entering an item takes a kind, an amount, a payer and one of four splits

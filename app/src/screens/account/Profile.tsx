@@ -24,6 +24,8 @@ interface Props {
   onRefresh(): void;
   /** Hinweis nach dem Verlassen oder Löschen einer Gruppe. */
   notice?: string | null;
+  /** Tour durch die App (v1.2.1). */
+  onTour(): void;
 }
 
 const ROLES: Record<Me['groups'][number]['role'], string> = { admin: 'Admin', member: 'Mitglied', viewer: 'Zuschauer' };
@@ -33,7 +35,7 @@ function toggleFavorite(current: string, color: Mana): string {
   return current.includes(color) ? current.replace(color, '') : normalizeColors(current + color);
 }
 
-export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGroup, onRefresh, notice = null }: Props) {
+export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGroup, onRefresh, onTour, notice = null }: Props) {
   const [name, setName] = useState(me.display_name);
   const [colors, setColors] = useState(me.favorite_colors);
   const [message, setMessage] = useState<string | null>(notice);
@@ -271,6 +273,14 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
       <button className="btn" onClick={onFeedback}>
         Feedback geben: Fehler oder Wunsch melden
       </button>
+
+      <section className="stack">
+        <h3>Tour durch die App</h3>
+        <p className="muted small">Zeigt in einer Minute, wo Freies Match, Termine, Turnier, Rangliste und Profil sind.</p>
+        <button className="btn" onClick={onTour}>
+          Tour starten
+        </button>
+      </section>
 
       <section className="stack">
         <h3>Hängt die App?</h3>
