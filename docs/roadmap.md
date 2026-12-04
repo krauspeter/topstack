@@ -19,7 +19,7 @@ Annahmen für den Zeitplan: etwa 6 Stunden pro Woche neben dem Job. Betrieben wi
 
 ## Zeitplan & Meilensteine
 
-Reihenfolge der Releases (festgelegt am 22.11.2026): v1.0 → v1.1 → v1.2 → v1.3 → v1.4 → v2.0 → v2.1 → v3.0 (Hardware) → v3.1 (Design) → v4.0 (öffentlicher Start).
+Reihenfolge der Releases (festgelegt am 22.11.2026): v1.0 → v1.1 → v1.2 → v1.3 (Design „Spielbrett“, eingeschoben am 04.12.2026) → v1.4 → v1.5 → v2.0 → v2.1 → v3.0 (Hardware) → v3.1 (Design) → v4.0 (öffentlicher Start).
 
 | Phase | Version | Zeitraum | Inhalt | Wer nutzt es | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -30,8 +30,8 @@ Reihenfolge der Releases (festgelegt am 22.11.2026): v1.0 → v1.1 → v1.2 → 
 | 4 · Beta & Betrieb | **v1.0** | 21. bis 27.11.2026 · **abgeschlossen** | Backups, Monitoring, automatisches Deployment, Staging, Versionen, Feedback, Rollout | die Gruppe | G4 · erreicht am 27.11.2026 (v1.0.0 und v1.0.1 am 25.11.2026) |
 | 5 · Gruppen & Altdaten | **v1.1** | ab 28.11.2026 · **gestartet** · ca. 11 Wochen, v1.1.0 Ende Jan, v1.1.1 Mitte Feb 2027 | Gruppen, Altdaten-Import, Elo, Head-to-Head, Awards, Tisch-Modus | + befreundete Gruppen per Einladung | G5 · Altdaten importiert, zweite Gruppe kann starten |
 | 6 · Terminumfrage & Ausgaben | **v1.2** | ab 29.11.2026 · **v1.2.0 Terminumfrage (30.11.2026) und v1.2.1 Ausgaben (03.12.2026) fertig**, Gate G6 offen | Spieleabende planen: Abstimmung, Kalender-Export, Erinnerung; Ausgaben teilen | alle Gruppen (auf Einladung) | G6 · Spieleabend per Terminumfrage geplant |
-| 7 · Sealed | **v1.3** | Mitte Mai bis Mitte Jun 2027 · 3–4 Wochen | Sealed-Turniere: Set, Booster-Anzahl, Deckbau-Timer, keine Draftplätze | alle Gruppen | G7 · Sealed-Turnier gespielt |
-| 8 · Constructed | **v1.4** | Mitte Jun bis Jul 2027 · 6–7 Wochen | Constructed-Turniere mit Format, Schweizer System, optional Top-Cut | alle Gruppen | G8 · Constructed-Turnier mit Schweizer System gespielt |
+| 7 · Sealed | **v1.4** | Mitte Mai bis Mitte Jun 2027 · 3–4 Wochen | Sealed-Turniere: Set, Booster-Anzahl, Deckbau-Timer, keine Draftplätze | alle Gruppen | G7 · Sealed-Turnier gespielt |
+| 8 · Constructed | **v1.5** | Mitte Jun bis Jul 2027 · 6–7 Wochen | Constructed-Turniere mit Format, Schweizer System, optional Top-Cut | alle Gruppen | G8 · Constructed-Turnier mit Schweizer System gespielt |
 | 9 · Sprachen, Statistik & KI | **v2.0** | Aug bis Okt 2027 · 10–12 Wochen | Englisch und Portugiesisch, Themes, Datenexport, erweiterte Statistik, KI-Zusammenfassung, KI-Prognose | alle Gruppen | G9 · App mehrsprachig, KI-Zusammenfassung nach einem Turnier |
 | 10 · Commander | **v2.1** | Nov 2027 bis Jan 2028 · 8–10 Wochen | Commander mit 3–6 Spielern, Commander-Schaden, Scryfall | alle Gruppen | G10 · Commander-Spiel mit 4 Spielern läuft |
 | 11 · Hardware / Steuergerät | **v3.0** | Feb bis Mai 2028 · 8–12 Wochen | ESP32-Controller mit Display, MQTT-Anbindung, Gehäuse | alle mit Controller | G11 · Spieleabend komplett mit dem Controller |
@@ -43,7 +43,7 @@ Eine Phase beginnt erst, wenn ihr Gate erreicht ist. Die Hardware kommt nach all
 **Wann kommen fremde Nutzer dazu? (festgelegt am 22.11.2026)**
 
 - **v1.0:** nur die eigene Gruppe, Zugang nur per Einladung.
-- **v1.1 bis v1.4:** weitere Gruppen, aber nur auf Einladung.
+- **v1.1 bis v1.5:** weitere Gruppen, aber nur auf Einladung.
 - **v2.0 bis v3.1:** wie v1.x; Englisch und Portugiesisch bereiten den öffentlichen Start vor.
 - **v4.0:** öffentlicher Start. Jeder kann sich registrieren und eine Gruppe anlegen, die App steht im App Store und bei Google Play.
 
@@ -61,7 +61,7 @@ Eine Phase beginnt erst, wenn ihr Gate erreicht ist. Die Hardware kommt nach all
 8. **Wertung:** 3/1/0 Punkte pro Match, Tiebreaker siehe Punkteregeln. Das Turnier endet, wenn alle Matches gespielt sind.
 9. **Langzeit:** Rangliste mit Punkten nach Platzierung, Summe der Matchpunkte, Durchschnitt pro Turnier und Elo. Statistiken zu Turniersiegen, Platzierungen, Siegquoten, Head-to-Head und Farben.
 
-Bewusst nicht vorgesehen: Archetypen, Fotos, Mulligans. Gift und weitere Zähler kommen für Commander (v2.1), Drop für das Schweizer System (v1.4), statt Preisen werden die Ausgaben eines Abends geteilt (v1.2).
+Bewusst nicht vorgesehen: Archetypen, Fotos, Mulligans. Gift und weitere Zähler kommen für Commander (v2.1), Drop für das Schweizer System (v1.5), statt Preisen werden die Ausgaben eines Abends geteilt (v1.2).
 
 | ID | Anforderung | Priorität | Stand |
 | --- | --- | --- | --- |
@@ -84,15 +84,15 @@ Bewusst nicht vorgesehen: Archetypen, Fotos, Mulligans. Gift und weitere Zähler
 | F-17 | Push bei „Du bist dran“, neuer Runde und Turnierende | Must | v1.0 |
 | F-18 | Rangliste: Punkte nach Platzierung, Summe und Durchschnitt der Matchpunkte | Must | v1.0 |
 | F-19 | Elo-Wertung | Should | v1.1 |
-| F-20 | Weitere Formate: Sealed v1.3, Constructed v1.4, Commander v2.1 | Must | geplant |
+| F-20 | Weitere Formate: Sealed v1.4, Constructed v1.5, Commander v2.1 | Must | geplant |
 | F-21 | Hardware-Controller anbinden | Could | v3.0 |
 | F-22 | Langzeitstatistik: Turniersiege, Platzierungen, Match- und Spiel-Siegquote, Head-to-Head | Must | Basis v1.0, Head-to-Head v1.1 |
-| F-23 | Schweizer System als Paarungsart neben Jeder gegen jeden | Must (v1.4) | geplant |
+| F-23 | Schweizer System als Paarungsart neben Jeder gegen jeden | Must (v1.5) | geplant |
 | F-24 | Offene Registrierung und Gruppe ohne Einladung anlegen | Must (v4.0) | geplant |
 | F-25 | Android- und iOS-App in den Stores | Must (v4.0) | geplant |
-| F-26 | Sealed-Turniere: Set, Booster-Anzahl einstellbar, ohne Draftplätze | Must (v1.3) | geplant |
+| F-26 | Sealed-Turniere: Set, Booster-Anzahl einstellbar, ohne Draftplätze | Must (v1.4) | geplant |
 | F-27 | Ausgaben eines Spieleabends eintragen und auf die Teilnehmer verteilen, Bezahlt abhaken | Must (v1.2) | geplant |
-| F-28 | Mehrere Turniere gleichzeitig pro Gruppe | Must (v1.4) | geplant |
+| F-28 | Mehrere Turniere gleichzeitig pro Gruppe | Must (v1.5) | geplant |
 | N-01 | Life-Tracker läuft bei Verbindungsabbruch weiter und synchronisiert danach | Must | v1.0 |
 | N-02 | Bedienung mit einer Hand, große Tasten, Bildschirm bleibt an | Must | v1.0 |
 | N-03 | Läuft auf iOS und Android ohne App-Store (PWA), Daten auf dem Heimserver mit täglichem Backup | Must | v1.0 (iPhone noch nicht auf echtem Gerät getestet) |
@@ -143,11 +143,11 @@ Reihenfolge in der Turniertabelle bei Punktgleichheit: 1. Matchpunkte (3/1/0); 2
 | UC-19 | Alt-Turnier nachtragen | Gruppen-Admin | Datum, Set, Teilnehmer, Platzierungen und Matches eingeben, Markierung „importiert“ | v1.1 |
 | UC-20 | CSV-Import | Gruppen-Admin | Vorlage füllen, hochladen, Vorschau prüfen, übernehmen | v1.1 |
 | UC-21 | Spieleabend planen | Mitglied | Termine vorschlagen, Ja/Vielleicht/Nein, Ersteller legt fest, Kalender-Export, Erinnerung | v1.2 |
-| UC-22 | Constructed-Turnier starten | Mitglied | Turnierart Constructed und Format wählen, keine Draftplätze; jeder gegen jeden oder Schweizer System; Farben bei der Anmeldung | v1.4 |
-| UC-23 | Schweizer Runde paaren | System | Paarung nach Punkten, keine Wiederholung, Bye als Matchsieg; Rundenzahl aus der Spielerzahl | v1.4 |
+| UC-22 | Constructed-Turnier starten | Mitglied | Turnierart Constructed und Format wählen, keine Draftplätze; jeder gegen jeden oder Schweizer System; Farben bei der Anmeldung | v1.5 |
+| UC-23 | Schweizer Runde paaren | System | Paarung nach Punkten, keine Wiederholung, Bye als Matchsieg; Rundenzahl aus der Spielerzahl | v1.5 |
 | UC-24 | Ohne Einladung registrieren | Neuer Nutzer | App aus dem Store oder über die Webseite, Konto anlegen, eigene Gruppe gründen oder per Link beitreten | v4.0 |
 | UC-25 | Inhalt oder Gruppe melden | Nutzer | Anstößigen Gruppennamen, Profil oder Missbrauch melden; Betreiber prüft und sperrt | v4.0 |
-| UC-26 | Sealed-Turnier starten | Mitglied | Turnierart Sealed und Set wählen, Booster-Anzahl festlegen, keine Auslosung; Farben nach dem Deckbau | v1.3 |
+| UC-26 | Sealed-Turnier starten | Mitglied | Turnierart Sealed und Set wählen, Booster-Anzahl festlegen, keine Auslosung; Farben nach dem Deckbau | v1.4 |
 | UC-27 | Ausgaben teilen | Teilnehmer | Posten eintragen (Booster, Essen, Trinken); Booster gleich auf alle, übrige auf die ausgewählten; Bezahltes abhaken | v1.2 |
 
 **Weitere Festlegungen**
@@ -163,8 +163,8 @@ Reihenfolge in der Turniertabelle bei Punktgleichheit: 1. Matchpunkte (3/1/0); 2
 - **Pause-Ansicht:** Live-Lebenspunkte der anderen Matches, aktuelle Tabelle, eigene Statistik gegen den nächsten Gegner.
 - **Startseite (seit v1.0, 24.11.2026):** Karte zum laufenden Turnier, in dem man mitspielt, mit nächstem Schritt (Match starten, vorziehen, nächste Runde); Gold liegt dann auf der Karte, sonst auf „Freies Match“. Beendete Turniere bleiben 24 Stunden sichtbar.
 - **Awards & Erfolge:** Längstes und kürzestes Spiel, Comeback, lustige Awards, Langzeit-Erfolge und „Bester der letzten 3 Drafts“ (v1.1).
-- **Statistik:** Im Profil Siegquoten, Platzierungskurve, Lieblings- und Erfolgsfarben, Elo-Verlauf. Head-to-Head als Tabelle und als Direktvergleich. Für die Gruppe beste Farbkombination je Set, meiste Turniersiege, ewige Tabelle, Statistik pro Set. Filter nach Saison und Zeitraum; ab v1.3 nach Turnierart, ab v1.4 nach Format.
-- **Elo:** Start 1000, pro Match (Unentschieden 0,5), pro Gruppe und global. K-Faktor 32, in den ersten 10 Matches 40. Matches gegen Gäste zählen nicht, Altdaten fließen nicht ein. Ab v1.3/v1.4 getrennt nach Turnierart plus Gesamt-Elo, ab v2.1 ein eigenes Commander-Elo.
+- **Statistik:** Im Profil Siegquoten, Platzierungskurve, Lieblings- und Erfolgsfarben, Elo-Verlauf. Head-to-Head als Tabelle und als Direktvergleich. Für die Gruppe beste Farbkombination je Set, meiste Turniersiege, ewige Tabelle, Statistik pro Set. Filter nach Saison und Zeitraum; ab v1.4 nach Turnierart, ab v1.5 nach Format.
+- **Elo:** Start 1000, pro Match (Unentschieden 0,5), pro Gruppe und global. K-Faktor 32, in den ersten 10 Matches 40. Matches gegen Gäste zählen nicht, Altdaten fließen nicht ein. Ab v1.4/v1.5 getrennt nach Turnierart plus Gesamt-Elo, ab v2.1 ein eigenes Commander-Elo.
 - **Benachrichtigungen:** Push und in der App. Ereignisse: Du bist dran, neue Runde, Turnierende, Einladung, Ergebnis korrigiert, Abbruch beantragt (alle seit v1.0), neuer Erfolg, in der Rangliste überholt (später). Jedes Ereignis einzeln abschaltbar. **Ruhe im Match (N-06, 28.11.2026):** Während des eigenen laufenden Matches hält der Server Push-Nachrichten an dieses Konto zurück und schickt sie danach gesammelt (Ausnahme: Abbruch beantragt). Beim Matchstart einmal der Hinweis „Nicht stören einschalten?“ mit Anleitung für Android und iPhone, abschaltbar. Die Tasten des Life-Trackers liegen nicht im oberen Rand, wo Banner anderer Apps erscheinen. Ab der Android-App (v4.0) schaltet TopStack „Nicht stören“ während des Matches selbst ein, nach Erlaubnis.
 - **Altdaten:** Liegen in Excel, Google Sheets und auf Papier. Import per CSV oder manuell, nur durch den Gruppen-Admin.
 - **Oberfläche:** Deutsch (Englisch und Portugiesisch in v2.0), Dark Mode, Tisch-Modus fürs Tablet (v1.1).
@@ -177,8 +177,9 @@ Reihenfolge in der Turniertabelle bei Punktgleichheit: 1. Matchpunkte (3/1/0); 2
 | v1.0 (25.11.2026) | Die Gruppe spielt Draft | Kompletter Draft-Ablauf, Life-Tracker mit 1 oder 2 Handys, Live-Ansicht, Push, Siegerehrung, Rangliste, Basis-Statistik, Turnier-Karte auf der Startseite, Feedback-Knopf; Betrieb mit Backup, Monitoring, Deployment, Staging |
 | v1.1 | Mehrere Gruppen, Geschichte | Gruppen mit Rollen und eigenen Regeln, archivieren, Zuschauer-Link, Gast in Profil umwandeln, Altdaten-Import, Elo, Head-to-Head, Awards, Teilen-Bild, Lebenspunkte-Kurve, Tisch-Modus, Ruhe im Match (N-06); in zwei Releases v1.1.0 und v1.1.1 (27.11.2026) |
 | v1.2 | Spieleabende planen | Terminumfrage, Set-Abstimmung, Kalender-Export (.ics), Erinnerung, Turnier aus dem Termin, Ausgaben teilen |
-| v1.3 | Sealed | Turnierart Sealed, Deckbau-Timer, Filter nach Turnierart; Cube als Draft-Variante |
-| v1.4 | Constructed | Format, Schweizer System mit Drop, Top-Cut, mehrere Turniere gleichzeitig, Deckname und Deckliste-Link |
+| v1.3 (04.12.2026) | Neues Design | Design „Spielbrett“ (ADR-0024) für alle Bildschirme: Start, Tab-Leiste, Life-Tracker, Würfeln, Turnier, Draftplätze, Siegerehrung, Rangliste, Statistik, Profil, Termine. Eingeschoben am 04.12.2026; Sealed rückt auf v1.4, Constructed auf v1.5 |
+| v1.4 | Sealed | Turnierart Sealed, Deckbau-Timer, Filter nach Turnierart; Cube als Draft-Variante |
+| v1.5 | Constructed | Format, Schweizer System mit Drop, Top-Cut, mehrere Turniere gleichzeitig, Deckname und Deckliste-Link |
 | v2.0 | Sprachen, Statistik & KI | Englisch und Portugiesisch, Themes, Datenexport, erweiterte Statistik, KI-Zusammenfassung, KI-Prognose |
 | v2.1 | Commander | 3–6 Spieler, 40 Leben, Commander-Schaden, Gift, Monarch, Initiative, Energie, Erfahrung, Pods, Commander-Elo, Scryfall |
 | v3.0 | Steuergerät | ESP32-Controller mit Display, MQTT, Gehäuse, Ereignisquelle „Hardware“ |
@@ -291,7 +292,7 @@ Gestartet am 29.11.2026 (vorgezogen). **Plan mit Arbeitspaketen, Testfällen und
 
 **Gate G6:** Ein echter Spieleabend wurde per Terminumfrage geplant, und seine Ausgaben wurden in der App verteilt.
 
-## Phase 7 – Release v1.3: Sealed
+## Phase 7 – Release v1.4: Sealed
 
 Dauer etwa 3–4 Wochen, Mitte Mai bis Mitte Juni 2027. Sealed ist Limited wie Draft: Set als Pflichtfeld, Farben nach dem Deckbau, aber ohne Draftplätze und Passrichtung.
 
@@ -300,13 +301,13 @@ Dauer etwa 3–4 Wochen, Mitte Mai bis Mitte Juni 2027. Sealed ist Limited wie D
 - [ ] Ohne Draftplätze, Tischgrafik und Pick-Timer; Deckbau-Timer zuschaltbar
 - [ ] Paarung jeder gegen jeden wie beim Draft
 - [ ] Rangliste und Statistik nach Turnierart filterbar
-- [ ] Datenmodell: `tournament` bekommt die Turnierart; Migration und ADR (gilt auch für v1.4)
+- [ ] Datenmodell: `tournament` bekommt die Turnierart; Migration und ADR (gilt auch für v1.5)
 
 **Festgelegt (Befragung vom 22.11.2026)**
 
 - 6 Booster pro Spieler, einstellbar; keine Prerelease-Variante; Set ist Pflicht
 - Deckbau-Timer standardmäßig 45 min; die App fragt die Deckgröße nicht ab
-- Paarung jeder gegen jeden; das Schweizer System kommt erst mit v1.4
+- Paarung jeder gegen jeden; das Schweizer System kommt erst mit v1.5
 - Farben vor Runde 1: Warnung wie beim Draft
 - Jedes Mitglied darf ein Sealed-Turnier starten
 - Gemeinsame Limited-Rangliste für Draft und Sealed mit Filter, gleiche Ranglistenpunkte
@@ -315,7 +316,7 @@ Dauer etwa 3–4 Wochen, Mitte Mai bis Mitte Juni 2027. Sealed ist Limited wie D
 
 **Gate G7:** Ein Sealed-Turnier wurde komplett gespielt.
 
-## Phase 8 – Release v1.4: Constructed-Turniere
+## Phase 8 – Release v1.5: Constructed-Turniere
 
 Dauer etwa 6–7 Wochen, Mitte Juni bis Juli 2027. Constructed nutzt denselben Life-Tracker mit zwei Spielern und 20 Leben.
 
@@ -344,7 +345,7 @@ Dauer etwa 6–7 Wochen, Mitte Juni bis Juli 2027. Constructed nutzt denselben L
 - Ranglisten getrennt für Limited und Constructed, dazu eine Gesamtwertung
 - Meta-Übersicht pro Format: erfolgreiche Farben und Decks
 - Gäste wie beim Draft
-- Später, nicht in v1.4: Liga-Modus über mehrere Wochen
+- Später, nicht in v1.5: Liga-Modus über mehrere Wochen
 
 **Gate G8:** Ein Constructed-Turnier mit Schweizer System wurde komplett gespielt, und die Rangliste lässt sich nach Format filtern.
 

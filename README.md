@@ -134,7 +134,8 @@ Anleitungen: [Roadmap](docs/roadmap.md) · [Heimserver einrichten](docs/phase3/h
 | v1.0 | Draft-Turniere für die eigene Gruppe, Betrieb mit Backups, Monitoring, Deployment | veröffentlicht am 25.11.2026 |
 | v1.1 | Mehrere Gruppen, Altdaten-Import, Elo, Head-to-Head, Awards, Tisch-Modus | geplant |
 | v1.2 | Terminumfrage für Spieleabende, Ausgaben teilen | geplant |
-| v1.3 / v1.4 | Sealed; Constructed mit Schweizer System und Top-Cut | geplant |
+| v1.3 | Neues Design „Spielbrett“ für die ganze App | in Arbeit |
+| v1.4 / v1.5 | Sealed; Constructed mit Schweizer System und Top-Cut | geplant |
 | v2.0 | Englisch und Portugiesisch, erweiterte Statistik, KI-Zusammenfassung und -Prognose | geplant |
 | v2.1 | Commander mit 3 bis 6 Spielern | geplant |
 | v3.0 / v3.1 | Steuergerät mit ESP32; Redesign und Marke | geplant |

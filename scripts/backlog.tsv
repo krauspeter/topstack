@@ -15,8 +15,8 @@ v1.1	v1.1,devops	P5 AP-12 Release v1.1.1	Siehe docs/phase5/README.md, AP-12.
 Backlog	backlog	Google-Login sowie Benutzername und Passwort	Aus v1.1 gestrichen am 27.11.2026: niemand in der Gruppe braucht es. Ergänzt ADR-0008, wenn jemand danach fragt.
 v1.2	v1.2	Terminumfrage mit Kalender-Export und Erinnerung	UC-21. Termine vorschlagen, Ja/Vielleicht/Nein, Set-Abstimmung, .ics, Erinnerung, Turnier aus dem Termin. Roadmap Phase 6.
 v1.2	v1.2	Ausgaben eines Spieleabends teilen	UC-27, F-27. Roadmap Phase 6.
-v1.3	v1.3	Sealed-Turniere	UC-26, F-26. Booster-Anzahl, Deckbau-Timer, Filter nach Turnierart; Cube als Draft-Variante. Roadmap Phase 7.
-v1.4	v1.4	Constructed-Turniere mit Schweizer System	UC-22, UC-23, F-23, F-28. Format, Drop, Top-Cut, mehrere Turniere gleichzeitig, Deckliste-Link. Roadmap Phase 8.
+v1.4	v1.4	Sealed-Turniere	UC-26, F-26. Booster-Anzahl, Deckbau-Timer, Filter nach Turnierart; Cube als Draft-Variante. Roadmap Phase 7.
+v1.5	v1.5	Constructed-Turniere mit Schweizer System	UC-22, UC-23, F-23, F-28. Format, Drop, Top-Cut, mehrere Turniere gleichzeitig, Deckliste-Link. Roadmap Phase 8.
 v2.0	v2.0	Englisch und Portugiesisch	i18n. Roadmap Phase 9.
 v2.0	v2.0,app	Wählbare Design-Themes: Pergament, Arcade, Minimal hell	ADR-0011: Vorschläge B, C, D aus den Wireframes als Theme in den Profil-Einstellungen.
 v2.0	v2.0	Datenexport der Gruppe als CSV oder Excel	Roadmap Phase 9.

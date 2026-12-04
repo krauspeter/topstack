@@ -1,6 +1,6 @@
 # Phase 6 – Terminumfrage & Ausgaben (v1.2)
 
-Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T26 (Abschnitt 6)
+Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T27 (Abschnitt 6)
 
 Phase 6 bringt die Planung eines Spieleabends in die App: Termine vorschlagen, abstimmen, festlegen, in den Kalender übernehmen, rechtzeitig erinnern und daraus direkt ein Turnier vorbereiten. Danach teilen die Spieler die Ausgaben des Abends: Booster, Essen, Trinken. Nebenbei bekommt die App die untere Tab-Leiste aus ADR-0020.
 
@@ -239,6 +239,7 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T24 | Abhaken (AP-8) | Zahler oder Empfänger, mit Rückgängig; ist jemand ohne Konto beteiligt, auch der Ersteller des Abends und Admins (Peter, 30.11.2026). Abgehaktes zählt als Zahlung, spätere Änderungen rechnen nur den Rest neu |
 | T25 | Push zu Ausgaben (AP-8) | Einmal am Tag nach dem Abend ab 12 Uhr an alle mit offenem Betrag, und ein Hinweis beim Abhaken (Peter, 30.11.2026); wird später eingetragen, wartet die Erinnerung eine Stunde Ruhe ab |
 | T26 | Tour durch die App (v1.2.1) | Hinweise in der App mit Lichtkegel (Entwurf A), sieben Schritte auf der Startseite, ohne Konto drei; startet einmal nach der ersten Anmeldung auf einem Gerät, wird beim Update auf v1.2.1 einmal statt „Was ist neu“ angeboten und lässt sich im Profil erneut starten (Peter, 03.12.2026, #243) |
+| T27 | Versionsplan nach Phase 6 | Das Design „Spielbrett“ (ADR-0024, #245 bis #249) erscheint als v1.3.0; Sealed rückt auf v1.4, Constructed auf v1.5 (Peter, 04.12.2026) |
 
 ---
 

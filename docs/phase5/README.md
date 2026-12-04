@@ -43,7 +43,7 @@ Die Phase endet mit zwei Releases (E1):
 
 - **Google-Login, Benutzername und Passwort:** gestrichen, weil niemand in der Gruppe sie braucht (E6). Issue bleibt im Backlog.
 - Akzentfarbe der Gruppe (v3.1), Datenexport (v2.0), offene Registrierung (v4.0).
-- Mehrere laufende Turniere **in einer** Gruppe (v1.4). Gleichzeitig in Turnieren verschiedener Gruppen geht ab v1.1.
+- Mehrere laufende Turniere **in einer** Gruppe (v1.5). Gleichzeitig in Turnieren verschiedener Gruppen geht ab v1.1.
 
 ---
 
