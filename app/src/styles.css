@@ -966,3 +966,65 @@ a.btn.primary { color: var(--gold-ink); }
 @media (prefers-reduced-motion: no-preference) {
   .podium-step.winner { animation: step-in 0.6s ease-out 0.2s both; }
 }
+/* ---- Design „Spielbrett“, Teil 4: Rangliste, Statistik, Profil (ADR-0024) ---- */
+
+/* Spitze der Rangliste */
+.lead-card { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--edge); }
+.lead-text { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.lead-text strong { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; }
+.lead-points { display: grid; justify-items: end; gap: 2px; }
+.lead-points b { font-family: var(--font-display); font-weight: 800; font-size: 3.5rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.lead-points small { font-size: 0.75rem; color: var(--muted); }
+
+/* Liste nach Punkten mit Balken */
+.points-board { list-style: none; margin: 0; padding: 0; display: grid; }
+.points-board button { display: grid; grid-template-columns: 24px auto minmax(0, 1fr) auto; grid-template-areas: 'rank av who value' '. bar bar bar'; align-items: center; gap: 8px 10px; width: 100%; min-height: 56px; padding: 11px 10px; text-align: left; color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.points-board .rank { grid-area: rank; font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
+.points-board .avatar { grid-area: av; }
+.points-board .who { grid-area: who; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.points-board .who small { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+.points-board .value { grid-area: value; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; font-variant-numeric: lining-nums tabular-nums; }
+.points-board .bar { grid-area: bar; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.points-board .bar i { display: block; height: 100%; background: #8a7651; border-radius: 2px; }
+.points-board li.mine button, .points-board li.selected button { background: var(--surface-2); border-radius: var(--radius-sm); border-bottom-color: transparent; }
+.points-board li:first-child .bar i { background: var(--gold); }
+
+/* Statistik eines Spielers */
+.stats-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.stats-head > div { display: grid; gap: 4px; min-width: 0; }
+.stats-head h3 { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; overflow-wrap: anywhere; }
+.stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat-tile { display: grid; gap: 6px; padding: 14px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); text-align: left; }
+.profile-head .stat-tile { background: var(--surface); }
+.stat-tile b { font-family: var(--font-display); font-weight: 800; font-size: 2.1rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.stat-tile span { font-size: 0.8rem; color: var(--muted); }
+.place-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.place-tiles li { display: grid; place-items: center; gap: 2px; min-height: 56px; padding: 6px 0; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); }
+.place-tiles li.first { background: var(--text); color: var(--bg); border-color: var(--text); }
+.place-tiles b { font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; line-height: 1; }
+.place-tiles small { font-size: 0.75rem; opacity: 0.8; }
+.records li { grid-template-columns: minmax(0, 1fr) minmax(40px, 72px) 6ch 7ch; min-height: 40px; border-bottom: 1px solid var(--line); }
+.records .wl { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--surface-2); }
+.records .wl i { display: block; height: 100%; }
+.records .wl .w { background: #7fc48a; }
+.records .wl .d { background: var(--muted); }
+.records .wl .l { background: #e08a7a; }
+
+/* Profil */
+.profile-head { display: grid; gap: 18px; }
+.ph-top { display: flex; align-items: center; gap: 16px; }
+.ph-top .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line); }
+.ph-name { display: grid; gap: 6px; min-width: 0; }
+.ph-name strong { font-family: var(--font-display); font-weight: 800; font-size: 2.75rem; line-height: 1; overflow-wrap: anywhere; }
+.color-rates { list-style: none; margin: 0; padding: 16px 18px; display: grid; gap: 10px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--edge); }
+.color-rates li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
+.color-rates .pip { color: #17140e; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; font-style: normal; font-weight: 700; }
+.color-rates .track { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.color-rates .track span { display: block; height: 100%; border-radius: 4px; }
+.color-rates .pct { font-size: 0.875rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.link-list { display: grid; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.link-list button { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 16px; border: 0; border-radius: 0; background: transparent; color: var(--text); font-weight: 500; text-align: left; }
+.link-list button + button { border-top: 1px solid var(--line); }
+.link-list button span { flex: 1; }
+.link-list svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.anchor { scroll-margin-top: 16px; }

@@ -11,6 +11,7 @@ import { MANA, type Mana, choiceName, describeColors, normalizeColors } from '..
 import { choiceSurface } from '../../theme';
 import { ResetAppButton } from '../../UpdateBanner';
 import { AvatarPicker } from './AvatarPicker';
+import { ProfileHead } from './ProfileHead';
 
 interface Props {
   me: Me;
@@ -129,14 +130,18 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
 
   return (
     <main className="page">
-      <header className="bar">
+      <header className="title-bar">
         <button className="btn ghost" onClick={onBack} aria-label="Zurück">
           ‹ Zurück
         </button>
-        <h2>Profil</h2>
+        <div className="title">
+          <h2>Profil</h2>
+        </div>
       </header>
 
-      <form className="stack" onSubmit={save}>
+      <ProfileHead me={me} />
+
+      <form className="stack" id="profil-name" onSubmit={save}>
         <label className="field">
           <span>Anzeigename</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoComplete="nickname" />
@@ -184,17 +189,23 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
         )}
       </section>
 
-      <AvatarPicker me={me} onChange={onChange} />
+      <div id="profil-bild" className="anchor">
+        <AvatarPicker me={me} onChange={onChange} />
+      </div>
 
       <MyAwards groups={me.groups} />
 
-      <Notifications />
+      <div id="profil-push" className="anchor">
+        <Notifications />
+      </div>
 
-      <CalendarSubscription />
+      <div id="profil-kalender" className="anchor">
+        <CalendarSubscription />
+      </div>
 
       <PaypalName me={me} onChange={onChange} />
 
-      <section className="stack">
+      <section className="stack anchor" id="profil-gruppen">
         <h3>Gruppen</h3>
         {me.groups.length === 0 && <p className="muted small">Noch keine Gruppe. Lass dich von deiner Gruppe einladen oder leg unten eine an.</p>}
         <ul className="group-list">
@@ -270,7 +281,7 @@ export function Profile({ me, onChange, onSignOut, onBack, onFeedback, onOpenGro
         </p>
       )}
 
-      <button className="btn" onClick={onFeedback}>
+      <button className="btn anchor" id="profil-hilfe" onClick={onFeedback}>
         Feedback geben: Fehler oder Wunsch melden
       </button>
 

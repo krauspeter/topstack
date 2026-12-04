@@ -28,6 +28,12 @@ section into a release; a short German "Was ist neu" for the app lives in
   around a round table with initials and a booster switch below; the award
   ceremony puts the winner in large type with places 2 and 3 as cards and the
   awards of the night as a list (#247)
+- New look "Spielbrett", part 4: the leaderboard opens with a card for the
+  leader and lists everyone with a bar relative to the top score; player
+  statistics show tiles for tournaments, wins and average place, places as
+  tiles and win/loss bars per opponent; the profile starts with your picture,
+  three tiles, your win rate per color and a list that jumps to each setting
+  (#248)
 
 ## [1.2.1] - 2026-12-03
 
