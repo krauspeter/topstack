@@ -13,6 +13,11 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Fixed
+
+- The W20 label no longer sticks out of the die at the start roll: the die is
+  a bit larger and the number a bit smaller, centred in the inner triangle (#253)
+
 ## [1.3.0] - 2026-12-04
 
 ### Changed
