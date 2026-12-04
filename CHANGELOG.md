@@ -13,6 +13,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-04
+
 ### Added
 
 - Duplicate guest votes in a poll: the creator and admins can delete a guest's
@@ -423,7 +425,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/krauspeter/topstack/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/krauspeter/topstack/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/krauspeter/topstack/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/krauspeter/topstack/compare/v1.2.0-rc.1...v1.2.0
