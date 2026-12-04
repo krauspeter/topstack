@@ -28,6 +28,10 @@ section into a release; a short German "Was ist neu" for the app lives in
   around a round table with initials and a booster switch below; the award
   ceremony puts the winner in large type with places 2 and 3 as cards and the
   awards of the night as a list (#247)
+- New look "Spielbrett", part 5: the next game night on the Termine tab shows
+  a large day number, weekday and month, and who is coming as small faces;
+  an open poll that waits for you shows the deadline, progress as segments
+  and a "Jetzt abstimmen" button (#249)
 
 ## [1.2.1] - 2026-12-03
 

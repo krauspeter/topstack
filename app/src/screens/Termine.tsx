@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../api/client';
 import type { GameNight, Me, Poll } from '../api/types';
-import { badge, dayMonth, groupLabel, monthShort, pollGroups, sortPolls, splitNights, votedCount, weekday, when } from '../domain/poll';
+import { badge, clock, dayMonth, groupLabel, monthShort, pollGroups, sortPolls, splitNights, votedCount, weekday, when } from '../domain/poll';
 
 interface Props {
   me: Me;
@@ -16,6 +16,53 @@ export function DateLeaf({ iso, big = false }: { iso: string; big?: boolean }) {
       <span className="dl-month">
         {weekday(iso)} · {monthShort(iso)}
       </span>
+    </span>
+  );
+}
+
+/** „4 Zusagen, Finn vielleicht“: bis zwei Vielleicht mit Namen, sonst als Zahl. */
+export function promiseNames(n: Pick<GameNight, 'yes' | 'maybe'>): string {
+  const yes = n.yes.length === 1 ? '1 Zusage' : `${n.yes.length} Zusagen`;
+  if (n.maybe.length === 0) return yes;
+  const maybe = n.maybe.length <= 2 ? n.maybe.join(' und ') : String(n.maybe.length);
+  return `${yes}, ${maybe} vielleicht`;
+}
+
+/** „Freitag“ */
+function longWeekday(iso: string): string {
+  return new Date(iso).toLocaleDateString('de-DE', { weekday: 'long' });
+}
+
+/** „Donnerstag, Dezember“ neben dem großen Tag. */
+function longDay(iso: string): string {
+  const d = new Date(iso);
+  return `${d.toLocaleDateString('de-DE', { weekday: 'long' })}, ${d.toLocaleDateString('de-DE', { month: 'long' })}`;
+}
+
+const TONES = ['u', 'r', 'g', 'w', 'b'] as const;
+
+/** Fester Farbton je Name, damit dieselbe Person immer gleich aussieht. */
+function hash(name: string): number {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+/** Zusagen als überlappende Köpfe, Vielleicht blass; höchstens acht. */
+function Faces({ yes, maybe }: { yes: string[]; maybe: string[] }) {
+  const all = [...yes.map((n) => [n, 'yes'] as const), ...maybe.map((n) => [n, 'maybe'] as const)].slice(0, 8);
+  if (all.length === 0) return null;
+  return (
+    <span className="faces" aria-hidden="true">
+      {all.map(([name, kind], i) => (
+        <span
+          key={`${name}-${i}`}
+          className={kind === 'maybe' ? 'face maybe' : 'face'}
+          style={{ background: `var(--mana-${TONES[hash(name) % TONES.length]})` }}
+        >
+          {name.slice(0, 1).toLocaleUpperCase('de')}
+        </span>
+      ))}
     </span>
   );
 }
@@ -101,7 +148,29 @@ export function Termine({ me, onGo }: Props) {
       {upcoming.length > 0 && (
         <section className="stack">
           <h3 className="sec-title">{upcoming.length > 1 ? 'Nächste Spieleabende' : 'Nächster Spieleabend'}</h3>
-          {upcoming.map((n) => (
+          {upcoming.map((n, i) =>
+            i === 0 ? (
+              <button key={n.id} className="night-card lead" onClick={() => onGo(`/termine/abend/${n.id}`)}>
+                {label(n.group_id) && <span className="group-name">{label(n.group_id)}</span>}
+                <span className="lead-when">
+                  <span className="big-day" aria-hidden="true">
+                    {new Date(n.starts_at).getDate()}
+                  </span>
+                  <span className="nc-body">
+                    <strong>{longDay(n.starts_at)}</strong>
+                    <span className="muted small">
+                      {[clock(n.starts_at), n.location && `bei ${n.location.replace(/^bei\s+/i, '')}`].filter(Boolean).join(' ')}
+                      {n.set_code ? `, Set ${n.set_code}` : ''}
+                    </span>
+                  </span>
+                </span>
+                <span className="sr-only">{when(n.starts_at, n.ends_at)}</span>
+                <span className="lead-people">
+                  <Faces yes={n.yes} maybe={n.maybe} />
+                  <span className="muted small">{promiseNames(n)}</span>
+                </span>
+              </button>
+            ) : (
             <button key={n.id} className="night-card" onClick={() => onGo(`/termine/abend/${n.id}`)}>
               <DateLeaf iso={n.starts_at} />
               <span className="nc-body">
@@ -111,7 +180,8 @@ export function Termine({ me, onGo }: Props) {
                 <span className="muted small">{attendanceLine(n)}</span>
               </span>
             </button>
-          ))}
+            ),
+          )}
         </section>
       )}
 
@@ -121,21 +191,34 @@ export function Termine({ me, onGo }: Props) {
           {open.map((p) => {
             const b = badge(p);
             const { voted, total } = votedCount(p);
+            const hot = p === waiting;
             return (
-              <button key={p.id} className={p === waiting ? 'poll-card hot' : 'poll-card'} onClick={() => onGo(`/termine/umfrage/${p.id}`)}>
+              <button key={p.id} className={hot ? 'poll-card hot' : 'poll-card'} onClick={() => onGo(`/termine/umfrage/${p.id}`)}>
                 {label(p.group_id) && <span className="group-name">{label(p.group_id)}</span>}
                 <span className="pc-head">
                   <strong>{p.title}</strong>
-                  <span className={b.hot ? 'pill hot' : 'pill'}>{b.text}</span>
+                  {hot ? (
+                    p.created_by && <span className="muted small">von {p.created_by}</span>
+                  ) : (
+                    <span className={b.hot ? 'pill hot' : 'pill'}>{b.text}</span>
+                  )}
                 </span>
                 <span className="muted small">
-                  {p.options.length} {p.options.length === 1 ? 'Termin' : 'Termine'}
-                  {p.deadline && ` · Frist ${weekday(p.deadline)} ${dayMonth(p.deadline)}`}
-                  {p.created_by && ` · von ${p.created_by}`}
+                  {p.options.length} {p.options.length === 1 ? 'Termin' : 'Termine'} zur Wahl
+                  {p.deadline && `, abstimmen bis ${longWeekday(p.deadline)}, ${dayMonth(p.deadline)}`}
+                  {!hot && p.created_by && `, von ${p.created_by}`}
                 </span>
-                <span className="muted small">
-                  {voted} von {total} haben abgestimmt
+                {total > 0 && (
+                  <span className="vote-bar" aria-hidden="true">
+                    {Array.from({ length: Math.min(total, 12) }, (_, i) => (
+                      <i key={i} className={i < Math.round((voted / total) * Math.min(total, 12)) ? 'on' : undefined} />
+                    ))}
+                  </span>
+                )}
+                <span className="small">
+                  {voted} von {total} haben abgestimmt.{hot ? ` ${b.text}.` : ''}
                 </span>
+                {hot && <span className="btn primary big as-button">Jetzt abstimmen</span>}
               </button>
             );
           })}
