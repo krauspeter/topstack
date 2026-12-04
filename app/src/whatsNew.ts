@@ -7,6 +7,11 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.3.1': [
+    'Termine: Wer als Gast abgestimmt hat und sich danach anmeldet, nimmt die Stimme ins eigene Konto mit, nichts zählt doppelt.',
+    'Wer die Umfrage gestartet hat, kann eine doppelte Gast-Stimme im Raster löschen.',
+    'Der W20 beim Startwurf ist etwas größer, die Zahl passt jetzt ins Würfelfeld.',
+  ],
   '1.3.0': [
     'Neuer Look „Spielbrett“: warmes Braun mit Lampenschein, große Zahlen, Gold zeigt deinen nächsten Schritt.',
     'Im Turnier steht dein Match als eigene Karte oben, mit Spielstand und Lebenspunkten live.',
