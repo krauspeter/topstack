@@ -87,6 +87,40 @@ def clean(text: str | None, limit: int) -> str | None:
     return t[:limit] or None
 
 
+def _letters(name: str) -> str:
+    return "".join(ch for ch in name.casefold() if ch.isalnum())
+
+
+def _first_word(name: str) -> str:
+    word = ""
+    for ch in name.casefold():
+        if not ch.isalnum():
+            if word:
+                break
+            continue
+        word += ch
+    return word
+
+
+def similar_member(guest: str, members: Iterable[str]) -> str | None:
+    """Mitglied, für das sich ein Gast vermutlich hält (Gast-Stimme doppelt, 04.12.2026).
+
+    Gleich gilt, wenn ein Name mit dem anderen beginnt (ab drei Zeichen, ohne Groß- und
+    Kleinschreibung, Punkte und Leerzeichen) oder das erste Wort übereinstimmt: „Benni“
+    passt zu „bennikr“, „Dani“ zu „daniela.schmitt“ und „Ben K“ zu „Ben“.
+    """
+    g, g_word = _letters(guest), _first_word(guest)
+    if len(g) < 3:
+        return None
+    for name in members:
+        m = _letters(name)
+        if len(m) < 3:
+            continue
+        if m.startswith(g) or g.startswith(m) or (len(g_word) >= 3 and g_word == _first_word(name)):
+            return name
+    return None
+
+
 WEEKDAYS = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
 
 

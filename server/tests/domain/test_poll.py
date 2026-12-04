@@ -64,3 +64,21 @@ def test_clean_trims_and_limits():
 def test_when_in_german_time():
     assert poll.when(T0) == "So 27.12. · 19:00"  # Winterzeit: UTC+1
     assert poll.when(datetime(2027, 7, 3, 17, 30, tzinfo=UTC)) == "Sa 03.07. · 19:30"
+
+
+@pytest.mark.parametrize(
+    ("guest", "expected"),
+    [
+        ("Benni", "bennikr"),
+        ("Dani", "daniela.schmitt"),
+        ("Ben K", "Ben"),
+        ("anna", "Anna Schmidt"),
+        ("Gustav", None),
+        ("Al", None),  # zu kurz für einen Vergleich
+        ("Chrissi", "Chris"),
+        ("Dana", None),
+    ],
+)
+def test_similar_member(guest, expected):  # TC-202
+    members = ["bennikr", "daniela.schmitt", "Ben", "Anna Schmidt", "Chris", "Al"]
+    assert poll.similar_member(guest, members) == expected

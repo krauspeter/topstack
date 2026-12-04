@@ -233,6 +233,91 @@ test('Mitglied über den Link landet in seiner Umfrage', async ({ page }) => {
   expect(href).toContain('https://topstack.win/u/abcd2345');
 });
 
+test('Gast mit ähnlichem Namen wird gefragt, ob er Mitglied ist (TC-202)', async ({ page }) => {
+  await page.route('**/api/v1/me', (route) => route.fulfill({ status: 401, contentType: 'application/problem+json', body: '{"status":401}' }));
+  const sent: Record<string, unknown>[] = [];
+  await page.route('**/api/v1/public/polls/abcd2345', (route) => json(route, { poll: guestPoll(), member_poll_id: null, group_name: 'Draft-Runde' }));
+  await page.route('**/api/v1/public/polls/abcd2345/vote', (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    sent.push(body);
+    if (!body.not_member) {
+      return route.fulfill({
+        status: 409,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ status: 409, detail: 'Bist du Anna? Dann melde dich an, sonst zählt deine Stimme doppelt.', code: 'similar_member', names: ['Anna'] }),
+      });
+    }
+    const poll = guestPoll({ voters: [...guestPoll().voters, { id: 'v-g', name: 'Annika', is_guest: true, is_me: true, answers: { 'o-1': 'yes' }, set_id: null }] });
+    return json(route, { token: 'tok-2', poll });
+  });
+  await page.goto('/umfrage/abcd2345');
+  // Hinweis zum Anmelden steht oben, vor dem Raster
+  await expect(page.getByText('Bist du in der Gruppe?')).toBeVisible();
+  await page.getByRole('region', { name: 'Abstimmung' }).getByRole('button').first().click();
+  await page.getByLabel('Dein Name').fill('Annika');
+  await page.getByRole('button', { name: 'Stimme speichern' }).click();
+  const ask = page.getByRole('alert');
+  await expect(ask).toContainText('Bist du Anna?');
+  await expect(page.getByRole('button', { name: 'Stimme speichern' })).toBeDisabled();
+  await ask.getByRole('button', { name: 'Nein, ich bin Gast' }).click();
+  await expect(page.getByRole('status')).toContainText('Deine Stimme ist gespeichert');
+  expect(sent[1]).toEqual({ name: 'Annika', answers: { 'o-1': 'yes' }, not_member: true });
+  // Token auch nach der Umfrage-ID, damit die Stimme nach dem Anmelden ins Konto wandert
+  expect(await page.evaluate(() => localStorage.getItem('topstack.gastUmfrage.p-1'))).toBe('tok-2');
+});
+
+test('Nach dem Anmelden wandert die Gast-Stimme ins Konto (TC-202)', async ({ page }) => {
+  await fakeServer(page);
+  await page.addInitScript(() => localStorage.setItem('topstack.gastUmfrage.p-1', 'tok-3'));
+  const guest = { id: 'v-g', name: 'Benni', is_guest: true, is_me: false, answers: { 'o-1': 'yes' }, set_id: null };
+  let adoptHeader: string | undefined;
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, guestPoll({ voters: [...guestPoll().voters, guest] })));
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.route('**/api/v1/polls/p-1/adopt-guest', (route) => {
+    adoptHeader = route.request().headers()['x-gast-token'];
+    return json(route, guestPoll({ voters: [...guestPoll().voters, { ...guest, id: 'v-me', name: 'Ben', is_guest: false, is_me: true }] }));
+  });
+  await page.goto('/termine/umfrage/p-1');
+  await expect(page.getByRole('status')).toContainText('Deine Stimme als Gast ist jetzt in deinem Konto');
+  expect(adoptHeader).toBe('tok-3');
+  await expect(page.getByRole('region', { name: 'Abstimmung' }).getByText('Benni')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('topstack.gastUmfrage.p-1'))).toBeNull();
+});
+
+test('Ersteller löscht die Stimme eines Gasts (TC-202)', async ({ page }) => {
+  await fakeServer(page);
+  const guest = { id: 'v-g', name: 'Gustav', is_guest: true, is_me: false, answers: { 'o-1': 'yes' }, set_id: null };
+  let deleted = '';
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, guestPoll({ can_manage: true, voters: [...guestPoll().voters, guest] })));
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.route('**/api/v1/polls/p-1/voters/*', (route) => {
+    deleted = `${route.request().method()} ${new URL(route.request().url()).pathname}`;
+    return json(route, guestPoll({ can_manage: true }));
+  });
+  await page.goto('/termine/umfrage/p-1');
+  const grid = page.getByRole('region', { name: 'Abstimmung' });
+  await expect(grid.getByText('Gustav')).toBeVisible();
+  // Für Mitglieder gibt es keinen Knopf, nur für Gäste
+  await expect(grid.getByRole('button', { name: /löschen/ })).toHaveCount(1);
+  await grid.getByRole('button', { name: 'Stimme von Gustav (Gast) löschen' }).click();
+  const confirm = page.getByRole('region', { name: 'Gast-Stimme löschen' });
+  await expect(confirm).toContainText('Das geht nicht rückgängig');
+  await confirm.getByRole('button', { name: 'Stimme löschen' }).click();
+  await expect(grid.getByText('Gustav')).toHaveCount(0);
+  expect(deleted).toBe('DELETE /api/v1/polls/p-1/voters/v-g');
+});
+
+test('Ohne Verwalten-Recht kein Löschen-Knopf beim Gast', async ({ page }) => {
+  await fakeServer(page);
+  const guest = { id: 'v-g', name: 'Gustav', is_guest: true, is_me: false, answers: {}, set_id: null };
+  await page.route('**/api/v1/polls/p-1', (route) => json(route, guestPoll({ voters: [...guestPoll().voters, guest] })));
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.goto('/termine/umfrage/p-1');
+  const grid = page.getByRole('region', { name: 'Abstimmung' });
+  await expect(grid.getByText('Gustav')).toBeVisible();
+  await expect(grid.getByRole('button', { name: /löschen/ })).toHaveCount(0);
+});
+
 test('Unbekannter Link zeigt einen Hinweis', async ({ page }) => {
   await page.route('**/api/v1/me', (route) => route.fulfill({ status: 401, contentType: 'application/problem+json', body: '{"status":401}' }));
   await page.route('**/api/v1/public/polls/*', (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404,"detail":"Umfrage nicht gefunden."}' }));

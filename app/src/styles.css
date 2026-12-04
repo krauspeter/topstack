@@ -1051,3 +1051,16 @@ a.btn.primary { color: var(--gold-ink); }
 .vote-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .vote-bar i.on { background: var(--text); opacity: 0.85; }
 .poll-card .as-button { display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+
+/* Gäste in der Terminumfrage (04.12.2026): Gast löschen, Hinweis zum Anmelden, ähnlicher Name */
+.poll-grid .guest-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; margin-left: 4px; vertical-align: middle;
+  border: 1px solid var(--line); border-radius: 50%; background: transparent;
+  color: var(--muted); font-size: 0.8rem; cursor: pointer;
+}
+.poll-grid .guest-remove:hover, .poll-grid .guest-remove:focus-visible { color: var(--danger); border-color: var(--danger); }
+.member-hint { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.member-hint span { flex: 1; font-size: 0.92rem; }
+.member-hint .btn { flex: none; }
+.similar-member p { margin: 0 0 10px; }

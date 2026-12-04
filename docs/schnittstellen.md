@@ -160,6 +160,8 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | PUT | `/polls/{pid}/vote` | Eigene Stimmen setzen oder ändern (`{answers: {option_id: "yes"\|"maybe"\|"no"}, set_id?}`); `409` nach Frist, Festlegen oder Absage |
 | POST | `/polls/{pid}/fix` | Termin festlegen (`{option_id, set_code?}`, Ersteller oder Admins): legt den Spieleabend an, ohne `set_code` mit dem besten Set |
 | DELETE | `/polls/{pid}` | Offene Umfrage absagen |
+| DELETE | `/polls/{pid}/voters/{vid}` | Stimme eines Gasts löschen (Ersteller oder Admins), z. B. wenn jemand doppelt abgestimmt hat; Mitglieder lassen sich so nicht löschen (`404`) |
+| POST | `/polls/{pid}/adopt-guest` | Mit `X-Gast-Token`: die Gast-Stimme dieses Geräts ins eigene Konto übernehmen; eigene Stimmen gehen vor, die Gast-Zeile verschwindet. Ohne passenden Gast ändert sich nichts |
 | GET | `/groups/{gid}/game-nights` | Kommende Spieleabende (früheste zuerst), danach vergangene und abgesagte |
 | GET | `/game-nights/{nid}` | Spieleabend mit Zu- und Absagen (`yes`, `maybe`, `no` als Namen) |
 | PUT | `/game-nights/{nid}/attendance` | Eigene Zu- oder Absage nach dem Festlegen (`{answer}`); der Ersteller bekommt einen Push |
@@ -167,7 +169,7 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | DELETE | `/game-nights/{nid}` | Spieleabend absagen, Push an alle |
 | POST | `/polls/{pid}/share-link` | Link für alle (`{code, url}`, `url` = `/u/<code>`); einmal erzeugt, bleibt er gleich (AP-4) |
 | GET | `/public/polls/{code}` | Ohne Anmeldung: `{poll, member_poll_id, group_name}`. Mitglieder bekommen nur `member_poll_id`; Gäste die Umfrage ohne „wer fehlt noch“. Kopfzeile `X-Gast-Token` erkennt den Gast auf diesem Gerät |
-| PUT | `/public/polls/{code}/vote` | Gast stimmt ab (`{name, answers, set_id?}`); beim ersten Mal kommt `token` zurück, danach mit `X-Gast-Token` ohne Namen. Name schon vergeben (Gast oder Mitglied): `409` |
+| PUT | `/public/polls/{code}/vote` | Gast stimmt ab (`{name, answers, set_id?}`); beim ersten Mal kommt `token` zurück, danach mit `X-Gast-Token` ohne Namen. Name schon vergeben (Gast oder Mitglied): `409`. Ähnelt der Name einem Mitglied (z. B. „Benni“ und „bennikr“): `409` mit `code: "similar_member"` und `names`; mit `not_member: true` bestätigt der Gast, dass er es nicht ist |
 | GET | `/u/{code}` (außerhalb von `/api/v1`) | HTML mit Open-Graph-Angaben für Link-Vorschauen (Titel, Termine, Frist, festes Bild, nie Namen von Abstimmenden), leitet nach `/umfrage/<code>` weiter |
 | POST | `/game-nights/{nid}/tournament` | Turnier aus dem Spieleabend (`{set_code, rules?}`): Ja ist dabei (auch Gäste), Mitglieder mit Vielleicht werden eingeladen; vom Vortag bis zum Ende des Abends, sonst `409`. `POST /groups/{gid}/tournaments` hängt sich an den Abend von heute oder legt einen an; `TournamentOut.game_night_id`, `GameNightOut.tournaments`, `can_prepare`, `guests` (AP-6) |
 | GET | `/game-nights/{nid}/ics` | Spieleabend als .ics (RFC 5545, UTC, feste UID, `SEQUENCE` zählt Änderungen, abgesagt = `STATUS:CANCELLED`) (AP-5) |

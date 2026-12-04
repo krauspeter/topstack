@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
-import { api, errorText } from '../../api/client';
-import { pollText, reminderText } from '../../domain/share';
+import { ApiError, api, errorText } from '../../api/client';
+import { guestPollKey, pollText, reminderText } from '../../domain/share';
 import { PollGrid } from './PollGrid';
 import { ShareRow } from './ShareRow';
 import type { GameNight, GroupMembership, Poll, PollAnswer } from '../../api/types';
@@ -41,6 +41,8 @@ export function PollScreen({ id, groups, onBack, onNight }: Props) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [shareKind, setShareKind] = useState<'invite' | 'reminder'>('invite');
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
+  const [adopted, setAdopted] = useState(false);
 
   const take = useCallback((p: Poll) => {
     setPoll(p);
@@ -50,8 +52,24 @@ export function PollScreen({ id, groups, onBack, onNight }: Props) {
 
   useEffect(() => {
     let active = true;
+    const guestToken = readGuestToken(id);
     api<Poll>(`/polls/${id}`)
-      .then((p) => active && take(p))
+      .then(async (p) => {
+        if (!active) return;
+        take(p);
+        // Auf diesem Gerät schon als Gast abgestimmt? Dann die Stimme ins Konto übernehmen.
+        if (!guestToken || !p.can_vote || !p.voters.some((v) => v.is_guest)) return;
+        try {
+          const merged = await api<Poll>(`/polls/${id}/adopt-guest`, { method: 'POST', headers: { 'X-Gast-Token': guestToken } });
+          forgetGuestToken(id);
+          if (!active) return;
+          if (merged.voters.filter((v) => v.is_guest).length < p.voters.filter((v) => v.is_guest).length) setAdopted(true);
+          take(merged);
+        } catch (err) {
+          // Ohne Netz später nochmal; bei einer Antwort des Servers ist der Token erledigt
+          if (err instanceof ApiError) forgetGuestToken(id);
+        }
+      })
       .catch((err: unknown) => active && setError(errorText(err)));
     return () => {
       active = false;
@@ -148,6 +166,11 @@ export function PollScreen({ id, groups, onBack, onNight }: Props) {
         </section>
       )}
 
+      {adopted && (
+        <p className="ok small" role="status">
+          Deine Stimme als Gast ist jetzt in deinem Konto, die Gast-Zeile ist weg.
+        </p>
+      )}
       <PollGrid
         poll={poll}
         draft={draft}
@@ -155,11 +178,36 @@ export function PollScreen({ id, groups, onBack, onNight }: Props) {
           setSaved(false);
           setDraft(d);
         }}
+        onRemoveGuest={poll.can_manage && poll.status !== 'cancelled' ? setRemoving : undefined}
       />
       <p className="muted small legend">
         ✓ Ja · ? Vielleicht · ✕ Nein
         {poll.missing.length > 0 && ` · Noch offen: ${poll.missing.join(', ')}`}
       </p>
+      {removing && (
+        <section className="card left" aria-label="Gast-Stimme löschen">
+          <p>
+            Stimme von <strong>{removing.name}</strong> (Gast) löschen? Das geht nicht rückgängig.
+          </p>
+          <div className="row">
+            <button
+              className="btn danger"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  take(await api<Poll>(`/polls/${poll.id}/voters/${removing.id}`, { method: 'DELETE' }));
+                  setRemoving(null);
+                })
+              }
+            >
+              Stimme löschen
+            </button>
+            <button className="btn ghost" onClick={() => setRemoving(null)}>
+              Behalten
+            </button>
+          </div>
+        </section>
+      )}
 
       <details className="option-details">
         <summary className="muted small">Termine im Detail</summary>
@@ -246,6 +294,22 @@ export function PollScreen({ id, groups, onBack, onNight }: Props) {
       {fixing && <FixSheet poll={poll} onClose={() => setFixing(false)} onFixed={(n) => onNight(n.id)} />}
     </main>
   );
+}
+
+function readGuestToken(pollId: string): string | null {
+  try {
+    return window.localStorage.getItem(guestPollKey(pollId));
+  } catch {
+    return null;
+  }
+}
+
+function forgetGuestToken(pollId: string): void {
+  try {
+    window.localStorage.removeItem(guestPollKey(pollId));
+  } catch {
+    // Speicher gesperrt: dann gibt es auch keinen Token
+  }
 }
 
 function SetQuestion({ poll, mySet, onPick, onAdded, disabled }: { poll: Poll; mySet: string | null; onPick(id: string): void; onAdded(p: Poll): void; disabled: boolean }) {

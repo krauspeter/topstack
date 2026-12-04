@@ -51,6 +51,8 @@ async def errors(what: str = "Umfrage") -> AsyncIterator[None]:
         raise problem(404, f"{what} nicht gefunden.") from None
     except svc.Forbidden:
         raise problem(403, "Das dürfen nur der Ersteller und die Admins der Gruppe.") from None
+    except svc.SimilarName as exc:
+        raise problem(409, str(exc), code="similar_member", names=[exc.member]) from None
     except svc.Conflict as exc:
         raise problem(409, str(exc)) from None
     except svc.Invalid as exc:
@@ -240,6 +242,16 @@ async def fix(pid: uuid.UUID, body: PollFix, user: CurrentUser, db: Db) -> GameN
     return await _night_out(db, await svc.night_view(db, a, night, user))
 
 
+@router.delete("/polls/{pid}/voters/{vid}")
+async def remove_guest(pid: uuid.UUID, vid: uuid.UUID, user: CurrentUser, db: Db) -> PollOut:
+    """Stimme eines Gasts löschen (Ersteller und Admins), z. B. wenn sie doppelt ist."""
+    async with errors("Gast"):
+        poll, a = await svc.load_poll(db, pid, user)
+        await svc.remove_guest(db, a, poll, user, vid)
+    await db.commit()
+    return await _poll(db, pid, user)
+
+
 @router.delete("/polls/{pid}", status_code=status.HTTP_204_NO_CONTENT)
 async def cancel_poll(pid: uuid.UUID, user: CurrentUser, db: Db) -> None:
     async with errors():
@@ -357,6 +369,21 @@ async def public_poll(
     return PublicPollOut(poll=_poll_out(view), member_poll_id=None, group_name=group.name)
 
 
+@router.post("/polls/{pid}/adopt-guest")
+async def adopt_guest(
+    pid: uuid.UUID, user: CurrentUser, db: Db, token: GuestToken = None
+) -> PollOut:
+    """Wer als Gast abgestimmt und sich dann angemeldet hat: Gast-Stimme ins Konto übernehmen.
+
+    Die App schickt den Gast-Token des Geräts. Ohne passenden Gast ändert sich nichts.
+    """
+    async with errors():
+        poll, a = await svc.load_poll(db, pid, user)
+        await svc.adopt_guest(db, a, poll, user, token)
+    await db.commit()
+    return await _poll(db, pid, user)
+
+
 @router.put("/public/polls/{code}/vote")
 async def guest_vote(
     code: str, body: GuestVoteBody, db: Db, token: GuestToken = None
@@ -365,7 +392,9 @@ async def guest_vote(
     async with errors():
         poll = await svc.by_code(db, code)
         answers = {k: Answer(v) for k, v in body.answers.items()}
-        new, voter = await svc.guest_vote(db, poll, token, body.name, answers, body.set_id)
+        new, voter = await svc.guest_vote(
+            db, poll, token, body.name, answers, body.set_id, body.not_member
+        )
     await db.commit()
     return GuestVoteOut(token=new, poll=_poll_out(await svc.guest_view(db, poll, voter.id)))
 

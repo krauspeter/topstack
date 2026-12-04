@@ -15,7 +15,18 @@ export function Cell({ answer }: { answer?: PollAnswer }) {
  * Raster wie bekannte Terminplaner (Entwurf A): Zeilen sind Leute, Spalten Termine, die eigene
  * Zeile oben. Ein Tippen schaltet Ja → Vielleicht → Nein. Für Mitglieder und Gäste gleich.
  */
-export function PollGrid({ poll, draft, onChange }: { poll: Poll; draft: Record<string, PollAnswer>; onChange(d: Record<string, PollAnswer>): void }) {
+export function PollGrid({
+  poll,
+  draft,
+  onChange,
+  onRemoveGuest,
+}: {
+  poll: Poll;
+  draft: Record<string, PollAnswer>;
+  onChange(d: Record<string, PollAnswer>): void;
+  /** Nur für Ersteller und Admins: Gast-Zeile löschen, z. B. wenn jemand doppelt abgestimmt hat. */
+  onRemoveGuest?(voter: { id: string; name: string }): void;
+}) {
   const rows = gridRows(poll);
   const yes = yesCounts(poll, draft);
   return (
@@ -42,6 +53,11 @@ export function PollGrid({ poll, draft, onChange }: { poll: Poll; draft: Record<
               <th scope="row">
                 {r.name}
                 {r.guest && <small className="muted"> Gast</small>}
+                {r.guest && onRemoveGuest && (
+                  <button type="button" className="guest-remove" aria-label={`Stimme von ${r.name} (Gast) löschen`} onClick={() => onRemoveGuest({ id: r.id, name: r.name })}>
+                    ✕
+                  </button>
+                )}
               </th>
               {poll.options.map((o) => {
                 if (!r.me || !poll.can_vote) return <td key={o.id}>{<Cell answer={r.me ? draft[o.id] : r.answers[o.id]} />}</td>;
