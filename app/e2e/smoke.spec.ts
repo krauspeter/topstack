@@ -84,8 +84,13 @@ test('Draftplätze auslosen', async ({ page }) => {
   await page.getByRole('button', { name: 'Plätze auslosen' }).click();
   await expect(page.getByTestId('seats').locator('li')).toHaveCount(5, { timeout: 5000 });
   await expect(page.getByRole('button', { name: /Booster 1, nach links/ })).toBeVisible();
-  await page.getByRole('button', { name: /Booster 1/ }).click();
+  await page.getByRole('button', { name: /Booster 1, nach links/ }).click();
   await expect(page.getByRole('button', { name: /Booster 2, nach rechts/ })).toBeVisible();
+  // Umschalter unter dem Tisch wählt den Booster direkt
+  const pick = page.getByRole('group', { name: 'Booster wählen' });
+  await expect(pick.getByRole('button', { name: /Booster 2/ })).toHaveAttribute('aria-pressed', 'true');
+  await pick.getByRole('button', { name: /Booster 3/ }).click();
+  await expect(page.getByRole('button', { name: /Booster 3, nach links/ })).toBeVisible();
 });
 
 test('Zeitlimit: nach Ablauf Hinweis, Unentschieden beendet das Match', async ({ page }) => {

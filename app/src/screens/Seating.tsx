@@ -76,11 +76,16 @@ export function Seating({ onBack }: { onBack(): void }) {
 
   return (
     <main className="page">
-      <header className="bar">
+      <header className="title-bar">
         <button className="btn ghost" onClick={onBack} aria-label="Zurück">
           ‹ Zurück
         </button>
-        <h2>Draftplätze</h2>
+        <div className="title">
+          <h2>Draftplätze</h2>
+        </div>
+        <p className="muted small">
+          {players.length === 1 ? '1 Spieler' : `${players.length} Spieler`}, Plätze und Passrichtung je Booster
+        </p>
       </header>
 
       <form className="row" onSubmit={add}>
@@ -109,13 +114,23 @@ export function Seating({ onBack }: { onBack(): void }) {
         ))}
       </ul>
 
-      <button className="btn primary big" onClick={draw} disabled={players.length < 2 || shuffling}>
+      <button className={seats ? 'btn big' : 'btn primary big'} onClick={draw} disabled={players.length < 2 || shuffling}>
         {seats ? 'Neu auslosen' : 'Plätze auslosen'}
       </button>
 
       {seats && (
         <section className="seating">
-          <DraftTable seats={seats} booster={booster} shuffling={shuffling} onTap={nextBooster} />
+          <DraftTable
+            seats={seats}
+            booster={booster}
+            shuffling={shuffling}
+            onTap={nextBooster}
+            onBooster={(b) => {
+              if (shuffling) return;
+              setBooster(b);
+              buzz();
+            }}
+          />
           {!shuffling && (
             <ol className="pass-list" data-testid="seats">
               {seats.map((name) => (
@@ -125,7 +140,6 @@ export function Seating({ onBack }: { onBack(): void }) {
               ))}
             </ol>
           )}
-          <p className="muted small">Tippe auf den Tisch, um zum nächsten Booster zu wechseln.</p>
         </section>
       )}
     </main>

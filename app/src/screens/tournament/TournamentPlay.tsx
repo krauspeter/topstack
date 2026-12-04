@@ -47,6 +47,7 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
   const finished = t.status === 'finished';
   const needsRoll = t.standings.some((s) => s.needs_roll && s.roll === null);
   const playing = t.status === 'running' || t.status === 'paused';
+  const colorsOf = (id: string) => t.entries.find((e) => e.player_id === id)?.colors ?? null;
   const proxies = helper
     ? t.entries.filter((e) => e.status === 'accepted' && (e.kind === 'guest' || e.kind === 'reserved'))
     : [];
@@ -120,12 +121,17 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
 
       {current && playing && (
         <section className="stack" aria-label={`Runde ${current.number}`}>
-          <h3>
+          <h3 className="round-head">
             Runde {current.number} von {t.rounds.length}
           </h3>
           {t.next_opponent && <PauseCard next={t.next_opponent} />}
-          <MatchList matches={[...current.matches, ...pulled, ...leftovers]} onEdit={setEditing} onPlay={setPlaying} />
-          {current.bye && <p className="muted small">Pause: {current.bye}</p>}
+          <MatchList
+            matches={[...current.matches, ...pulled, ...leftovers]}
+            colorsOf={colorsOf}
+            onEdit={setEditing}
+            onPlay={setPlaying}
+          />
+          {current.bye && <p className="muted small">Diese Runde pausiert {current.bye}.</p>}
 
           {suggestion && suggestion.status === 'scheduled' && (
             <div className="card left" data-testid="suggestion">
@@ -170,7 +176,7 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
         </section>
       )}
 
-      {t.standings.length > 0 && <StandingsTable standings={t.standings} finished={finished} />}
+      {t.standings.length > 0 && <StandingsTable standings={t.standings} finished={finished} entries={t.entries} />}
 
       {t.rounds.length > 0 && (
         <section className="stack">
@@ -184,7 +190,12 @@ export function TournamentPlay({ t, busy, helper, can, onNextRound, onAct, onPla
                   Runde {r.number}
                   {r.bye && <span className="muted"> · Pause: {r.bye}</span>}
                 </h3>
-                <MatchList matches={r.matches} onEdit={playing ? setEditing : undefined} later={r.status === 'planned'} />
+                <MatchList
+                  matches={r.matches}
+                  colorsOf={colorsOf}
+                  onEdit={playing ? setEditing : undefined}
+                  later={r.status === 'planned'}
+                />
               </div>
             ))}
         </section>
@@ -235,13 +246,24 @@ function PauseCard({ next }: { next: NextOpponent }) {
   );
 }
 
+/** „Spiel 2 läuft, Leben 8 zu 14“ oder der Endstand; ohne Tracker nur „läuft“. */
+function liveLine(m: MatchInfo): string | null {
+  if (m.status !== 'running') return null;
+  if (typeof m.life_a === 'number' && typeof m.life_b === 'number') {
+    return `Spiel ${m.game_no ?? 1} läuft, Leben ${m.life_a} zu ${m.life_b}`;
+  }
+  return 'läuft';
+}
+
 function MatchList({
   matches,
+  colorsOf,
   onEdit,
   onPlay,
   later = false,
 }: {
   matches: MatchInfo[];
+  colorsOf(id: string): string | null;
   onEdit?: (m: MatchInfo) => void;
   onPlay?: (m: MatchInfo) => void;
   /** Runde ist noch nicht gestartet: offene Matches erst vorziehen. */
@@ -251,40 +273,64 @@ function MatchList({
     <ul className="match-list">
       {matches.map((m) => {
         const editable = onEdit && m.can_report && !(later && m.status === 'scheduled');
+        const line = liveLine(m);
+        const shown = m.status === 'scheduled' ? '–' : score(m).replace(':', ' : ');
+        const hot = m.mine && m.status !== 'finished';
+        const actions = editable && (
+          <span className="match-actions">
+            {onPlay && m.status !== 'finished' && (
+              // Gold nur beim eigenen Match: ein nächster Schritt pro Bildschirm
+              <button className={m.mine ? 'btn primary' : 'btn'} onClick={() => onPlay(m)}>
+                {m.status === 'running' ? 'Tracker' : 'Spielen'}
+              </button>
+            )}
+            <button className="btn" onClick={() => onEdit(m)}>
+              {m.status === 'finished' ? 'Ändern' : 'Ergebnis'}
+            </button>
+          </span>
+        );
+        if (hot) {
+          const ca = colorsOf(m.player_a_id);
+          const cb = colorsOf(m.player_b_id);
+          return (
+            <li key={m.id} className="mine hot" data-testid="match">
+              <span className="muted small">Dein Match</span>
+              <div className="duel">
+                <span className="duel-side">
+                  {ca !== null ? <ManaPips colors={ca} /> : <Avatar avatar={m.avatar_a} name={m.player_a} size={24} />}
+                  <strong>{m.player_a}</strong>
+                </span>
+                <span className="duel-score" aria-label={`Spiele ${m.games_a} zu ${m.games_b}`}>
+                  {m.status === 'scheduled' ? '0 : 0' : shown}
+                </span>
+                <span className="duel-side right">
+                  {cb !== null ? <ManaPips colors={cb} /> : <Avatar avatar={m.avatar_b} name={m.player_b} size={24} />}
+                  <strong>{m.player_b}</strong>
+                </span>
+              </div>
+              {line && (
+                <span className="muted small" data-testid="live-life">
+                  {line}
+                </span>
+              )}
+              {actions}
+            </li>
+          );
+        }
         return (
           <li key={m.id} className={m.mine ? 'mine' : undefined} data-testid="match">
             <span className="match-names">
-              <Avatar avatar={m.avatar_a} name={m.player_a} size={24} /> <strong>{m.player_a}</strong> <span className="muted">gegen</span>{' '}
-              <Avatar avatar={m.avatar_b} name={m.player_b} size={24} /> <strong>{m.player_b}</strong>
-            </span>
-            <span className="match-score">
-              {m.status === 'finished' ? (
-                score(m)
-              ) : m.status === 'running' && typeof m.life_a === 'number' && typeof m.life_b === 'number' ? (
-                <span className="live-life" data-testid="live-life" title={`Spiel ${m.game_no ?? 1}, Lebenspunkte`}>
-                  {m.life_a} : {m.life_b}
-                  <small>
-                    Spiel {m.game_no} · {m.games_a}:{m.games_b}
-                  </small>
+              <span>
+                <strong>{m.player_a}</strong> <span className="muted">gegen</span> <strong>{m.player_b}</strong>
+              </span>
+              {line && (
+                <span className="muted small" data-testid="live-life">
+                  {line}
                 </span>
-              ) : m.status === 'running' ? (
-                'läuft'
-              ) : (
-                '–'
               )}
             </span>
-            {editable && (
-              <span className="match-actions">
-                {onPlay && m.status !== 'finished' && (
-                  <button className="btn primary" onClick={() => onPlay(m)}>
-                    {m.status === 'running' ? 'Tracker' : 'Spielen'}
-                  </button>
-                )}
-                <button className="btn" onClick={() => onEdit(m)}>
-                  {m.status === 'finished' ? 'Ändern' : 'Ergebnis'}
-                </button>
-              </span>
-            )}
+            <span className="match-score">{shown}</span>
+            {actions}
           </li>
         );
       })}
@@ -486,10 +532,20 @@ function ResultSheet({
   );
 }
 
-export function StandingsTable({ standings, finished }: { standings: Standing[]; finished: boolean }) {
+export function StandingsTable({
+  standings,
+  finished,
+  entries = [],
+}: {
+  standings: Standing[];
+  finished: boolean;
+  /** Für Farben und die eigene Zeile. */
+  entries?: Tournament['entries'];
+}) {
+  const entryOf = (id: string) => entries.find((e) => e.player_id === id);
   return (
     <section className="stack">
-      <h3>{finished ? 'Endstand' : 'Tabelle'}</h3>
+      <h3 className="sec-title">{finished ? 'Endstand' : 'Tabelle'}</h3>
       <div className="table-scroll">
         <table className="games standings" aria-label="Turniertabelle">
           <thead>
@@ -503,12 +559,18 @@ export function StandingsTable({ standings, finished }: { standings: Standing[];
             </tr>
           </thead>
           <tbody>
-            {standings.map((s) => (
-              <tr key={s.player_id}>
-                <td>{s.rank}</td>
+            {standings.map((s) => {
+              const entry = entryOf(s.player_id);
+              return (
+              <tr key={s.player_id} className={entry?.is_me ? 'me' : undefined}>
+                <td className="num">{s.rank}</td>
                 <td className="left">
                   <span className="name-cell">
-                    <Avatar avatar={s.avatar} name={s.display_name} size={24} />
+                    {entry?.colors != null ? (
+                      <ManaPips colors={entry.colors} />
+                    ) : (
+                      <Avatar avatar={s.avatar} name={s.display_name} size={24} />
+                    )}
                     {s.display_name}
                   </span>
                   {s.roll !== null && <span className="muted small"> · W20: {s.roll}</span>}
@@ -516,15 +578,14 @@ export function StandingsTable({ standings, finished }: { standings: Standing[];
                 <td>
                   {s.wins}-{s.draws}-{s.losses}
                 </td>
-                <td>
-                  <strong>{s.match_points}</strong>
-                </td>
+                <td className="num">{s.match_points}</td>
                 <td>
                   {s.games_won}:{s.games_lost}
                 </td>
                 {finished && <td>{s.ranking_points ?? '–'}</td>}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -540,10 +601,15 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
   turn: (i * 47) % 360,
 }));
 
+/** Großer Name passend zur Länge, damit auch „Maximilian“ auf ein schmales Handy passt. */
+function heroSize(name: string): string {
+  return `min(6.5rem, ${Math.round(150 / Math.max(name.length, 3))}vw)`;
+}
+
 /**
- * Siegerehrung (UC-17): Podest mit 2. links, 1. in der Mitte, 3. rechts. Die Stufen wachsen
- * nacheinander (3., 2., 1.), danach fällt Konfetti in den Deckfarben des Siegers. Mit
- * „Bewegung reduzieren“ des Systems steht alles sofort still da.
+ * Siegerehrung (UC-17), Design „Spielbrett“: der Sieger groß im Lampenschein, darunter
+ * Platz 2 und 3 als Karten und die Awards des Abends als Liste. Danach fällt Konfetti in den
+ * Deckfarben des Siegers. Mit „Bewegung reduzieren“ des Systems steht alles sofort still da.
  */
 export function Ceremony({
   standings,
@@ -557,13 +623,23 @@ export function Ceremony({
   const place = (s: Standing) => s.final_place ?? s.rank;
   const podium = standings.filter((s) => place(s) <= 3).sort((a, b) => place(a) - place(b));
   const colorsOf = (id: string) => entries.find((e) => e.player_id === id)?.colors ?? null;
-  const winnerColors = podium[0] ? normalizeColors(colorsOf(podium[0].player_id) ?? '') : '';
+  const winner = podium[0] ?? null;
+  const winnerColors = winner ? normalizeColors(colorsOf(winner.player_id) ?? '') : '';
   const palette =
     winnerColors === ''
       ? ['var(--gold)']
       : [...winnerColors].map((c) => choiceSurface(c as ColorChoice).value);
+  const games = (s: Standing) => (s.games_won === 1 && s.games_lost === 0 ? '1 Spiel' : `${s.games_won} zu ${s.games_lost} Spiele`);
+  const summary = (s: Standing) =>
+    [
+      s.wins === 1 ? '1 Match gewonnen' : `${s.wins} Matches gewonnen`,
+      games(s),
+      s.ranking_points !== null ? `+${s.ranking_points} Ranglistenpunkte` : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
   return (
-    <section className="card trophy" data-testid="ceremony">
+    <section className="trophy" data-testid="ceremony">
       <div className="confetti" aria-hidden="true">
         {CONFETTI.map((c, i) => (
           <i
@@ -580,31 +656,31 @@ export function Ceremony({
           />
         ))}
       </div>
-      <svg className="cup" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M18 8h28v10a14 14 0 0 1-28 0zM18 12H8a10 10 0 0 0 10 12M46 12h10a10 10 0 0 1-10 12M28 32h8v12h-8zM20 50h24v6H20z" />
-      </svg>
-      <h2>Siegerehrung</h2>
+      <h2 className="trophy-kicker">Siegerehrung</h2>
       <ol className="podium" aria-label="Podest">
         {podium.map((s) => {
           const colors = colorsOf(s.player_id);
+          if (s === winner) {
+            return (
+              <li key={s.player_id} className="podium-step place-1 winner">
+                <Avatar avatar={s.avatar} name={s.display_name} colors={colors} size={88} />
+                <strong className="winner-name" style={{ fontSize: heroSize(s.display_name) }}>
+                  {s.display_name}
+                </strong>
+                <span className="winner-line">gewinnt das Turnier</span>
+                {colors !== null && <ManaPips colors={colors} />}
+                <span className="muted small">{summary(s)}</span>
+              </li>
+            );
+          }
           return (
             <li key={s.player_id} className={`podium-step place-${place(s)}`}>
-              <div className="step-name">
-                {place(s) === 1 && (
-                  <svg className="crown" viewBox="0 0 24 16" aria-hidden="true">
-                    <path d="M2 14 L4 4 L9 9 L12 2 L15 9 L20 4 L22 14 Z" />
-                  </svg>
-                )}
-                <Avatar avatar={s.avatar} name={s.display_name} colors={colors} size={place(s) === 1 ? 76 : 60} />
+              <span className="step-place">{place(s)}</span>
+              <Avatar avatar={s.avatar} name={s.display_name} colors={colors} size={36} />
+              <span className="step-name">
                 <strong>{s.display_name}</strong>
-                {colors !== null && <ManaPips colors={colors} />}
-                <span className="muted small">
-                  {s.match_points} Pkt{s.ranking_points !== null ? ` · +${s.ranking_points}` : ''}
-                </span>
-              </div>
-              <div className="step-block">
-                <span>{place(s)}.</span>
-              </div>
+                <span className="muted small">{s.match_points === 1 ? '1 Punkt' : `${s.match_points} Punkte`}</span>
+              </span>
             </li>
           );
         })}

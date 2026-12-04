@@ -366,7 +366,7 @@ test('Runde 1 mit Warnung starten und Ergebnis eintragen', async ({ page }) => {
   await expect(warning).toContainText('Ben');
   await warning.getByRole('button', { name: 'Trotzdem starten' }).click();
   await expect(page.getByRole('heading', { name: 'Runde 1 von 3' })).toBeVisible();
-  await expect(page.getByText('Pause: Chris')).toBeVisible();
+  await expect(page.getByText('Diese Runde pausiert Chris.')).toBeVisible();
   expect(starts).toEqual([{ confirm: false }, { confirm: true }]);
 
   await page.getByTestId('match').getByRole('button', { name: 'Ergebnis' }).click();
@@ -375,7 +375,7 @@ test('Runde 1 mit Warnung starten und Ergebnis eintragen', async ({ page }) => {
   await expect(sheet.getByTestId('verdict')).toHaveText('Peter gewinnt');
   await sheet.getByRole('button', { name: 'Ergebnis bestätigen' }).click();
   expect(reported).toEqual({ games_a: 2, games_b: 1, games_drawn: 0 });
-  await expect(page.getByTestId('match').first()).toContainText('2:1');
+  await expect(page.getByTestId('match').first()).toContainText('2 : 1');
   const table = page.getByRole('table', { name: 'Turniertabelle' });
   await expect(table.getByRole('row').nth(1)).toContainText('Peter');
   await expect(page.getByRole('button', { name: 'Runde 2 starten' })).toBeVisible();
@@ -433,11 +433,16 @@ test('Siegerehrung nach dem Abschluss', async ({ page }) => {
   // Namen in Textgröße, nicht in der Größe der Tasten des Life-Trackers (Klasse „step“ kollidierte)
   const nameSize = await podium.getByText('Christopher').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
   expect(nameSize).toBeLessThan(20);
-  await expect(podium.getByRole('listitem').first()).toContainText('+5');
-  // Podest 2-1-3: Platz 1 steht in der Mitte
-  const box = async (i: number) => (await podium.getByRole('listitem').nth(i).boundingBox())!.x;
-  expect(await box(1)).toBeLessThan(await box(0));
-  expect(await box(0)).toBeLessThan(await box(2));
+  await expect(podium.getByRole('listitem').first()).toContainText('gewinnt das Turnier');
+  await expect(podium.getByRole('listitem').first()).toContainText('+5 Ranglistenpunkte');
+  // Design „Spielbrett“: Sieger groß oben, Platz 2 und 3 nebeneinander darunter, alles im Bild
+  const box = async (i: number) => (await podium.getByRole('listitem').nth(i).boundingBox())!;
+  expect((await box(0)).y + (await box(0)).height).toBeLessThanOrEqual((await box(1)).y);
+  expect((await box(1)).x).toBeLessThan((await box(2)).x);
+  expect((await box(1)).y).toBe((await box(2)).y);
+  const winner = (await podium.getByText('Maximilian').boundingBox())!;
+  expect(winner.x).toBeGreaterThanOrEqual(0);
+  expect(winner.x + winner.width).toBeLessThanOrEqual(360);
   // Awards des Abends (AP-9): Medaillen mit Begründung, gleiche Awards zusammengefasst
   const awards = ceremony.getByRole('region', { name: 'Awards des Abends' });
   await expect(awards.getByRole('listitem')).toHaveCount(2);
