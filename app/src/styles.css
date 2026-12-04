@@ -1028,3 +1028,26 @@ a.btn.primary { color: var(--gold-ink); }
 .link-list button span { flex: 1; }
 .link-list svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .anchor { scroll-margin-top: 16px; }
+
+/* ---- Design „Spielbrett“, Teil 5: Termine (ADR-0024) ---- */
+
+/* Nächster Abend: großer Tag, Wochentag und Monat, Zusagen als Köpfe */
+.night-card.lead { display: grid; gap: 14px; padding: 18px; }
+.lead-when { display: flex; align-items: flex-end; gap: 16px; }
+.big-day { font-family: var(--font-display); font-weight: 800; font-size: 5.5rem; line-height: 0.8; font-variant-numeric: lining-nums tabular-nums; }
+.night-card.lead .nc-body { gap: 4px; padding-bottom: 4px; }
+.night-card.lead .nc-body strong { font-size: 1.125rem; font-weight: 600; }
+.lead-people { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.faces { display: flex; }
+.face { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; color: #17140e; font-size: 0.8rem; font-weight: 700; box-shadow: 0 0 0 2px var(--surface); }
+.face + .face { margin-left: -8px; }
+.face.maybe { opacity: 0.55; }
+
+/* Offene Umfrage: Titel in der Titelschrift, Fortschritt als Segmente */
+.poll-card { gap: 10px; padding: 18px; }
+.poll-card .pc-head { align-items: baseline; }
+.poll-card .pc-head strong { font-family: var(--font-display); font-weight: 800; font-size: 1.65rem; line-height: 1.05; }
+.vote-bar { display: flex; gap: 4px; }
+.vote-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.vote-bar i.on { background: var(--text); opacity: 0.85; }
+.poll-card .as-button { display: flex; align-items: center; justify-content: center; margin-top: 2px; }

@@ -34,6 +34,10 @@ section into a release; a short German "Was ist neu" for the app lives in
   tiles and win/loss bars per opponent; the profile starts with your picture,
   three tiles, your win rate per color and a list that jumps to each setting
   (#248)
+- New look "Spielbrett", part 5: the next game night on the Termine tab shows
+  a large day number, weekday and month, and who is coming as small faces;
+  an open poll that waits for you shows the deadline, progress as segments
+  and a "Jetzt abstimmen" button (#249)
 
 ## [1.2.1] - 2026-12-03
 
