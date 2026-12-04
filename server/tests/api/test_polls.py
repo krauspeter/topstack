@@ -1,4 +1,4 @@
-"""Terminumfrage und Spieleabend (Phase 6, AP-2), Testfälle TC-185 bis TC-189."""
+"""Terminumfrage und Spieleabend (Phase 6, AP-2), Testfälle TC-185 bis TC-190 und TC-202."""
 
 import uuid
 from datetime import timedelta
@@ -338,6 +338,94 @@ async def test_guest_link_after_fix_and_unknown(client, session):  # TC-190
     )
     assert is_problem(r, 409)
     assert is_problem(await client.get("/api/v1/public/polls/gibtsnix"), 404)
+
+
+async def test_guest_similar_to_member_is_asked(client, session):  # TC-202
+    group, peter, _ = await admin_group(client, session)
+    await member(client, session, group, "bennikr")
+    poll, code = await shared(client, group)
+    client.cookies.clear()
+    url = f"/api/v1/public/polls/{code}/vote"
+    ids = [o["id"] for o in poll["options"]]
+    r = await client.put(url, json={"name": "Benni", "answers": {ids[0]: "yes"}})
+    assert is_problem(r, 409)
+    assert r.json()["code"] == "similar_member" and r.json()["names"] == ["bennikr"]
+    assert "Bist du bennikr?" in r.json()["detail"]
+    # Bestätigt: Gast mit eigenem Namen
+    r = await client.put(
+        url, json={"name": "Benni", "answers": {ids[0]: "yes"}, "not_member": True}
+    )
+    assert r.status_code == 200, r.text
+    # Ganz gleicher Name bleibt verboten, auch mit Bestätigung
+    r = await client.put(url, json={"name": "BenniKR", "answers": {}, "not_member": True})
+    assert is_problem(r, 409)
+
+
+async def test_member_adopts_own_guest_vote(client, session):  # TC-202
+    group, peter, _ = await admin_group(client, session)
+    benni = await member(client, session, group, "bennikr")
+    poll, code = await shared(client, group)
+    ids = [o["id"] for o in poll["options"]]
+    dsk = poll["sets"][0]["id"]
+    client.cookies.clear()
+    r = await client.put(
+        f"/api/v1/public/polls/{code}/vote",
+        json={
+            "name": "Benni",
+            "answers": {ids[0]: "maybe", ids[1]: "yes"},
+            "set_id": dsk,
+            "not_member": True,
+        },
+    )
+    token = r.json()["token"]
+
+    await as_user(client, session, benni)
+    await vote(client, poll, {1: "no"})
+    url = f"/api/v1/polls/{poll['id']}/adopt-guest"
+    r = await client.post(url, headers={"X-Gast-Token": token})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert [v["name"] for v in body["voters"] if v["is_guest"]] == []
+    mine = next(v for v in body["voters"] if v["is_me"])
+    # Eigene Stimme gilt, fehlende kommen vom Gast
+    assert mine["answers"] == {ids[0]: "maybe", ids[1]: "no"}
+    assert mine["set_id"] == dsk
+    # Nochmal oder ohne Token: nichts passiert
+    again = await client.post(url, headers={"X-Gast-Token": token})
+    assert again.status_code == 200 and again.json()["voters"] == body["voters"]
+    assert (await client.post(url)).status_code == 200
+
+    vera = await member(client, session, group, "Vera", role="viewer")
+    await as_user(client, session, vera)
+    assert is_problem(await client.post(url, headers={"X-Gast-Token": "x"}), 403)
+
+
+async def test_creator_removes_guest(client, session):  # TC-202
+    group, peter, _ = await admin_group(client, session)
+    ben = await member(client, session, group, "Ben")
+    poll, code = await shared(client, group)
+    ids = [o["id"] for o in poll["options"]]
+    await vote(client, poll, {0: "yes"})
+    client.cookies.clear()
+    await client.put(
+        f"/api/v1/public/polls/{code}/vote", json={"name": "Gustav", "answers": {ids[0]: "yes"}}
+    )
+    await as_user(client, session, ben)
+    view = (await client.get(f"/api/v1/polls/{poll['id']}")).json()
+    gustav = next(v for v in view["voters"] if v["is_guest"])
+    assert not view["can_manage"]
+    url = f"/api/v1/polls/{poll['id']}/voters/{gustav['id']}"
+    assert is_problem(await client.delete(url), 403)
+
+    await as_user(client, session, peter)
+    r = await client.delete(url)
+    assert r.status_code == 200, r.text
+    assert all(not v["is_guest"] for v in r.json()["voters"])
+    assert r.json()["options"][0]["yes"] == 1
+    assert is_problem(await client.delete(url), 404)
+    # Mitglieder lassen sich so nicht löschen
+    me = next(v for v in r.json()["voters"] if v["is_me"])
+    assert is_problem(await client.delete(f"/api/v1/polls/{poll['id']}/voters/{me['id']}"), 404)
 
 
 async def test_viewer_cannot_create_link(client, session):

@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, api, errorText } from '../../api/client';
 import type { Poll, PollAnswer, PublicPoll } from '../../api/types';
 import { STATUS_LABEL, changed, clock, dayMonth, myAnswers, weekday, when } from '../../domain/poll';
-import { guestKey } from '../../domain/share';
+import { guestKey, guestPollKey } from '../../domain/share';
 import { PollGrid } from './PollGrid';
 
 interface Props {
@@ -19,9 +19,11 @@ function readToken(code: string): string | null {
   }
 }
 
-function storeToken(code: string, token: string): void {
+function storeToken(code: string, token: string, pollId: string): void {
   try {
     window.localStorage.setItem(guestKey(code), token);
+    // auch nach der Umfrage-ID, damit die Stimme nach dem Anmelden ins Konto wandert
+    window.localStorage.setItem(guestPollKey(pollId), token);
   } catch {
     // Speicher gesperrt: Die Stimme zählt trotzdem, ändern geht dann nur nicht mehr
   }
@@ -41,6 +43,8 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
   const [gone, setGone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Gastname ähnelt einem Mitglied: erst fragen, ob es nicht doch das Mitglied ist
+  const [similar, setSimilar] = useState<string | null>(null);
 
   const take = useCallback((p: Poll) => {
     setData((d) => (d ? { ...d, poll: p } : d));
@@ -55,6 +59,8 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
       .then((d) => {
         if (!active) return;
         if (d.member_poll_id) {
+          // Vorher als Gast abgestimmt und jetzt angemeldet: Die Umfrage übernimmt die Stimme
+          if (stored) storeToken(code, stored, d.member_poll_id);
           onMember(d.member_poll_id);
           return;
         }
@@ -106,8 +112,7 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
   const dirty = Object.keys(diff).length > 0 || mySet !== savedSet;
   const chosen = poll.options.find((o) => o.id === poll.chosen_option);
 
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
+  const send = async (notMember: boolean) => {
     setBusy(true);
     setError(null);
     setSaved(false);
@@ -115,19 +120,30 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
       const r = await api<{ token: string | null; poll: Poll }>(`/public/polls/${encodeURIComponent(code)}/vote`, {
         method: 'PUT',
         headers: token ? { 'X-Gast-Token': token } : {},
-        body: { name: known ? undefined : name.trim(), answers: diff, set_id: mySet !== savedSet ? mySet : undefined },
+        body: {
+          name: known ? undefined : name.trim(),
+          answers: diff,
+          set_id: mySet !== savedSet ? mySet : undefined,
+          not_member: notMember || undefined,
+        },
       });
       if (r.token) {
-        storeToken(code, r.token);
+        storeToken(code, r.token, r.poll.id);
         setToken(r.token);
       }
+      setSimilar(null);
       take(r.poll);
       setSaved(true);
     } catch (err) {
-      setError(errorText(err));
+      if (err instanceof ApiError && err.extra.code === 'similar_member' && err.extra.names?.[0]) setSimilar(err.extra.names[0]);
+      else setError(errorText(err));
     } finally {
       setBusy(false);
     }
+  };
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    void send(false);
   };
 
   return (
@@ -142,6 +158,17 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
         </p>
       </header>
       {poll.note && <p className="poll-note">{poll.note}</p>}
+
+      {poll.can_vote && !known && (
+        <section className="card left member-hint">
+          <span>
+            <strong>Bist du in der Gruppe?</strong> Dann melde dich an und stimme mit deinem Konto ab, sonst stehst du zweimal in der Liste.
+          </span>
+          <button className="btn" onClick={onLogin}>
+            Anmelden
+          </button>
+        </section>
+      )}
 
       {chosen && (
         <section className="card left">
@@ -182,8 +209,32 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
           {!known && (
             <label className="field">
               <span>Dein Name</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="given-name" required />
+              <input
+                value={name}
+                onChange={(e) => {
+                  setSimilar(null);
+                  setName(e.target.value);
+                }}
+                maxLength={40}
+                autoComplete="given-name"
+                required
+              />
             </label>
+          )}
+          {similar && (
+            <section className="card left similar-member" role="alert">
+              <p>
+                <strong>Bist du {similar}?</strong> Dann melde dich an, sonst zählt deine Stimme doppelt.
+              </p>
+              <div className="row">
+                <button type="button" className="btn primary" onClick={onLogin}>
+                  Anmelden
+                </button>
+                <button type="button" className="btn ghost" disabled={busy} onClick={() => void send(true)}>
+                  Nein, ich bin Gast
+                </button>
+              </div>
+            </section>
           )}
           {error && (
             <p className="warn" role="alert">
@@ -195,18 +246,20 @@ export function GuestPoll({ code, onMember, onLogin }: Props) {
               Deine Stimme ist gespeichert. Auf diesem Gerät kannst du sie später ändern.
             </p>
           )}
-          <button className="btn primary big" type="submit" disabled={busy || !dirty || (!known && !name.trim())}>
+          <button className={similar ? 'btn big' : 'btn primary big'} type="submit" disabled={busy || !dirty || (!known && !name.trim()) || similar !== null}>
             Stimme speichern
           </button>
         </form>
       )}
 
-      <p className="muted small center-text">
-        Mitglied der Gruppe?{' '}
-        <button className="btn ghost inline" onClick={onLogin}>
-          Melde dich an
-        </button>
-      </p>
+      {(known || !poll.can_vote) && (
+        <p className="muted small center-text">
+          Mitglied der Gruppe?{' '}
+          <button className="btn ghost inline" onClick={onLogin}>
+            Melde dich an
+          </button>
+        </p>
+      )}
     </main>
   );
 }

@@ -46,3 +46,9 @@ export function whatsappUrl(text: string): string {
 
 /** Gast-Token je Umfrage auf diesem Gerät, damit ein Gast seine Stimme ändern kann. */
 export const guestKey = (code: string) => `topstack.gast.${code.toLowerCase()}`;
+
+/**
+ * Derselbe Token nach der Umfrage-ID: Meldet sich der Gast später auf diesem Gerät an, übernimmt
+ * die Umfrage seine Gast-Stimme ins Konto (04.12.2026).
+ */
+export const guestPollKey = (pollId: string) => `topstack.gastUmfrage.${pollId}`;
