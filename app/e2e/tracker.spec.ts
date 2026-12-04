@@ -316,7 +316,7 @@ test('Jeder sein Handy: warten auf den Gegner, nur den eigenen W20 würfeln', as
     expect(drop).toBeGreaterThanOrEqual(0);
     expect(drop).toBeLessThan(14);
     drops.push(drop);
-    expect(die.width).toBeCloseTo(170, 0);
+    expect(die.width).toBeCloseTo(200, 0);
   }
   expect(Math.abs(drops[0] - drops[1])).toBeLessThan(1);
   await page.getByRole('button', { name: 'Ich beginne' }).click();
