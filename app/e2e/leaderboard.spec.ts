@@ -84,14 +84,16 @@ test('Rangliste mit Saisonfilter, Zeitraum und Spielerstatistik', async ({ page 
   await page.goto('/');
   await page.getByRole('button', { name: 'Rangliste' }).click();
   await expect(page).toHaveURL(/\/rangliste$/);
-  const table = page.getByRole('table', { name: 'Rangliste' });
-  await expect(table.getByRole('row')).toHaveCount(4);
-  await expect(table.getByRole('row').nth(3)).toContainText('Ben');
-  await expect(page.getByText('2 Turniere')).toBeVisible();
+  const table = page.getByRole('list', { name: 'Rangliste' });
+  await expect(table.getByRole('listitem')).toHaveCount(3);
+  await expect(table.getByRole('listitem').nth(2)).toContainText('Ben');
+  await expect(page.getByText('2 Turniere. Tippe auf einen Namen für die Statistik.')).toBeVisible();
+  // Spitze als Karte (Design „Spielbrett“)
+  await expect(page.getByTestId('lead')).toContainText('führt');
 
   // Saison 2027
   await page.getByRole('group', { name: 'Saison' }).getByRole('button', { name: /2027/ }).click();
-  await expect(table.getByRole('row')).toHaveCount(3);
+  await expect(table.getByRole('listitem')).toHaveCount(2);
   expect(queries.at(-1)).toBe('?season=s-2027');
 
   // Zeitraum zusätzlich
@@ -102,10 +104,14 @@ test('Rangliste mit Saisonfilter, Zeitraum und Spielerstatistik', async ({ page 
   await expect.poll(() => queries.at(-1)).toBe('');
 
   // Statistik von Chris
-  await page.getByRole('row', { name: 'Statistik von Chris' }).click();
+  await page.getByRole('button', { name: 'Statistik von Chris' }).click();
   const stats = page.getByTestId('player-stats');
-  await expect(stats).toContainText('2 · 1 Sieg');
-  await expect(stats).toContainText('1× Platz 1, 1× Platz 3');
+  await expect(stats.getByText('Turniere', { exact: true })).toBeVisible();
+  await expect(stats.getByText('Turniersieg', { exact: true })).toBeVisible();
+  const places = stats.getByRole('region', { name: 'Platzierungen' }).getByRole('listitem');
+  await expect(places).toHaveCount(2);
+  await expect(places.first()).toHaveAccessibleName('1× Platz 1');
+  await expect(places.last()).toHaveAccessibleName('1× Platz 3');
   await expect(stats).toContainText('3-0-3 · 50 %');
   await expect(stats).toContainText('7:6 · 53,8 %');
   const records = stats.getByTestId('records');
@@ -113,7 +119,7 @@ test('Rangliste mit Saisonfilter, Zeitraum und Spielerstatistik', async ({ page 
 
   // Zahlen stehen in jeder Zeile genau untereinander
   const rightEdges = await records
-    .locator('li > .num:nth-child(2)')
+    .locator('li > .rec')
     .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().right)));
   expect(rightEdges).toHaveLength(3);
   expect(new Set(rightEdges).size).toBe(1);
@@ -133,7 +139,7 @@ test('Rangliste mit Saisonfilter, Zeitraum und Spielerstatistik', async ({ page 
 
   // Auswahl bleibt beim nächsten Öffnen erhalten
   await stats.getByRole('button', { name: 'Statistik schließen' }).click();
-  await page.getByRole('row', { name: 'Statistik von Chris' }).click();
+  await page.getByRole('button', { name: 'Statistik von Chris' }).click();
   await expect(
     page.getByTestId('player-stats').getByRole('button', { name: 'Gegen Farben' }),
   ).toHaveAttribute('aria-pressed', 'true');

@@ -88,7 +88,9 @@ export function Leaderboard({ me, onBack }: Props) {
         <button className="btn ghost" onClick={onBack}>
           ‹ Zurück
         </button>
-        <h2>Rangliste</h2>
+        <div className="title">
+          <h2>Rangliste</h2>
+        </div>
       </header>
 
       <section className="stack" aria-label="Filter">
@@ -166,55 +168,14 @@ export function Leaderboard({ me, onBack }: Props) {
               ? 'Elo zählt über alle Saisons, ohne Gäste und Altdaten · Tippen für die Statistik'
               : shown === 'duels'
                 ? 'Deine Bilanz gegen jeden, über alle Zeit und mit Altdaten · Tippen für das Duell'
-                : `${board.tournaments} ${board.tournaments === 1 ? 'Turnier' : 'Turniere'} · Tippen für die Statistik`}
+                : `${board.tournaments} ${board.tournaments === 1 ? 'Turnier' : 'Turniere'}. Tippe auf einen Namen für die Statistik.`}
           </p>
           {shown === 'duels' && myPlayer ? (
             <RivalList groupId={groupId} me={myPlayer} onOpen={setDuelWith} />
           ) : shown === 'elo' ? (
             <EloLadder rows={board.rows} myPlayer={myPlayer} selected={selected} onSelect={setSelected} />
           ) : (
-            <div className="table-scroll">
-              <table className="games standings leaderboard" aria-label="Rangliste">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th className="left">Spieler</th>
-                    <th title="Ranglistenpunkte">Pkt</th>
-                    <th title="Turniere">T</th>
-                    <th title="Turniersiege">🏆</th>
-                    <th title="Summe der Matchpunkte">MP</th>
-                    <th title="Matchpunkte pro Turnier">Ø</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {board.rows.map((r) => (
-                    <tr
-                      key={r.player_id}
-                      className={[r.player_id === myPlayer ? 'mine' : '', r.player_id === selected ? 'selected' : ''].join(' ')}
-                      onClick={() => setSelected(r.player_id === selected ? null : r.player_id)}
-                      tabIndex={0}
-                      onKeyDown={(e) => e.key === 'Enter' && setSelected(r.player_id)}
-                      aria-label={`Statistik von ${r.display_name}`}
-                    >
-                      <td>{r.rank}</td>
-                      <td className="left">
-                        <span className="name-cell">
-                          <Avatar avatar={r.avatar} name={r.display_name} size={24} />
-                          {r.display_name}
-                        </span>
-                      </td>
-                      <td>
-                        <strong>{r.ranking_points}</strong>
-                      </td>
-                      <td>{r.tournaments}</td>
-                      <td>{r.wins}</td>
-                      <td>{r.match_points}</td>
-                      <td>{num(r.avg_match_points)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <PointsBoard rows={board.rows} myPlayer={myPlayer} selected={selected} onSelect={setSelected} />
           )}
         </section>
       )}
@@ -224,6 +185,8 @@ export function Leaderboard({ me, onBack }: Props) {
       {stats && selected && (
         <StatsCard
           stats={stats}
+          row={board?.rows.find((r) => r.player_id === selected) ?? null}
+          season={seasons.find((x) => x.id === season)?.name ?? null}
           me={board?.rows.find((r) => r.player_id === myPlayer) ?? null}
           onClose={() => setSelected(null)}
           onDuel={myPlayer && selected !== myPlayer ? () => setDuelWith(selected) : undefined}
@@ -233,7 +196,88 @@ export function Leaderboard({ me, onBack }: Props) {
   );
 }
 
-/** Rangliste nach Punkten (Tabelle) oder nach Elo (Leiter, AP-5); gemerkt pro Gerät. */
+/**
+ * Rangliste nach Punkten (Design „Spielbrett“): oben die Spitze als Karte, darunter alle
+ * Spieler mit Balken im Verhältnis zum Ersten. Tippen öffnet die Statistik.
+ */
+function PointsBoard({
+  rows,
+  myPlayer,
+  selected,
+  onSelect,
+}: {
+  rows: readonly LeaderboardRow[];
+  myPlayer: string | null;
+  selected: string | null;
+  onSelect(id: string | null): void;
+}) {
+  const lead = rows[0];
+  const second = rows[1];
+  const top = Math.max(lead?.ranking_points ?? 0, 1);
+  const gap = second ? lead.ranking_points - second.ranking_points : null;
+  const leadLine = [
+    gap === null
+      ? null
+      : gap === 0
+        ? `gleichauf mit ${second.display_name}`
+        : `${gap} ${gap === 1 ? 'Punkt' : 'Punkte'} vor ${second.display_name}`,
+    lead.wins === 1 ? '1 Turniersieg' : `${lead.wins} Turniersiege`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return (
+    <>
+      <button
+        type="button"
+        className="lead-card"
+        onClick={() => onSelect(lead.player_id === selected ? null : lead.player_id)}
+        aria-label={`Spitze: ${lead.display_name}, ${lead.ranking_points} Punkte. Statistik öffnen`}
+        data-testid="lead"
+      >
+        <Avatar avatar={lead.avatar} name={lead.display_name} size={52} />
+        <span className="lead-text">
+          <strong>{lead.display_name} führt</strong>
+          <span className="muted small">{leadLine}</span>
+        </span>
+        <span className="lead-points">
+          <b>{lead.ranking_points}</b>
+          <small>Punkte</small>
+        </span>
+      </button>
+      <ol className="points-board" aria-label="Rangliste">
+        {rows.map((r) => {
+          const classes = [r.player_id === myPlayer ? 'mine' : '', r.player_id === selected ? 'selected' : ''].join(' ').trim();
+          return (
+            <li key={r.player_id} className={classes || undefined}>
+              <button
+                type="button"
+                onClick={() => onSelect(r.player_id === selected ? null : r.player_id)}
+                aria-label={`Statistik von ${r.display_name}`}
+              >
+                <span className="rank">{r.rank}</span>
+                <Avatar avatar={r.avatar} name={r.display_name} size={28} />
+                <span className="who">
+                  {r.display_name}
+                  {r.player_id === myPlayer ? ' (du)' : ''}
+                  <small>
+                    {r.tournaments === 1 ? '1 Turnier' : `${r.tournaments} Turniere`}
+                    {r.wins > 0 ? `, ${r.wins === 1 ? '1 Sieg' : `${r.wins} Siege`}` : ''}, Ø {num(r.avg_match_points)} MP
+                  </small>
+                </span>
+                <span className="value">{r.ranking_points}</span>
+                <span className="bar" aria-hidden="true">
+                  <i style={{ width: `${Math.round((100 * Math.max(r.ranking_points, 0)) / top)}%` }} />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+}
+
+/** Rangliste nach Punkten (Liste) oder nach Elo (Leiter, AP-5); gemerkt pro Gerät. */
 type BoardMode = 'points' | 'elo' | 'duels';
 const MODE_KEY = 'topstack.boardMode';
 const MODE_LABEL: Record<BoardMode, string> = { points: 'Punkte', elo: 'Elo', duels: 'Duelle' };
@@ -253,6 +297,16 @@ function saveMode(m: BoardMode) {
   } catch {
     // ohne Speicher gilt die Wahl nur bis zum Neuladen
   }
+}
+
+/** Kachel mit großer Zahl, auch im Profil. */
+export function StatTile({ value, label }: { value: ReactNode; label: string }) {
+  return (
+    <div className="stat-tile">
+      <b>{value}</b>
+      <span>{label}</span>
+    </div>
+  );
 }
 
 type StatsView = 'opponents' | 'with' | 'vs';
@@ -295,10 +349,16 @@ const colorName = (k: string) => describeColors(k === 'C' ? '' : k);
 
 /** Eine Zeile mit Name links und Zahlen in festen, rechtsbündigen Spalten. */
 function RecordRow({ label, r, rate, aria }: { label: ReactNode; r: WinRecord; rate: number; aria: string }) {
+  const n = r.wins + r.draws + r.losses || 1;
   return (
     <li aria-label={aria}>
       <span className="name">{label}</span>
-      <span className="num">{record(r)}</span>
+      <span className="wl" aria-hidden="true">
+        <i className="w" style={{ width: `${(100 * r.wins) / n}%` }} />
+        <i className="d" style={{ width: `${(100 * r.draws) / n}%` }} />
+        <i className="l" style={{ width: `${(100 * r.losses) / n}%` }} />
+      </span>
+      <span className="num rec">{record(r)}</span>
       <span className="num muted">{pct(rate)}</span>
     </li>
   );
@@ -306,28 +366,39 @@ function RecordRow({ label, r, rate, aria }: { label: ReactNode; r: WinRecord; r
 
 function StatsCard({
   stats: s,
+  row,
+  season,
   me,
   onClose,
   onDuel,
 }: {
   stats: PlayerStats;
+  /** Zeile des Spielers in der aktuellen Rangliste, für „Platz 2, 35 Punkte“. */
+  row: LeaderboardRow | null;
+  /** Name der gewählten Saison, sonst Gesamt. */
+  season: string | null;
   me: LeaderboardRow | null;
   onClose(): void;
   /** Direktvergleich mit mir öffnen (AP-6); fehlt bei mir selbst. */
   onDuel?(): void;
 }) {
   const [view, setView] = useState<StatsView>(loadView);
-  const placesText = Object.entries(s.places)
-    .map(([place, n]) => `${n}× Platz ${place}`)
-    .join(', ');
+  const places = Object.entries(s.places)
+    .map(([place, n]) => [Number(place), n] as const)
+    .sort((a, b) => a[0] - b[0]);
   const choose = (v: StatsView) => {
     setView(v);
     saveView(v);
   };
   return (
     <section className="card left" data-testid="player-stats" aria-label={`Statistik von ${s.display_name}`}>
-      <div className="group-head">
-        <h3>{s.display_name}</h3>
+      <div className="stats-head">
+        <div>
+          <h3>{s.display_name}</h3>
+          <span className="muted small">
+            {row ? `Platz ${row.rank}${season ? ` in ${season}` : ''}, ${row.ranking_points} Punkte` : `${s.ranking_points} Punkte`}
+          </span>
+        </div>
         <button className="btn ghost" onClick={onClose} aria-label="Statistik schließen">
           ✕
         </button>
@@ -344,19 +415,25 @@ function StatsCard({
         </section>
       )}
       {(s.awards?.length || s.best_of_last_3) && <AwardShelf counts={s.awards ?? []} best={s.best_of_last_3} label={`Awards von ${s.display_name}`} />}
+      <div className="stat-tiles">
+        <StatTile value={s.tournaments} label={s.tournaments === 1 ? 'Turnier' : 'Turniere'} />
+        <StatTile value={s.tournament_wins} label={s.tournament_wins === 1 ? 'Turniersieg' : 'Turniersiege'} />
+        <StatTile value={s.tournaments > 0 ? num(s.avg_place) : '–'} label="Ø Platz" />
+      </div>
+      {places.length > 0 && (
+        <section className="stack" aria-label="Platzierungen">
+          <h4 className="sec-title">Platzierungen</h4>
+          <ul className="place-tiles">
+            {places.map(([place, n]) => (
+              <li key={place} className={place === 1 ? 'first' : undefined} aria-label={`${n}× Platz ${place}`}>
+                <b>{place}</b>
+                <small>{n}×</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <dl className="stats">
-        <dt>Turniere</dt>
-        <dd>
-          {s.tournaments} · {s.tournament_wins} {s.tournament_wins === 1 ? 'Sieg' : 'Siege'}
-        </dd>
-        <dt>Plätze</dt>
-        <dd>{placesText || '–'}</dd>
-        {s.tournaments > 0 && (
-          <>
-            <dt>Ø Platz</dt>
-            <dd>{num(s.avg_place)}</dd>
-          </>
-        )}
         <dt>Matches</dt>
         <dd>
           {record(s.matches)} · {pct(s.match_win_rate)}

@@ -232,9 +232,66 @@ test('Rangliste', async ({ page }) => {
       ],
     }),
   );
+  await page.route(`**/api/v1/groups/${GROUP}/players/*/stats**`, (route) => json(route, annaStats()));
   await page.goto('/rangliste');
   await expect(page.getByText('Dana').first()).toBeVisible();
   await shoot(page, 'rangliste');
+  await page.getByRole('button', { name: 'Statistik von Anna' }).click();
+  const card = page.getByTestId('player-stats');
+  await expect(card.getByRole('region', { name: 'Platzierungen' })).toBeVisible();
+  await card.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await shoot(page, 'statistik');
+});
+
+/** Erfundene Statistik von Anna für Rangliste und Profil. */
+function annaStats() {
+  const rec = (w: number, d: number, l: number) => ({ wins: w, draws: d, losses: l });
+  return {
+    player_id: ME,
+    display_name: 'Anna',
+    elo: 1512,
+    elo_matches: 24,
+    elo_history: [
+      { played_on: '2027-11-20', rating: 1512, delta: 8, opponent_id: 'p-ben', opponent: 'Ben' },
+      { played_on: '2027-11-20', rating: 1504, delta: -10, opponent_id: 'p-dana', opponent: 'Dana' },
+      { played_on: '2027-11-06', rating: 1514, delta: 7, opponent_id: 'p-eli', opponent: 'Eli' },
+    ],
+    tournaments: 6,
+    tournament_wins: 2,
+    ranking_points: 35,
+    places: { '1': 2, '2': 2, '3': 1, '4': 1 },
+    avg_place: 2.17,
+    matches: rec(13, 1, 6),
+    match_win_rate: 65,
+    games_won: 28,
+    games_lost: 15,
+    games_drawn: 1,
+    game_win_rate: 63.6,
+    colors: [],
+    combos: [{ key: 'UR', count: 3 }, { key: 'WU', count: 2 }, { key: 'BG', count: 1 }],
+    opponents: [
+      { player_id: 'p-dana', display_name: 'Dana', ...rec(1, 0, 3) },
+      { player_id: 'p-ben', display_name: 'Ben', ...rec(3, 0, 1) },
+      { player_id: 'p-chris', display_name: 'Chris', ...rec(2, 1, 0) },
+      { player_id: 'p-eli', display_name: 'Eli', ...rec(2, 0, 1) },
+    ],
+    with_colors: [
+      { key: 'UR', ...rec(6, 0, 2), win_rate: 75 },
+      { key: 'WU', ...rec(4, 1, 2), win_rate: 57.1 },
+      { key: 'BG', ...rec(1, 0, 2), win_rate: 33.3 },
+    ],
+    vs_colors: [],
+    awards: [],
+    best_of_last_3: null,
+  };
+}
+
+test('Profil', async ({ page }) => {
+  await signedIn(page);
+  await page.route(`**/api/v1/groups/${GROUP}/players/*/stats**`, (route) => json(route, annaStats()));
+  await page.goto('/profil');
+  await expect(page.getByRole('region', { name: 'Siegquote nach Farbe' })).toBeVisible();
+  await shoot(page, 'profil');
 });
 
 /* Bilder für die Anleitung der Gruppe (Phase 4, AP-8), in docs/img/anleitung/ */
