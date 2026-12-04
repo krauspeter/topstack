@@ -7,6 +7,12 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.3.0': [
+    'Neuer Look „Spielbrett“: warmes Braun mit Lampenschein, große Zahlen, Gold zeigt deinen nächsten Schritt.',
+    'Im Turnier steht dein Match als eigene Karte oben, mit Spielstand und Lebenspunkten live.',
+    'Draftplätze am runden Tisch mit Umschalter für Booster 1 bis 3; die Siegerehrung zeigt den Sieger ganz groß.',
+    'Rangliste mit Balken, Profil mit deiner Siegquote je Farbe, Termine mit dem nächsten Abend vorne.',
+  ],
   '1.2.1': [
     'Ausgaben teilen: Booster, Pizza und Getränke am Spieleabend eintragen, TopStack rechnet aus, wer wem was zahlt.',
     'Aufteilen gleich, nach Beträgen, Anteilen oder Prozent; abhaken, wenn bezahlt.',
