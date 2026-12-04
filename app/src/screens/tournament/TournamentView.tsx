@@ -180,7 +180,7 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
         </button>
         <div className="title">
           <h2>{t.set_code}</h2>
-          <span className="badge">{STATUS_TEXT[t.status]}</span>
+          <span className={['running', 'drafting'].includes(t.status) ? 'badge live' : 'badge'}>{STATUS_TEXT[t.status]}</span>
           {t.imported && <span className="badge">importiert</span>}
         </div>
       </header>
@@ -609,6 +609,13 @@ export function SeatingView({ tournament, seated }: { tournament: Tournament; se
           setBooster((b) => (b % BOOSTERS_PER_PLAYER) + 1);
           buzz();
         }}
+        onBooster={(b) => {
+          if (shuffling) return;
+          setBooster(b);
+          buzz();
+        }}
+        colors={Object.fromEntries(seated.map((e) => [e.display_name, e.colors]))}
+        me={seated.find((e) => e.is_me)?.display_name}
       />
       {!shuffling && (
         <ol className="pass-list" data-testid="tournament-seats">

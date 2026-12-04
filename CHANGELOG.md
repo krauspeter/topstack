@@ -22,6 +22,12 @@ section into a release; a short German "Was ist neu" for the app lives in
 - New look "Spielbrett", part 2: life tracker with huge life totals in Big
   Shoulders, drawn icons for undo and menu, and a real W20 die shape for the
   start roll; the losing die dims, the winning one glows gold (#246)
+- New look "Spielbrett", part 3: the tournament page shows your own match as a
+  card with a big game score and the live life totals, other matches compact,
+  and the table with mana pips and your own row highlighted; draft seats sit
+  around a round table with initials and a booster switch below; the award
+  ceremony puts the winner in large type with places 2 and 3 as cards and the
+  awards of the night as a list (#247)
 
 ## [1.2.1] - 2026-12-03
 

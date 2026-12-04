@@ -48,17 +48,19 @@ export function AwardsOfTheNight({ awards, entries }: { awards: readonly AwardIn
   const colorsOf = (id: string) => entries.find((e) => e.player_id === id)?.colors ?? null;
   return (
     <section className="awards" aria-label="Awards des Abends" data-testid="awards">
-      <h3>Awards des Abends</h3>
-      <ul className="award-grid">
+      <h3 className="sec-title">Awards des Abends</h3>
+      <ul className="award-list">
         {groupAwards(awards).map(({ kind, winners }) => {
           const who = names(winners.map((w) => w.display_name));
           const reason = awardReason(winners[0]);
           return (
             <li key={kind} className="award" aria-label={`${AWARD_NAMES[kind] ?? kind}: ${who}`}>
-              <AwardCoin kind={kind} color={winners.length === 1 ? coinColor(colorsOf(winners[0].player_id)) : 'gold'} />
-              <b>{AWARD_NAMES[kind] ?? kind}</b>
+              <AwardCoin kind={kind} size={40} color={winners.length === 1 ? coinColor(colorsOf(winners[0].player_id)) : 'gold'} />
+              <span className="award-text">
+                <b>{AWARD_NAMES[kind] ?? kind}</b>
+                {reason && <span className="award-reason">{reason}</span>}
+              </span>
               <span className="award-who">{who}</span>
-              {reason && <span className="award-reason">{reason}</span>}
             </li>
           );
         })}

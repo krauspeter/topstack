@@ -104,7 +104,7 @@ test('Lebenspunkte erscheinen über den WebSocket in unter 2 Sekunden (TC-50)', 
   });
 
   await page.goto(`/turnier/${TID}`);
-  await expect(page.getByTestId('live-life')).toContainText('20 : 20');
+  await expect(page.getByTestId('live-life')).toContainText('Leben 20 zu 20');
   await expect.poll(() => subscribed).toContain(`tournament:${TID}`);
 
   // Ben verliert 6 Leben auf einem anderen Handy
@@ -114,7 +114,7 @@ test('Lebenspunkte erscheinen über den WebSocket in unter 2 Sekunden (TC-50)', 
   conn.ws?.send(
     JSON.stringify({ type: 'game.events', topic: `tournament:${TID}`, match_id: 'm1', events: [{ id: 'e1' }] }),
   );
-  await expect(page.getByTestId('live-life')).toContainText('14 : 20', { timeout: 2000 });
+  await expect(page.getByTestId('live-life')).toContainText('Leben 14 zu 20', { timeout: 2000 });
   expect(Date.now() - sent).toBeLessThan(2000);
   expect(gets).toBe(before + 1);
 
@@ -146,6 +146,6 @@ test('Pause-Ansicht zeigt den nächsten Gegner und die Bilanz (TC-52)', async ({
   await expect(card).toContainText('Du hast gerade frei');
   await expect(card).toContainText('Nächster Gegner: Chris (Runde 2)');
   await expect(card).toContainText('Deine Bilanz gegen Chris: 2 Siege, 1 Unentschieden, 0 Niederlagen.');
-  await expect(page.getByTestId('live-life')).toContainText('7 : 12');
-  await expect(page.getByTestId('live-life')).toContainText('Spiel 2 · 1:0');
+  await expect(page.getByTestId('live-life')).toContainText('Spiel 2 läuft, Leben 7 zu 12');
+  await expect(page.getByTestId('match').first()).toContainText('1 : 0');
 });
