@@ -852,6 +852,8 @@ class GuestVoteBody(BaseModel):
     name: str | None = Field(default=None, max_length=100)
     answers: dict[uuid.UUID, PollAnswer] = Field(default={}, max_length=10)
     set_id: uuid.UUID | None = None
+    # Gast hat bestätigt, dass er nicht das ähnlich heißende Mitglied ist
+    not_member: bool = False
 
 
 class GuestVoteOut(BaseModel):

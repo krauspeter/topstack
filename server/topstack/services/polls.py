@@ -48,6 +48,14 @@ class Invalid(Exception):
     """Eingabe passt nicht (422)."""
 
 
+class SimilarName(Conflict):
+    """Gastname ähnelt einem Mitglied: erst nachfragen, ob es nicht doch das Mitglied ist."""
+
+    def __init__(self, member: str) -> None:
+        super().__init__(f"Bist du {member}? Dann melde dich an, sonst zählt deine Stimme doppelt.")
+        self.member = member
+
+
 @dataclass(frozen=True)
 class NewOption:
     starts_at: datetime
@@ -856,8 +864,13 @@ async def guest_vote(
     name: str | None,
     answers: dict[uuid.UUID, Answer],
     set_id: uuid.UUID | None = None,
+    not_member: bool = False,
 ) -> tuple[str | None, PollVoter]:
-    """Gast stimmt mit Namen ab; liefert beim ersten Mal den Token fürs Gerät."""
+    """Gast stimmt mit Namen ab; liefert beim ersten Mal den Token fürs Gerät.
+
+    Ähnelt der Name einem Mitglied, fragt die App erst nach (``SimilarName``); mit
+    ``not_member`` hat der Gast bestätigt, dass er nicht das Mitglied ist.
+    """
     _require_open(poll)
     group = await db.get(PlayGroup, poll.group_id)
     if group is not None and group.archived_at is not None:
@@ -868,7 +881,8 @@ async def guest_vote(
         clean = rules.clean(name, MAX_GUEST_NAME)
         if clean is None:
             raise Invalid("Gib deinen Namen an, damit die anderen wissen, wer abstimmt.")
-        taken = {n.lower() for n in (await names(db, poll.group_id)).values()}
+        members = list((await names(db, poll.group_id)).values())
+        taken = {n.lower() for n in members}
         taken |= {
             g.lower()
             for g in await db.scalars(
@@ -882,6 +896,8 @@ async def guest_vote(
                 "Diesen Namen gibt es schon. Bist du Mitglied, melde dich an; sonst nimm "
                 "z. B. deinen Namen mit Anfangsbuchstaben."
             )
+        if not not_member and (like := rules.similar_member(clean, members)):
+            raise SimilarName(like)
         new = new_token()
         voter = PollVoter(poll_id=poll.id, guest_name=clean, guest_token_hash=hash_token(new))
         db.add(voter)
@@ -897,6 +913,44 @@ async def guest_vote(
         await _set_set_vote(db, poll, voter, set_id)
     await db.flush()
     return new, voter
+
+
+async def remove_guest(
+    db: AsyncSession, a: Access, poll: Poll, user: AppUser, voter_id: uuid.UUID
+) -> None:
+    """Ersteller und Admins löschen die Stimme eines Gasts, z. B. wenn sie doppelt ist."""
+    _require_manage(a, poll.created_by, user)
+    voter = await db.get(PollVoter, voter_id)
+    if voter is None or voter.poll_id != poll.id or voter.guest_name is None:
+        raise NotFound
+    await db.delete(voter)
+    await db.flush()
+
+
+async def adopt_guest(
+    db: AsyncSession, a: Access, poll: Poll, user: AppUser, token: str | None
+) -> bool:
+    """Gast-Stimme dieses Geräts ins eigene Konto übernehmen und die Gast-Zeile löschen.
+
+    Hat das Mitglied zu einem Termin oder zum Set schon selbst abgestimmt, gilt seine eigene
+    Stimme. Liefert ``False``, wenn es zum Token keinen Gast in dieser Umfrage gibt.
+    """
+    a.require(Permission.PLAY)
+    guest = await guest_by_token(db, poll, token)
+    if guest is None:
+        return False
+    voter = await _voter(db, poll, user)
+    own = set(await db.scalars(select(PollVote.option_id).where(PollVote.voter_id == voter.id)))
+    for v in list(await db.scalars(select(PollVote).where(PollVote.voter_id == guest.id))):
+        if v.option_id not in own:
+            db.add(PollVote(option_id=v.option_id, voter_id=voter.id, answer=v.answer))
+    guest_set = await db.get(PollSetVote, (poll.id, guest.id))
+    if guest_set is not None and await db.get(PollSetVote, (poll.id, voter.id)) is None:
+        db.add(PollSetVote(poll_id=poll.id, voter_id=voter.id, set_id=guest_set.set_id))
+    await db.flush()
+    await db.delete(guest)
+    await db.flush()
+    return True
 
 
 @dataclass(frozen=True)

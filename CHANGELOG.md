@@ -13,6 +13,13 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Added
+
+- Duplicate guest votes in a poll: the creator and admins can delete a guest's
+  vote in the grid; a guest who signs in on the same device has the guest vote
+  moved into their account; the guest page asks members to sign in at the top
+  and asks "Bist du …?" when the name looks like a member's (#252)
+
 ## [1.3.0] - 2026-12-04
 
 ### Changed

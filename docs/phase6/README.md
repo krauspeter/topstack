@@ -1,6 +1,6 @@
 # Phase 6 – Terminumfrage & Ausgaben (v1.2)
 
-Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T27 (Abschnitt 6)
+Stand: 30.11.2026 · Status: **Terminumfrage fertig (v1.2.0), Ausgaben offen (v1.2.1)** · Entscheidungen T1 bis T28 (Abschnitt 6)
 
 Phase 6 bringt die Planung eines Spieleabends in die App: Termine vorschlagen, abstimmen, festlegen, in den Kalender übernehmen, rechtzeitig erinnern und daraus direkt ein Turnier vorbereiten. Danach teilen die Spieler die Ausgaben des Abends: Booster, Essen, Trinken. Nebenbei bekommt die App die untere Tab-Leiste aus ADR-0020.
 
@@ -193,6 +193,7 @@ Umgesetzt in #240. Entwurf A „Eigene Seite“ gewählt am 30.11.2026: Karte am
 | TC-199 | WhatsApp und Vorschau | Teilen-Text mit Link; der Link liefert für Vorschau-Abrufe Titel, Termine und Bild, Menschen landen in der Umfrage | AP-4 | hoch |
 | TC-200 | Mehrere Gruppen | Abende und Umfragen aller eigenen Gruppen nach Datum, Filter, Gruppenwahl beim Anlegen; Gruppenname nur ab zwei Gruppen, auch im Push | AP-7 | hoch |
 | TC-201 | Tour durch die App | Neues Gerät: Tour startet einmal; Update: Angebot statt „Was ist neu“; Lichtkegel auf dem erklärten Knopf, App gesperrt; Neustart im Profil; ohne Konto drei Schritte | AP-10 | mittel |
+| TC-202 | Gast-Stimme doppelt | Ähnlicher Gastname fragt „Bist du …?“; nach dem Anmelden auf demselben Gerät wandert die Gast-Stimme ins Konto; Ersteller und Admins löschen eine Gast-Stimme | T28 | hoch |
 | TC-193 | Turnier aus Termin | Set und Zusagen (auch Gäste) stehen im neuen Turnier | AP-6 | hoch |
 | TC-194 | Ausgaben verteilen | Booster gleich auf alle, Pizza auf drei; Summen Cent-genau | AP-8 | hoch |
 | TC-195 | Wenige Überweisungen | Vier Personen, drei Zahler: höchstens drei Überweisungen, Salden aufgehen | AP-8 | hoch |
@@ -240,6 +241,7 @@ Befragung vom 29.11.2026 (T11 und T12 nachgetragen am selben Tag):
 | T25 | Push zu Ausgaben (AP-8) | Einmal am Tag nach dem Abend ab 12 Uhr an alle mit offenem Betrag, und ein Hinweis beim Abhaken (Peter, 30.11.2026); wird später eingetragen, wartet die Erinnerung eine Stunde Ruhe ab |
 | T26 | Tour durch die App (v1.2.1) | Hinweise in der App mit Lichtkegel (Entwurf A), sieben Schritte auf der Startseite, ohne Konto drei; startet einmal nach der ersten Anmeldung auf einem Gerät, wird beim Update auf v1.2.1 einmal statt „Was ist neu“ angeboten und lässt sich im Profil erneut starten (Peter, 03.12.2026, #243) |
 | T27 | Versionsplan nach Phase 6 | Das Design „Spielbrett“ (ADR-0024, #245 bis #249) erscheint als v1.3.0; Sealed rückt auf v1.4, Constructed auf v1.5 (Peter, 04.12.2026) |
+| T28 | Doppelte Gast-Stimmen | Ein Mitglied hatte vergessen, sich anzumelden, und stand als Gast und als Mitglied in der Umfrage. Deshalb (Peter, 04.12.2026, #252): Ersteller und Admins löschen Gast-Stimmen im Raster; wer sich auf demselben Gerät anmeldet, dessen Gast-Stimme wandert ins Konto (eigene Stimmen gehen vor); die Gast-Seite zeigt „Bist du in der Gruppe?“ oben und fragt bei einem ähnlichen Namen „Bist du …?“ nach |
 
 ---
 
