@@ -14,6 +14,7 @@ Peter hat im Design-Artifact „TopStack Design“ drei Richtungen für die ganz
 - **Grundsätze aus ADR-0011 bleiben:** Gold markiert genau einen nächsten Schritt pro Bildschirm; die Tab-Leiste zeigt den aktiven Reiter mit einem schmalen goldenen Strich (aus dem Entwurf übernommen, kein Knopf). Kontrast mindestens 4,5:1, Manafarben nur für Spieler.
 - **Auch neue Inhalte** aus den Entwürfen kommen, wo es die Daten gibt (z. B. Gruppe und nächster Spieleabend auf der Startseite).
 - **Fünf PRs, ein Release:** 1) Grundlagen, Tab-Leiste, Start 2) Life-Tracker und Würfeln 3) Turnier, Draftplätze, Siegerehrung 4) Rangliste, Statistik, Profil 5) Termine.
+- **Release v1.3.0** (Peter, 04.12.2026): Das Design kommt als eigene Version; Sealed rückt auf v1.4, Constructed auf v1.5.
 
 ## Folgen
 - Alle Farben bleiben Tokens in `app/src/styles.css`; Bildschirme ohne eigenen Umbau übernehmen den neuen Look über die Tokens.

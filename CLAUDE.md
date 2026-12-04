@@ -104,7 +104,7 @@ Wenn auf Beta genug zusammengekommen ist und Peter ein Release möchte:
 2. „Was ist neu“ für die Version in `app/src/whatsNew.ts` ergänzen: 2–4 kurze Sätze auf Deutsch für die Mitspieler.
 3. PR „chore: release vX.Y.Z“. Nach Peters Merge setzt `.github/workflows/release.yml` das Tag, benennt die getesteten Images um und legt den GitHub-Release aus dem CHANGELOG an. Die Produktion holt die Version innerhalb von 5 Minuten selbst.
 
-Semantic Versioning: Fehlerbehebungen `1.0.x`, neue Funktionen der nächsten Version `1.x.0` (v1.1 Gruppen & Altdaten, v1.2 Terminumfrage, …). Für größere Releases vorher ein Release-Kandidat `X.Y.Z-rc.1` auf Beta.
+Semantic Versioning: Fehlerbehebungen `1.0.x`, neue Funktionen der nächsten Version `1.x.0` (v1.1 Gruppen & Altdaten, v1.2 Terminumfrage, v1.3 Design „Spielbrett“, v1.4 Sealed, v1.5 Constructed, …). Für größere Releases vorher ein Release-Kandidat `X.Y.Z-rc.1` auf Beta.
 
 ## Betrieb (Heimserver, nur über Peter)
 

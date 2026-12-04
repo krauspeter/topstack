@@ -134,7 +134,8 @@ Guides (in German): [roadmap](docs/roadmap.md) · [set up the home server](docs/
 | v1.0 | Draft tournaments for our own group, operations with backups, monitoring, deployment | released on 25.11.2026 |
 | v1.1 | Multiple groups, import of historic data, Elo, head-to-head, awards, table mode | planned |
 | v1.2 | Scheduling polls for game nights, shared expenses | planned |
-| v1.3 / v1.4 | Sealed; Constructed with Swiss pairings and top cut | planned |
+| v1.3 | New look "Spielbrett" for the whole app | in progress |
+| v1.4 / v1.5 | Sealed; Constructed with Swiss pairings and top cut | planned |
 | v2.0 | English and Portuguese, extended statistics, AI summary and prediction | planned |
 | v2.1 | Commander with 3 to 6 players | planned |
 | v3.0 / v3.1 | ESP32 controller; redesign and brand | planned |
