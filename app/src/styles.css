@@ -1064,3 +1064,32 @@ a.btn.primary { color: var(--gold-ink); }
 .member-hint span { flex: 1; font-size: 0.92rem; }
 .member-hint .btn { flex: none; }
 .similar-member p { margin: 0 0 10px; }
+
+/* ---------- Startseite, Entwurf 3 „Mischung“ (Phase 6, 05.12.2026) ---------- */
+.home.signed { gap: 16px; }
+.greeting { margin: 4px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 2.9rem); line-height: 0.95; letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.season-card { display: grid; gap: 12px; width: 100%; padding: 16px; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--edge); font: inherit; cursor: pointer; }
+.sc-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.sc-link { display: inline-flex; align-items: center; gap: 2px; font-size: 0.8125rem; font-weight: 500; }
+.sc-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.sc-tiles > span { display: grid; gap: 4px; }
+.sc-tiles b { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 0.9; font-variant-numeric: lining-nums tabular-nums; }
+.sc-tiles small { font-size: 0.75rem; color: var(--muted); }
+.sc-spark { width: 100%; height: 40px; overflow: visible; }
+.sc-spark path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; vector-effect: non-scaling-stroke; }
+.no-night { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; border: 1px dashed #5a4f3e; }
+.nn-icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+.nn-icon svg { width: 24px; height: 24px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nn-body { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.nn-body strong { font-size: 0.9375rem; }
+.no-night .btn.small { flex: none; min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
+.home-actions { margin-top: auto; display: grid; gap: 10px; }
+.action-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.action-tiles.single { grid-template-columns: 1fr; }
+.action-tile { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-align: left; font: 600 0.875rem/1.25 var(--font); box-shadow: var(--edge); cursor: pointer; }
+.action-tile svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home-actions .btn.big { min-height: 60px; }
+.home.signed > .home-foot { margin-top: 0; text-align: center; }
+.foot-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; margin: 0; }
+.foot-link { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

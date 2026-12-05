@@ -69,7 +69,7 @@ test('Link aus der Mail einlösen, danach angemeldet', async ({ page }) => {
 
   await page.goto('/anmelden?token=abc123abc123');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('button', { name: /Angemeldet als Anna/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /, Anna$/ })).toBeVisible();
   expect(calls).toBe(1); // einmaliger Link: nur ein Aufruf, auch im StrictMode
 });
 
@@ -154,7 +154,7 @@ test('Profil: Mitglieder der Gruppe, Name und Lieblingsfarben speichern, Einladu
   );
 
   await page.goto('/');
-  await page.getByRole('button', { name: /Angemeldet als Anna/ }).click();
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Profil' }).click();
   await expect(page.getByRole('heading', { name: 'Profil', exact: true })).toBeVisible();
 
   const members = page.getByRole('list', { name: 'Mitglieder von Draft-Runde' });
@@ -196,7 +196,7 @@ test('Profilbild: Wesen aus der Vorauswahl wählen und wieder entfernen (TC-168)
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: /Angemeldet als Anna/ }).click();
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Profil' }).click();
   const picker = page.getByRole('region', { name: 'Profilbild' });
   await expect(picker.getByRole('group', { name: 'Wesen wählen' }).getByRole('button')).toHaveCount(16);
   await picker.getByRole('button', { name: 'Drache' }).click();
@@ -223,7 +223,7 @@ test('Profil: Award-Regal mit „Bester der letzten 3“ (AP-9, TC-180)', async 
     }),
   );
   await page.goto('/');
-  await page.getByRole('button', { name: /Angemeldet als Anna/ }).click();
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Profil' }).click();
   const awards = page.getByRole('region', { name: 'Deine Awards' });
   await expect(awards.getByTestId('best-of-3')).toContainText('Plätze 1, 2, 1 · Schnitt 1,33');
   await expect(awards.getByRole('listitem')).toHaveCount(11);
@@ -241,7 +241,7 @@ test('Profil: Award-Regal je Gruppe mit Namen, leere Gruppe nur als Zeile', asyn
     return json(route, 200, { awards: first ? [{ key: 'unbeaten', count: 1 }] : [], best_of_last_3: null });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: /Angemeldet als Anna/ }).click();
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Profil' }).click();
   const awards = page.getByRole('region', { name: 'Deine Awards' });
   await expect(awards.getByRole('heading', { name: 'Draft-Runde' })).toBeVisible();
   await expect(awards.getByRole('heading', { name: 'Testgruppe' })).toBeVisible();

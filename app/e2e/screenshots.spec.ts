@@ -692,3 +692,37 @@ test('Tour: Angebot beim Update', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Tour starten' })).toBeVisible();
   await shoot(page, 'tour-angebot');
 });
+
+test('Startseite', async ({ page }) => {
+  await signedIn(page);
+  await page.clock.setFixedTime(new Date('2027-12-03T20:15:00'));
+  await page.route('**/api/v1/me/polls', (route) => json(route, []));
+  await page.route('**/api/v1/me/game-nights', (route) => json(route, []));
+  await page.route(`**/api/v1/groups/${GROUP}/seasons`, (route) => json(route, [{ id: 's-27', name: '2027', starts_on: '2027-01-01', ends_on: null, current: true }]));
+  await page.route(`**/api/v1/groups/${GROUP}/leaderboard*`, (route) => {
+    const r = (player_id: string, rank: number, ranking_points: number, elo: number, elo_trend: number[]) => ({
+      rank, player_id, display_name: player_id, kind: 'member', tournaments: 5, wins: 1, ranking_points, match_points: 12, avg_match_points: 2.4, elo, elo_matches: 14, elo_trend,
+    });
+    return json(route, {
+      tournaments: 5,
+      rows: [
+        r('p-dana', 1, 41, 1540, [1500, 1520, 1540]),
+        r(ME, 2, 35, 1512, [1488, 1482, 1496, 1490, 1506, 1502, 1514, 1512]),
+        r('p-ben', 3, 30, 1495, [1500, 1495]),
+        r('p-chris', 4, 22, 1480, [1500, 1480]),
+        r('p-eli', 5, 18, 1470, [1500, 1470]),
+        r('p-finn', 6, 10, 1460, [1500, 1460]),
+      ],
+    });
+  });
+  await page.route(`**/api/v1/groups/${GROUP}/tournaments`, (route) =>
+    json(route, [{ id: 't-old', set_code: 'DSK', status: 'finished', held_on: '2027-11-27', players: 6, finished_at: '2027-11-27T23:00:00Z' }]),
+  );
+  await page.route('**/api/v1/tournaments/t-old', (route) =>
+    json(route, { id: 't-old', set_code: 'DSK', held_on: '2027-11-27', status: 'finished', standings: [{ display_name: 'Dana', final_place: 1 }] }),
+  );
+  await page.goto('/');
+  await expect(page.getByText('Dana gewinnt')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Deine Saison 2027/ })).toBeVisible();
+  await shoot(page, 'startseite');
+});
