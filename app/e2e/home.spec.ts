@@ -271,4 +271,71 @@ test('Gruppe und nächster Spieleabend auf der Startseite', async ({ page }) => 
   await next.getByRole('button').click();
   await expect(page).toHaveURL(/\/termine\/abend\/n-1$/);
 });
+
+test('Entwurf 3: Gruß, Saison-Karte, kein Abend geplant, Aktionen unten (TC-203)', async ({ page }) => {
+  const ok = (route: Route, body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/v1/me', (route) =>
+    ok(route, { id: 'u1', email: 'anna@example.org', display_name: 'Anna', favorite_colors: '', locale: 'de', has_passkey: true, groups: [{ id: 'g-1', name: 'Mittwochsrunde', role: 'member', player_id: 'p-anna' }] }),
+  );
+  await page.route('**/api/v1/me/polls', (route) => ok(route, []));
+  await page.route('**/api/v1/me/game-nights', (route) => ok(route, []));
+  await page.route('**/api/v1/groups/g-1/seasons', (route) => ok(route, [{ id: 's-27', name: '2027', starts_on: '2027-01-01', ends_on: null, current: true }]));
+  const boards: string[] = [];
+  await page.route('**/api/v1/groups/g-1/leaderboard*', (route) => {
+    boards.push(new URL(route.request().url()).search);
+    const r = (player_id: string, rank: number, points: number, elo: number) => ({
+      rank, player_id, display_name: player_id, kind: 'member', tournaments: 3, wins: 1, ranking_points: points, match_points: 9, avg_match_points: 3, elo, elo_matches: 9, elo_trend: [1500, 1490, elo],
+    });
+    return ok(route, { tournaments: 3, rows: [r('p-dana', 1, 41, 1540), r('p-anna', 2, 35, 1512), r('p-ben', 3, 20, 1480)] });
+  });
+  await page.route('**/api/v1/groups/g-1/tournaments', (route) =>
+    ok(route, [{ id: 't-old', set_code: 'DSK', status: 'finished', held_on: '2027-11-27', players: 6, finished_at: '2027-11-27T23:00:00Z' }]),
+  );
+  await page.route('**/api/v1/tournaments/t-old', (route) =>
+    ok(route, { id: 't-old', set_code: 'DSK', held_on: '2027-11-27', status: 'finished', standings: [{ display_name: 'Ben', final_place: 2 }, { display_name: 'Dana', final_place: 1 }] }),
+  );
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /, Anna$/ })).toBeVisible();
+
+  const season = page.getByRole('button', { name: 'Deine Saison 2027: Platz 2 von 3, 35 Punkte, Elo 1512. Zur Rangliste' });
+  await expect(season).toBeVisible();
+  expect(boards).toContain('?season=s-27');
+
+  const night = page.getByRole('region', { name: 'Nächster Spieleabend' });
+  await expect(night).toContainText('Kein Spieleabend geplant');
+  await expect(night).toContainText('Letzter: DSK-Draft am 27.11., Dana gewinnt');
+
+  // Gold genau einmal: „Freies Match“; die Kacheln darüber sind grau
+  await expect(page.getByRole('button', { name: 'Freies Match' })).toHaveClass(/primary/);
+  await expect(page.locator('.btn.primary')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Draftplätze auslosen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Feedback geben' })).toBeVisible();
+
+  await night.getByRole('button', { name: 'Umfrage' }).click();
+  await expect(page).toHaveURL(/\/termine\/neu\?gruppe=g-1$/);
+  await page.goBack();
+  await page.getByRole('button', { name: 'Draft-Turnier starten' }).click();
+  await expect(page).toHaveURL(/\/turnier$/);
+  await page.goBack();
+  await page.getByRole('button', { name: /^Deine Saison 2027/ }).click();
+  await expect(page).toHaveURL(/\/rangliste$/);
+});
+
+test('Entwurf 3: Zuschauer ohne Umfrage und ohne Turnier-Start, ohne Turnier keine Saison-Karte', async ({ page }) => {
+  const ok = (route: Route, body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/v1/me', (route) =>
+    ok(route, { id: 'u1', email: 'anna@example.org', display_name: 'Anna', favorite_colors: '', locale: 'de', has_passkey: true, groups: [{ id: 'g-1', name: 'Mittwochsrunde', role: 'viewer', player_id: null }] }),
+  );
+  await page.route('**/api/v1/me/polls', (route) => ok(route, []));
+  await page.route('**/api/v1/me/game-nights', (route) => ok(route, []));
+  await page.route('**/api/v1/groups/g-1/tournaments', (route) => ok(route, []));
+  await page.goto('/');
+  const night = page.getByRole('region', { name: 'Nächster Spieleabend' });
+  await expect(night).toContainText('Kein Spieleabend geplant');
+  await expect(night.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Deine Saison/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Draft-Turnier starten' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Draftplätze auslosen' })).toBeVisible();
+});
 });

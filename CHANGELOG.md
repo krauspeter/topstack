@@ -13,6 +13,14 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Changed
+
+- New start page (design draft 3 "Mischung"): a greeting, a season card with
+  rank, points, Elo and the Elo trend (tap to open the leaderboard), the next
+  game night or, if none is planned, the last result and a "Umfrage" button,
+  and the actions at the bottom: draw draft seats, start a draft tournament and
+  "Freies Match" in gold. Profile moved to the tab bar only (#255)
+
 ## [1.3.1] - 2026-12-04
 
 ### Added

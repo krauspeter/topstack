@@ -6,6 +6,8 @@ import { TournamentCard, useHomeCards } from './HomeTournament';
 import { ResetAppButton } from '../UpdateBanner';
 import { useActiveGroup } from '../store/activeGroup';
 import { NextNight } from './NextNight';
+import { SeasonCard } from './HomeSeason';
+import { greeting } from '../domain/home';
 
 interface Props {
   account: Account;
@@ -20,6 +22,8 @@ interface Props {
   onOpenTournament(id: string): void;
   /** Nächster Spieleabend (Design „Spielbrett“). */
   onOpenNight(id: string): void;
+  /** Neue Terminumfrage, mit der aktiven Gruppe vorausgewählt (Entwurf 3). */
+  onNewPoll?(groupId: string | null): void;
   /** Anmeldestand neu abfragen (Knopf „Erneut versuchen“ im Offline-Hinweis). */
   onRetry(): void;
   /** Beim Update ersetzt das Tour-Angebot „Was ist neu“ (v1.2.1). */
@@ -31,9 +35,12 @@ export function Home({
   onNewMatch,
   onSeating,
   onLogin,
+  onTournaments,
+  onLeaderboard,
   onProfile,
   onFeedback,
   onOpenTournament,
+  onNewPoll,
   onOpenNight,
   onRetry,
   hideWhatsNew = false,
@@ -43,6 +50,9 @@ export function Home({
   const { cards, reload } = useHomeCards(me);
   // Gold (ADR-0011): im laufenden Turnier gehört es der Karte, sonst dem freien Match
   const matchPrimary = !cards.some((c) => c.hot || c.primary);
+  const canPlay = !!group && group.role !== 'viewer';
+  // Läuft oder steht schon ein Turnier an, führt die Karte dorthin; dann kein zweiter Einstieg
+  const startTournament = canPlay && cards.length === 0 && !!onTournaments;
 
   if (me) {
     return (
@@ -57,22 +67,49 @@ export function Home({
           {group && <span className="group-chip">{group.name}</span>}
         </header>
 
+        <h2 className="greeting">
+          {greeting(new Date())}, {me.display_name}
+        </h2>
+
         {cards.map((c) => (
           <TournamentCard key={c.id} card={c} onOpen={onOpenTournament} onChanged={reload} />
         ))}
 
-        <nav className="stack">
+        {group && <SeasonCard groupId={group.id} playerId={group.player_id ?? null} onOpen={() => onLeaderboard?.()} />}
+
+        <NextNight onOpen={onOpenNight} groupId={group?.id} onPoll={canPlay && onNewPoll ? () => onNewPoll(group?.id ?? null) : undefined} />
+
+        {/* Entwurf 3: Aktionen unten am Daumen, Gold nur für den nächsten Schritt */}
+        <nav className="home-actions" aria-label="Spielen">
+          <div className={startTournament ? 'action-tiles' : 'action-tiles single'}>
+            <button className="action-tile" onClick={onSeating} data-tour="seating">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </svg>
+              <span>Draftplätze auslosen</span>
+            </button>
+            {startTournament && (
+              <button className="action-tile" onClick={onTournaments}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 14h4v4h-4zM7 21h10" />
+                </svg>
+                <span>Draft-Turnier starten</span>
+              </button>
+            )}
+          </div>
           <button className={matchPrimary ? 'btn primary big' : 'btn big'} onClick={onNewMatch} data-tour="match">
             Freies Match
           </button>
-          <button className="btn big" onClick={onSeating} data-tour="seating">
-            Draftplätze auslosen
-          </button>
         </nav>
 
-        <NextNight onOpen={onOpenNight} />
-
-        <Footer account={account} onLogin={onLogin} onProfile={onProfile} onFeedback={onFeedback} onRetry={onRetry} />
+        <footer className="home-foot">
+          <p className="muted small foot-line">
+            <BuildLine inline />
+            <button type="button" className="foot-link" onClick={onFeedback}>
+              Feedback geben
+            </button>
+          </p>
+        </footer>
         {!hideWhatsNew && <WhatsNew />}
       </main>
     );
@@ -201,7 +238,7 @@ function WhatsNew() {
  * Welches Update läuft? App-Stand aus dem Build; weicht der Server ab (z. B. nur ein
  * Image aktualisiert), steht seine Nummer dahinter.
  */
-function BuildLine() {
+function BuildLine({ inline = false }: { inline?: boolean }) {
   const [server, setServer] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
@@ -218,10 +255,19 @@ function BuildLine() {
       active = false;
     };
   }, []);
-  return (
-    <p className="muted small build" data-testid="build">
+  const content = (
+    <>
       {buildLabel(BUILD)}
       {server && <span className="warn"> · Server {server}</span>}
+    </>
+  );
+  return inline ? (
+    <span className="build" data-testid="build">
+      {content}
+    </span>
+  ) : (
+    <p className="muted small build" data-testid="build">
+      {content}
     </p>
   );
 }
