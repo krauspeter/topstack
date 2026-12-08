@@ -13,6 +13,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-08
+
 ### Changed
 
 - New start page (design draft 3 "Mischung"): a greeting, a season card with
@@ -433,7 +435,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/krauspeter/topstack/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/krauspeter/topstack/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/krauspeter/topstack/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/krauspeter/topstack/compare/v1.2.0...v1.2.1
