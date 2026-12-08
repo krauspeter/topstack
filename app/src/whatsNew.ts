@@ -7,6 +7,11 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.3.2': [
+    'Neue Startseite: Gruß mit deinem Namen und deine Saison auf einen Blick, mit Platz, Punkten und Elo-Verlauf.',
+    'Ist kein Spieleabend geplant, siehst du den letzten Sieger und startest mit einem Tipp eine Umfrage.',
+    'Draftplätze, Draft-Turnier und Freies Match liegen jetzt unten, gut mit dem Daumen erreichbar. Dein Profil findest du in der Leiste unten.',
+  ],
   '1.3.1': [
     'Termine: Wer als Gast abgestimmt hat und sich danach anmeldet, nimmt die Stimme ins eigene Konto mit, nichts zählt doppelt.',
     'Wer die Umfrage gestartet hat, kann eine doppelte Gast-Stimme im Raster löschen.',
