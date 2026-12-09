@@ -137,7 +137,7 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 ### AP-6 · Release v1.4.0-rc.1 (ca. 1 h)
 
-- [ ] `bash scripts/release.sh 1.4.0-rc.1`, „Was ist neu“ für 1.4.0
+- [x] `bash scripts/release.sh 1.4.0-rc.1`, „Was ist neu“ für 1.4.0 (#266)
 - [ ] Test-Sealed auf Beta mit der Testgruppe
 
 ### AP-7 · Release v1.4.0 und Gate G7 (ca. 2 h)
