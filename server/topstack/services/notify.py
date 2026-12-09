@@ -109,6 +109,18 @@ async def tournament_finished(db: AsyncSession, t: Tournament, by: uuid.UUID | N
     await push.send(db, items)
 
 
+async def build_over(db: AsyncSession, t: Tournament) -> None:
+    """Sealed: Deckbau-Timer abgelaufen, an alle Teilnehmer mit Konto (Phase 7, AP-2)."""
+    accounts = await _accounts(db, await _participants(db, t.id))
+    msg = Message(
+        "Deckbau-Zeit ist um",
+        "Decks fertig? Tragt eure Farben ein, dann startet Runde 1.",
+        _url(t),
+        f"build-{t.id}",
+    )
+    await push.send(db, [(user, "build_over", msg) for user in accounts.values()])
+
+
 async def invited(
     db: AsyncSession, t: Tournament, player_ids: list[uuid.UUID], by_name: str
 ) -> None:

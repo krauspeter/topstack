@@ -44,6 +44,7 @@ EVENTS: dict[str, str] = {
     "new_round": "Neue Runde",
     "tournament_end": "Turnierende",
     "invitation": "Einladung zu einem Turnier",
+    "build_over": "Deckbau-Zeit beim Sealed ist um",
     "result_corrected": "Ergebnis korrigiert",
     "cancel_requested": "Abbruch beantragt",
     "poll_new": "Neue Terminumfrage",

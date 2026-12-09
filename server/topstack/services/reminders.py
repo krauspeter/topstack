@@ -1,9 +1,10 @@
 """Erinnerungen per Push (Phase 6, AP-5, T3 und T12), als Hintergrundschleife in der API.
 
-Alle 5 Minuten: Spieleabende, deren Vortag 18 Uhr erreicht ist, und offene Umfragen, deren
-24-Stunden-Takt fällig ist. Zeitstempel am Abend bzw. an der Umfrage verhindern doppeltes
-Senden; Zeilen werden mit ``FOR UPDATE SKIP LOCKED`` geholt. Ruhe im Match gilt wie immer,
-weil alles über ``push.send`` geht.
+Alle 5 Minuten: Spieleabende, deren Vortag 18 Uhr erreicht ist, offene Umfragen, deren
+24-Stunden-Takt fällig ist, und Sealed-Turniere, deren Deckbau-Timer abgelaufen ist
+(Phase 7). Zeitstempel am Abend, an der Umfrage bzw. in ``tournament.settings`` verhindern
+doppeltes Senden; Zeilen werden mit ``FOR UPDATE SKIP LOCKED`` geholt. Ruhe im Match gilt wie
+immer, weil alles über ``push.send`` geht.
 """
 
 from __future__ import annotations
@@ -16,10 +17,11 @@ from datetime import datetime, timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from topstack.db.models import GameNight, Poll, PollVote, PollVoter
+from topstack.db.models import GameNight, Poll, PollVote, PollVoter, Tournament
 from topstack.domain import poll as poll_rules
 from topstack.domain import reminders as rules
-from topstack.services import expenses, polls
+from topstack.domain.tournament import Status, build_over
+from topstack.services import expenses, notify, polls
 from topstack.services.groups import now
 from topstack.services.push import Message
 
@@ -33,6 +35,7 @@ class Sent:
     nights: int = 0
     polls: int = 0
     expenses: int = 0
+    builds: int = 0
 
 
 async def reminder_loop() -> None:
@@ -43,12 +46,13 @@ async def reminder_loop() -> None:
             async with get_sessionmaker()() as db:
                 sent = await run(db)
                 await db.commit()
-            if sent.nights or sent.polls or sent.expenses:
+            if sent.nights or sent.polls or sent.expenses or sent.builds:
                 log.info(
-                    "Erinnerungen: %s Abende, %s Umfragen, %s Abrechnungen",
+                    "Erinnerungen: %s Abende, %s Umfragen, %s Abrechnungen, %s Deckbau-Enden",
                     sent.nights,
                     sent.polls,
                     sent.expenses,
+                    sent.builds,
                 )
         except Exception:  # Datenbank kurz weg o. Ä.: beim nächsten Durchlauf
             log.exception("Erinnerungen nicht verschickt")
@@ -100,8 +104,31 @@ async def run(db: AsyncSession, *, at: datetime | None = None) -> Sent:
             db, night, at
         ):
             sent.expenses += 1
+    sent.builds = await _builds_over(db, at)
     await db.flush()
     return sent
+
+
+async def _builds_over(db: AsyncSession, at: datetime) -> int:
+    """Sealed: Deckbau-Timer abgelaufen → einmal Push an alle Teilnehmer (ADR-0025).
+
+    ``settings.build_end_notified_at`` verhindert doppeltes Senden, auch nach einem Neustart.
+    Wird Runde 1 vorher gestartet, ist der Status nicht mehr ``building`` und es kommt nichts.
+    """
+    building = await db.scalars(
+        select(Tournament)
+        .where(Tournament.status == Status.BUILDING)
+        .with_for_update(skip_locked=True)
+    )
+    count = 0
+    for t in list(building):
+        if not build_over(t.settings, at):
+            continue
+        t.settings = {**(t.settings or {}), "build_end_notified_at": at.isoformat()}
+        await db.flush()
+        await notify.build_over(db, t)
+        count += 1
+    return count
 
 
 async def _attending(db: AsyncSession, night: GameNight) -> list:

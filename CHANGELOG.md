@@ -19,6 +19,11 @@ section into a release; a short German "Was ist neu" for the app lives in
   to Draft, Cube as a Draft variant, a deck-building status between sign-up and
   round 1 with its own state rules, and an optional format for game nights;
   all existing tournaments stay Draft (#261)
+- Sealed on the server: start a Sealed with set, boosters (4-8, default 6) and
+  deck-building time (default 45 min), "start deck building" for the starter
+  with a live update, one push to all players when the timer runs out, and
+  round 1 straight from deck building with the usual colour warning; Cube runs
+  as a Draft with the cube name (#262)
 
 ## [1.3.3] - 2026-12-09
 

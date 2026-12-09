@@ -7,6 +7,15 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, EmailStr, Field, field_validator, model_validator
 
+from topstack.domain.tournament import (
+    BOOSTERS_MAX,
+    BOOSTERS_MIN,
+    BUILD_MINUTES_MAX,
+    BUILD_MINUTES_MIN,
+    valid_boosters,
+    valid_build_minutes,
+)
+
 WUBRG = "WUBRG"
 
 
@@ -150,11 +159,27 @@ class TournamentCreate(BaseModel):
     # Turnierart (Phase 7, ADR-0025); ohne Angabe Draft, Cube nur als Variante des Drafts
     format: Literal["draft", "sealed"] = "draft"
     variant: Literal["cube"] | None = None
+    # Nur beim Sealed (Phase 7, AP-2): Booster pro Spieler 4 bis 8 (ohne Angabe 6) und
+    # Dauer des Deckbaus in Minuten (ohne Angabe 45)
+    boosters: int | None = None
+    build_minutes: int | None = None
 
     @model_validator(mode="after")
     def cube_only_draft(self) -> "TournamentCreate":
         if self.variant is not None and self.format != "draft":
             raise ValueError("Cube gibt es nur als Draft.")
+        return self
+
+    @model_validator(mode="after")
+    def sealed_settings(self) -> "TournamentCreate":
+        if self.format != "sealed":
+            if self.boosters is not None or self.build_minutes is not None:
+                raise ValueError("Booster und Deckbau-Zeit gibt es nur beim Sealed.")
+            return self
+        if self.boosters is not None and not valid_boosters(self.boosters):
+            raise ValueError(f"Booster pro Spieler: {BOOSTERS_MIN} bis {BOOSTERS_MAX}.")
+        if self.build_minutes is not None and not valid_build_minutes(self.build_minutes):
+            raise ValueError(f"Deckbau-Zeit: {BUILD_MINUTES_MIN} bis {BUILD_MINUTES_MAX} Minuten.")
         return self
 
     @field_validator("set_code")
