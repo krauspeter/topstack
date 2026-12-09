@@ -299,7 +299,7 @@ Ursprünglich letzter Schritt vor v1.0. **Verschoben auf nach dem Release (Entsc
 - [ ] Draftabend So 27.12.2026 nach dem [Drehbuch](release-abend.md), Abschnitte 4 und 6: tagsüber Backup und `admin.sh deploy-lock on`, danach `deploy-lock off`
 - [ ] Push im echten Turnier prüfen
 - [ ] Backup vom Abend auf dem Windows-PC wiederherstellen, Rangliste stimmt überein
-- [ ] iPhone-Test AP-7, sobald ein iPhone da ist
+- [ ] iPhone-Test AP-7, sobald ein iPhone da ist (#86, am 09.12.2026 in den Meilenstein Backlog verschoben)
 - [ ] Feedback aus der Gruppe sichten, Fehler als 1.0.x
 
 ### Eingeschoben

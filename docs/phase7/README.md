@@ -1,6 +1,6 @@
 # Phase 7 – Sealed (v1.4)
 
-Stand: 09.12.2026 · Status: **Plan steht, Umsetzung beginnt** · Entscheidungen S1 bis S10 (Abschnitt 6)
+Stand: 09.12.2026 · Status: **v1.4.0 veröffentlicht, Test-Sealed und Gate G7 offen** · Entscheidungen S1 bis S11 (Abschnitt 6)
 
 Phase 7 bringt eine zweite Turnierart: Sealed. Jeder Spieler öffnet seine eigenen Booster (Standard 6), baut daraus ein Deck und spielt dann jeder gegen jeden wie beim Draft. Es gibt keine Draftplätze und keine Passrichtung. Dafür gibt es einen Deckbau-Timer. Dazu kommt Cube als Variante des Drafts, und Rangliste und Statistik lassen sich nach Turnierart filtern.
 
@@ -138,12 +138,12 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 ### AP-6 · Release v1.4.0-rc.1 (ca. 1 h)
 
 - [x] `bash scripts/release.sh 1.4.0-rc.1`, „Was ist neu“ für 1.4.0 (#266)
-- [ ] Test-Sealed auf Beta mit der Testgruppe
+- [ ] Test-Sealed auf Beta mit der Testgruppe (verschoben am 09.12.2026, #274 im Meilenstein Backlog; S11)
 
 ### AP-7 · Release v1.4.0 und Gate G7 (ca. 2 h)
 
-- [ ] Korrekturen aus dem Test auf Beta
-- [ ] `bash scripts/release.sh 1.4.0`
+- [ ] Korrekturen aus dem Test auf Beta (nach dem Test-Sealed, als 1.4.x)
+- [x] `bash scripts/release.sh 1.4.0`, veröffentlicht am 09.12.2026 um 19 Uhr ohne Test auf Beta (S11, #276)
 - [ ] Gate G7: ein echtes Sealed-Turnier komplett gespielt; Roadmap und Plan auf „abgeschlossen“
 
 **Summe:** ca. 39 h.
@@ -190,6 +190,7 @@ Befragung vom 09.12.2026:
 | S8 | Datenmodell | `tournament.format` + `sealed`, `tournament.variant` für Cube, Einstellungen in `settings` (ADR-0025) |
 | S9 | Wer darf Sealed starten | Jedes Mitglied, wie beim Draft (Festlegung vom 22.11.2026) |
 | S10 | Zeitpunkt | Jetzt bauen statt im Mai 2027 |
+| S11 | Release ohne Beta-Test | Am 09.12.2026: v1.4.0 erscheint am selben Tag um 19 Uhr. Test-Sealed auf Beta (#274) und die offenen Punkte aus Phase 5 wandern in den Meilenstein Backlog; Fehler aus dem ersten echten Sealed kommen als 1.4.x. Gate G7 bleibt offen bis dahin |
 
 Festlegungen bei der Umsetzung von AP-2 (09.12.2026), Peter kann sie jederzeit ändern:
 
