@@ -13,8 +13,6 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
-## [1.4.0-rc.1] - 2026-12-09
-
 ### Added
 
 - Tournament format in the data model and API: Sealed as a second format next
@@ -42,6 +40,10 @@ section into a release; a short German "Was ist neu" for the app lives in
   vibrates at 0, also in the table mode; titles like "DSK-Sealed" and
   "Cube: Name" on the tournament, start page card, share image and spectator
   view; the start page tile is now "Turnier starten" (#265)
+
+## [1.4.0-rc.1] - 2026-12-09
+
+Release candidate on beta; its changes are listed under 1.4.0.
 
 ## [1.3.3] - 2026-12-09
 
