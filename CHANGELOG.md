@@ -13,6 +13,8 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-09
+
 ### Added
 
 - Tournament format in the data model and API: Sealed as a second format next
@@ -476,7 +478,8 @@ First stable release for the draft group. The same code as
 - Offline life tracker as PWA: best-of-3, d20 roll, time limit, multicolour and
   colourless decks, undo, seat draw with pass direction (#49, #50, #51)
 
-[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.4.0-rc.1...HEAD
+[Unreleased]: https://github.com/krauspeter/topstack/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/krauspeter/topstack/compare/v1.4.0-rc.1...v1.4.0
 [1.4.0-rc.1]: https://github.com/krauspeter/topstack/compare/v1.3.3...v1.4.0-rc.1
 [1.3.3]: https://github.com/krauspeter/topstack/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/krauspeter/topstack/compare/v1.3.1...v1.3.2
