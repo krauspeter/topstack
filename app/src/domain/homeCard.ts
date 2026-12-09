@@ -63,6 +63,7 @@ export interface HomeCard {
 
 const PREP: Record<string, string> = {
   setup: 'Anmeldung läuft',
+  building: 'Deckbau läuft',
   seated: 'Plätze ausgelost',
   drafting: 'Draft läuft',
 };

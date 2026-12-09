@@ -47,9 +47,11 @@ def _enum(name: str, *values: str) -> ENUM:
 
 GROUP_ROLES = ("admin", "member", "viewer")
 PLAYER_KINDS = ("member", "guest", "former", "reserved")
-TOURNAMENT_FORMATS = ("draft", "commander")
+TOURNAMENT_FORMATS = ("draft", "commander", "sealed")  # sealed seit v1.4 (ADR-0025)
+TOURNAMENT_VARIANTS = ("cube",)  # Variante des Drafts
 TOURNAMENT_STATUSES = (
     "setup",
+    "building",  # Deckbau beim Sealed (ADR-0025)
     "seated",
     "drafting",
     "running",
@@ -349,6 +351,7 @@ class Tournament(Base):
             "(cancel_requested_by IS NULL) = (cancel_requested_at IS NULL)",
             name="tournament_check",
         ),
+        CheckConstraint("variant = 'cube'", name="tournament_variant_check"),
         # nur ein offenes Turnier pro Gruppe (UC-03); abgebrochene zählen nicht
         Index(
             "one_open_tournament_per_group",
@@ -382,6 +385,8 @@ class Tournament(Base):
     import_run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("import_run.id", "SET NULL"))
     # Spieleabend (Phase 6, AP-6); ältere und importierte Turniere haben keinen
     game_night_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, fk("game_night.id", "SET NULL"))
+    # Variante des Drafts: leer oder 'cube' (Phase 7, ADR-0025); Cube-Name steht in set_code
+    variant: Mapped[str | None] = mapped_column(Text)
 
 
 class TournamentEntry(Base):
@@ -694,6 +699,8 @@ class GameNight(Base):
     reminded_at: Mapped[datetime | None] = mapped_column(TZ)
     sequence: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     expenses_reminded_at: Mapped[datetime | None] = mapped_column(TZ)
+    # geplante Turnierart (Phase 7, ADR-0025); leer heißt Draft
+    format: Mapped[str | None] = mapped_column(tournament_format)
 
 
 class ExpensePerson(Base):

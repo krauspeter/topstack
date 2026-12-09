@@ -37,7 +37,16 @@ from topstack.domain.groups import (
     tournament_overrides,
 )
 from topstack.domain.seating import draw_seats
-from topstack.domain.tournament import Action, Actor, Forbidden, Status, WrongStatus, check
+from topstack.domain.tournament import (
+    Action,
+    Actor,
+    Forbidden,
+    Format,
+    Status,
+    Variant,
+    WrongStatus,
+    check,
+)
 from topstack.services import groups as group_svc
 from topstack.services.tokens import hash_token, new_token
 
@@ -103,6 +112,11 @@ class Context:
     @property
     def status(self) -> Status:
         return Status(self.tournament.status)
+
+    @property
+    def format(self) -> Format:
+        """Turnierart (ADR-0025); alte Turniere sind Draft."""
+        return Format(self.tournament.format or Format.DRAFT)
 
     @property
     def actor(self) -> Actor:
@@ -250,13 +264,16 @@ async def start(
     location: str | None,
     rules: dict[str, Any] | None = None,
     held_on: date | None = None,
+    format: Format = Format.DRAFT,
+    variant: Variant | None = None,
 ) -> Tournament:
     """UC-03: jedes Mitglied darf starten; nur ein offenes Turnier pro Gruppe.
 
     ``held_on``: Tag des Spieleabends statt heute (Phase 6, AP-6).
     Fehlt die Saison für den Tag, beginnt hier die nächste (ADR-0018). ``rules``: Matchformat,
     Zeitlimit, Startleben und Punkte für dieses Turnier (AP-3); gespeichert wird nur, was von
-    den Gruppenregeln abweicht.
+    den Gruppenregeln abweicht. ``format``/``variant``: Turnierart, ohne Angabe Draft;
+    Cube nur als Variante des Drafts (ADR-0025).
     """
     a = await group_access(db, group_id, user, Permission.PLAY, write=True)
     player = a.player
@@ -275,6 +292,8 @@ async def start(
         group_id=group_id,
         season_id=season.id if season else None,
         set_code=set_code,
+        format=str(format),
+        variant=str(variant) if variant else None,
         started_by=player.id,
         held_on=day,
         location=location,
@@ -409,7 +428,7 @@ async def seat(db: AsyncSession, ctx: Context) -> None:
 
     Der Seed geht an alle Handys, damit sie dieselbe Animation abspielen.
     """
-    check(Action.SEAT, ctx.status, ctx.actor)
+    check(Action.SEAT, ctx.status, ctx.actor, ctx.format)
     t = ctx.tournament
     rows = await entries_with_players(db, t.id)
     accepted = sorted(
@@ -437,7 +456,7 @@ async def seat(db: AsyncSession, ctx: Context) -> None:
 
 
 async def start_draft(db: AsyncSession, ctx: Context) -> None:
-    check(Action.START_DRAFT, ctx.status, ctx.actor)
+    check(Action.START_DRAFT, ctx.status, ctx.actor, ctx.format)
     ctx.tournament.status = Status.DRAFTING
     await db.flush()
 

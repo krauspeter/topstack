@@ -85,12 +85,12 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 ### AP-1 · Datenmodell und Zustände (ca. 6 h) · Branch `feat/p7-format`
 
-- [ ] Migration `0018_format`: Enum `tournament_format` + `sealed`, `tournament_status` + `building`; Spalten `tournament.variant` (Text, leer oder `cube`) und `game_night.format` (optional)
-- [ ] `domain/tournament.py`: Status `BUILDING`, Aktion `START_BUILD` (nur Sealed, aus `setup`); `START_ROUND` und `REPORT_COLORS` auch aus `building`; `SEAT` und `START_DRAFT` bei Sealed verboten
-- [ ] Fachlogik ohne Framework: gültige Booster-Zahl (4 bis 8), Restzeit des Deckbaus
-- [ ] API: `format`, `variant`, `settings.boosters`, `settings.build_minutes` in den Schemas; alte Clients ohne Angabe bekommen Draft
-- [ ] `docs/schema.sql`, `docs/datenmodell.md`, `docs/schnittstellen.md`
-- [ ] Unit-Tests der Zustände je Turnierart, Migrationstest
+- [x] Migration `0018_format`: Enum `tournament_format` + `sealed`, `tournament_status` + `building`; Spalten `tournament.variant` (Text, leer oder `cube`) und `game_night.format` (optional)
+- [x] `domain/tournament.py`: Status `BUILDING`, Aktion `START_BUILD` (nur Sealed, aus `setup`); `START_ROUND` und `REPORT_COLORS` auch aus `building`; `SEAT` und `START_DRAFT` bei Sealed verboten
+- [x] Fachlogik ohne Framework: gültige Booster-Zahl (4 bis 8), Restzeit des Deckbaus
+- [x] API: `format`, `variant`, `settings.boosters`, `settings.build_minutes` in den Schemas; alte Clients ohne Angabe bekommen Draft
+- [x] `docs/schema.sql`, `docs/datenmodell.md`, `docs/schnittstellen.md`
+- [x] Unit-Tests der Zustände je Turnierart, Migrationstest (#261)
 
 **Fertig, wenn:** Ein Sealed-Turnier lässt sich per API anlegen. Alle alten Turniere sind Draft, und kein bestehender Test bricht.
 

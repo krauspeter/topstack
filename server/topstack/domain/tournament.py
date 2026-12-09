@@ -5,11 +5,26 @@ Nutzers erlaubt ist. Die Datenbank-Schicht führt sie dann aus.
 """
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from enum import StrEnum
+from typing import Any
+
+
+class Format(StrEnum):
+    """Turnierart (ADR-0025). Cube ist keine eigene Art, sondern ``variant`` beim Draft."""
+
+    DRAFT = "draft"
+    SEALED = "sealed"
+    COMMANDER = "commander"  # seit v1.0 im Enum, noch nicht benutzt (v2.1)
+
+
+class Variant(StrEnum):
+    CUBE = "cube"
 
 
 class Status(StrEnum):
     SETUP = "setup"
+    BUILDING = "building"  # Deckbau beim Sealed (ADR-0025)
     SEATED = "seated"
     DRAFTING = "drafting"
     RUNNING = "running"
@@ -23,6 +38,7 @@ class Action(StrEnum):
     RESPOND = "respond"  # eigene Einladung zusagen oder absagen
     SEAT = "seat"  # Plätze auslosen oder neu auslosen
     START_DRAFT = "start_draft"
+    START_BUILD = "start_build"  # Deckbau starten (nur Sealed, ADR-0025)
     REPORT_COLORS = "report_colors"
     CANCEL = "cancel"
     DELETE = "delete"  # abgebrochene Turniere; abgeschlossene nur durch den Admin
@@ -54,19 +70,27 @@ class Actor:
     is_member: bool = False
 
 
-OPEN = {Status.SETUP, Status.SEATED, Status.DRAFTING, Status.RUNNING, Status.PAUSED}
-BEFORE_ROUND_1 = {Status.SETUP, Status.SEATED, Status.DRAFTING}
+OPEN = {
+    Status.SETUP,
+    Status.BUILDING,
+    Status.SEATED,
+    Status.DRAFTING,
+    Status.RUNNING,
+    Status.PAUSED,
+}
+BEFORE_ROUND_1 = {Status.SETUP, Status.BUILDING, Status.SEATED, Status.DRAFTING}
 
 ALLOWED_STATUS: dict[Action, set[Status]] = {
     Action.INVITE: {Status.SETUP},
     Action.RESPOND: {Status.SETUP},
     Action.SEAT: {Status.SETUP, Status.SEATED},
     Action.START_DRAFT: {Status.SEATED},
+    Action.START_BUILD: {Status.SETUP},
     # Farben kommen beim Deckbau, also erst nach Draftbeginn (geändert am 20.11.2026)
-    Action.REPORT_COLORS: {Status.DRAFTING, Status.RUNNING},
+    Action.REPORT_COLORS: {Status.DRAFTING, Status.BUILDING, Status.RUNNING},
     Action.CANCEL: OPEN,
     Action.DELETE: {Status.CANCELLED, Status.FINISHED},
-    Action.START_ROUND: {Status.DRAFTING},
+    Action.START_ROUND: {Status.DRAFTING, Status.BUILDING},
     Action.NEXT_ROUND: {Status.RUNNING},
     Action.REPORT_RESULT: {Status.RUNNING, Status.PAUSED},
     Action.PAUSE: {Status.RUNNING},
@@ -79,6 +103,7 @@ ALLOWED_STATUS: dict[Action, set[Status]] = {
 NEXT_STATUS: dict[Action, Status] = {
     Action.SEAT: Status.SEATED,
     Action.START_DRAFT: Status.DRAFTING,
+    Action.START_BUILD: Status.BUILDING,
     Action.CANCEL: Status.CANCELLED,
     Action.START_ROUND: Status.RUNNING,
     Action.PAUSE: Status.PAUSED,
@@ -88,6 +113,7 @@ NEXT_STATUS: dict[Action, Status] = {
 
 STATUS_TEXT = {
     Status.SETUP: "Das Turnier ist noch in der Anmeldung.",
+    Status.BUILDING: "Der Deckbau läuft schon.",
     Status.SEATED: "Die Plätze sind schon ausgelost.",
     Status.DRAFTING: "Der Draft läuft schon.",
     Status.RUNNING: "Das Turnier läuft schon.",
@@ -99,7 +125,7 @@ STATUS_TEXT = {
 
 def role_allows(action: Action, status: Status, actor: Actor) -> bool:
     match action:
-        case Action.INVITE | Action.SEAT | Action.START_DRAFT:
+        case Action.INVITE | Action.SEAT | Action.START_DRAFT | Action.START_BUILD:
             return actor.is_starter
         case Action.RESPOND | Action.REPORT_COLORS:
             return actor.is_participant
@@ -130,10 +156,36 @@ def role_allows(action: Action, status: Status, actor: Actor) -> bool:
     return False
 
 
-def check(action: Action, status: Status, actor: Actor) -> None:
-    """Wirft ``Forbidden`` oder ``WrongStatus``, wenn die Aktion nicht erlaubt ist."""
+# Aktionen, die es nur bei einer Turnierart gibt (ADR-0025). Alles andere gilt für alle.
+DRAFT_ONLY = {Action.SEAT, Action.START_DRAFT}
+SEALED_ONLY = {Action.START_BUILD}
+
+FORMAT_TEXT = {
+    Format.DRAFT: "Beim Draft gibt es keinen eigenen Deckbau-Schritt.",
+    Format.SEALED: "Beim Sealed gibt es keine Draftplätze und keinen Draft.",
+}
+
+
+def format_allows(action: Action, fmt: Format) -> bool:
+    """Gibt es die Aktion bei dieser Turnierart? Commander folgt vorerst dem Draft."""
+    if fmt is Format.SEALED:
+        return action not in DRAFT_ONLY
+    return action not in SEALED_ONLY
+
+
+def status_allows(action: Action, status: Status, fmt: Format = Format.DRAFT) -> bool:
+    return format_allows(action, fmt) and status in ALLOWED_STATUS[action]
+
+
+def check(action: Action, status: Status, actor: Actor, fmt: Format = Format.DRAFT) -> None:
+    """Wirft ``Forbidden`` oder ``WrongStatus``, wenn die Aktion nicht erlaubt ist.
+
+    ``fmt``: Turnierart; ohne Angabe Draft, damit alte Aufrufer gleich bleiben.
+    """
     if not role_allows(action, status, actor):
         raise Forbidden(action)
+    if not format_allows(action, fmt):
+        raise WrongStatus(FORMAT_TEXT.get(fmt, STATUS_TEXT[status]))
     if status not in ALLOWED_STATUS[action]:
         raise WrongStatus(STATUS_TEXT[status])
 
@@ -142,9 +194,40 @@ def next_status(action: Action, status: Status) -> Status:
     return NEXT_STATUS.get(action, status)
 
 
-def allowed_actions(status: Status, actor: Actor) -> list[Action]:
+def allowed_actions(status: Status, actor: Actor, fmt: Format = Format.DRAFT) -> list[Action]:
     """Für die App: welche Knöpfe sie anzeigen soll."""
-    return [a for a in Action if role_allows(a, status, actor) and status in ALLOWED_STATUS[a]]
+    return [a for a in Action if role_allows(a, status, actor) and status_allows(a, status, fmt)]
+
+
+BOOSTERS_MIN = 4
+BOOSTERS_MAX = 8
+BOOSTERS_DEFAULT = 6  # S5
+BUILD_MINUTES_DEFAULT = 45  # Festlegung vom 22.11.2026
+
+
+def valid_boosters(boosters: int) -> bool:
+    """Booster pro Spieler beim Sealed: 4 bis 8 (S5)."""
+    return BOOSTERS_MIN <= boosters <= BOOSTERS_MAX
+
+
+def build_minutes(settings: dict[str, Any] | None) -> int:
+    """Dauer des Deckbaus in Minuten; ohne Angabe 45."""
+    return int((settings or {}).get("build_minutes") or BUILD_MINUTES_DEFAULT)
+
+
+def build_remaining(settings: dict[str, Any] | None, now: datetime) -> timedelta | None:
+    """Restzeit des Deckbaus aus ``settings`` (ADR-0025), nie negativ.
+
+    ``None``, solange der Deckbau nicht gestartet ist. ``build_started_at`` ist ein
+    ISO-Zeitstempel mit Zeitzone oder ein ``datetime``.
+    """
+    started = (settings or {}).get("build_started_at")
+    if started is None:
+        return None
+    if isinstance(started, str):
+        started = datetime.fromisoformat(started)
+    left = started + timedelta(minutes=build_minutes(settings)) - now
+    return max(left, timedelta(0))
 
 
 def can_seat(accepted_players: int) -> bool:

@@ -54,12 +54,32 @@ export interface GroupPlayer {
   avatar?: string | null;
 }
 
-export type TournamentStatus = 'setup' | 'seated' | 'drafting' | 'running' | 'paused' | 'finished' | 'cancelled';
+export type TournamentStatus =
+  | 'setup'
+  | 'building' // Deckbau beim Sealed (Phase 7, ADR-0025)
+  | 'seated'
+  | 'drafting'
+  | 'running'
+  | 'paused'
+  | 'finished'
+  | 'cancelled';
+/** Turnierart (Phase 7, ADR-0025); Cube ist `variant` beim Draft. */
+export type TournamentFormat = 'draft' | 'sealed';
+export type TournamentVariant = 'cube';
+
+/** Einstellungen der Turnierart; bei Draft alles `null`. */
+export interface TournamentSettings {
+  boosters: number | null;
+  build_minutes: number | null;
+  /** ISO-Zeit, gesetzt mit „Deckbau starten“. */
+  build_started_at: string | null;
+}
 export type TournamentAction =
   | 'invite'
   | 'respond'
   | 'seat'
   | 'start_draft'
+  | 'start_build'
   | 'report_colors'
   | 'cancel'
   | 'delete'
@@ -197,8 +217,13 @@ export interface Tournament {
   id: string;
   group_id: string;
   group_name: string;
+  /** Bei Cube der Cube-Name. */
   set_code: string;
   status: TournamentStatus;
+  /** Turnierart (Phase 7); ältere Server schicken nichts, dann gilt Draft. */
+  format?: TournamentFormat;
+  variant?: TournamentVariant | null;
+  settings?: TournamentSettings;
   held_on: string;
   location: string | null;
   started_by: string | null;
@@ -290,6 +315,8 @@ export interface TournamentSummary {
   id: string;
   set_code: string;
   status: TournamentStatus;
+  format?: TournamentFormat;
+  variant?: TournamentVariant | null;
   held_on: string;
   players: number;
   finished_at?: string | null;

@@ -43,6 +43,7 @@ from topstack.api.schemas import (
     TournamentCreate,
     TournamentOut,
     TournamentRulesOut,
+    TournamentSettingsOut,
     TournamentSummary,
     TrackerMatch,
     TrackerOut,
@@ -56,7 +57,14 @@ from topstack.db.models import AppUser, Match, Tournament, TournamentEntry
 from topstack.domain.elo import START
 from topstack.domain.groups import InvalidRules
 from topstack.domain.h2h import pair
-from topstack.domain.tournament import Status, allowed_actions
+from topstack.domain.tournament import (
+    BOOSTERS_DEFAULT,
+    Format,
+    Status,
+    Variant,
+    allowed_actions,
+    build_minutes,
+)
 from topstack.services import avatars, awards, invitations, nights, notify, polls, rounds, tracker
 from topstack.services import elo as elo_svc
 from topstack.services import h2h as h2h_svc
@@ -104,6 +112,18 @@ async def errors() -> AsyncIterator[None]:
         raise problem(422, "Ungültiges Ergebnis für das Matchformat dieses Turniers.") from None
     except InvalidRules as exc:
         raise problem(422, str(exc)) from None
+
+
+def format_settings(t: Tournament) -> TournamentSettingsOut:
+    """Einstellungen der Turnierart aus ``settings`` (ADR-0025), mit Standardwerten."""
+    if t.format != Format.SEALED:
+        return TournamentSettingsOut()
+    s = t.settings or {}
+    return TournamentSettingsOut(
+        boosters=s.get("boosters") or BOOSTERS_DEFAULT,
+        build_minutes=build_minutes(s),
+        build_started_at=s.get("build_started_at"),
+    )
 
 
 async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
@@ -164,6 +184,9 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
         group_name=await svc.group_name(db, t.group_id),
         set_code=t.set_code,
         status=t.status,
+        format=t.format,
+        variant=t.variant,
+        settings=format_settings(t),
         held_on=t.held_on,
         location=t.location,
         started_by=t.started_by,
@@ -183,7 +206,7 @@ async def tournament_out(db: Db, ctx: svc.Context) -> TournamentOut:
             for e, p in entries
         ],
         my_player_id=me,
-        actions=[str(a) for a in allowed_actions(ctx.status, ctx.actor)],
+        actions=[str(a) for a in allowed_actions(ctx.status, ctx.actor, ctx.format)],
         rounds=[
             RoundOut(
                 number=r.number,
@@ -345,7 +368,14 @@ async def start_tournament(
 ) -> TournamentOut:
     async with errors():
         t = await svc.start(
-            db, gid, user, set_code=body.set_code, location=body.location, rules=body.rules
+            db,
+            gid,
+            user,
+            set_code=body.set_code,
+            location=body.location,
+            rules=body.rules,
+            format=Format(body.format),
+            variant=Variant(body.variant) if body.variant else None,
         )
         await nights.attach(db, t, user)  # Spieleabend von heute oder ein eigener (T5)
         return await reload(db, t.id, user)
@@ -394,6 +424,8 @@ async def list_tournaments(gid: uuid.UUID, user: CurrentUser, db: Db) -> list[To
             id=t.id,
             set_code=t.set_code,
             status=t.status,
+            format=t.format,
+            variant=t.variant,
             held_on=t.held_on,
             players=n,
             finished_at=t.finished_at,

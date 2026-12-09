@@ -26,6 +26,7 @@ const STATUS_TEXT: Record<Tournament['status'], string> = {
   setup: 'Anmeldung offen',
   seated: 'Plätze ausgelost',
   drafting: 'Draft läuft',
+  building: 'Deckbau läuft',
   running: 'Turnier läuft',
   paused: 'Pausiert',
   finished: 'Beendet',
@@ -180,7 +181,7 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
         </button>
         <div className="title">
           <h2>{t.set_code}</h2>
-          <span className={['running', 'drafting'].includes(t.status) ? 'badge live' : 'badge'}>{STATUS_TEXT[t.status]}</span>
+          <span className={['running', 'drafting', 'building'].includes(t.status) ? 'badge live' : 'badge'}>{STATUS_TEXT[t.status]}</span>
           {t.imported && <span className="badge">importiert</span>}
         </div>
       </header>

@@ -5,7 +5,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, EmailStr, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, EmailStr, Field, field_validator, model_validator
 
 WUBRG = "WUBRG"
 
@@ -147,6 +147,15 @@ class TournamentCreate(BaseModel):
     # Abweichende Regeln für dieses Turnier (Phase 5, AP-3): games_to_win, starting_life,
     # match_time_limit_min, match_points_win/draw/loss
     rules: dict[str, int | None] | None = None
+    # Turnierart (Phase 7, ADR-0025); ohne Angabe Draft, Cube nur als Variante des Drafts
+    format: Literal["draft", "sealed"] = "draft"
+    variant: Literal["cube"] | None = None
+
+    @model_validator(mode="after")
+    def cube_only_draft(self) -> "TournamentCreate":
+        if self.variant is not None and self.format != "draft":
+            raise ValueError("Cube gibt es nur als Draft.")
+        return self
 
     @field_validator("set_code")
     @classmethod
@@ -303,12 +312,23 @@ class AwardOut(BaseModel):
     details: dict[str, object] = {}
 
 
+class TournamentSettingsOut(BaseModel):
+    """Einstellungen der Turnierart (ADR-0025); bei Draft alles leer."""
+
+    boosters: int | None = None  # Booster pro Spieler beim Sealed, 4 bis 8
+    build_minutes: int | None = None  # Deckbau-Timer beim Sealed
+    build_started_at: datetime | None = None  # gesetzt mit „Deckbau starten“
+
+
 class TournamentOut(BaseModel):
     id: uuid.UUID
     group_id: uuid.UUID
     group_name: str
-    set_code: str
+    set_code: str  # bei Cube der Cube-Name
     status: str
+    format: str = "draft"  # Turnierart: draft, sealed (Phase 7, ADR-0025)
+    variant: str | None = None  # Variante des Drafts: cube
+    settings: TournamentSettingsOut = TournamentSettingsOut()
     held_on: date
     location: str | None
     started_by: uuid.UUID | None
@@ -337,6 +357,8 @@ class TournamentSummary(BaseModel):
     id: uuid.UUID
     set_code: str
     status: str
+    format: str = "draft"  # Phase 7 (ADR-0025)
+    variant: str | None = None
     held_on: date
     players: int
     finished_at: datetime | None = None

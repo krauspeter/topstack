@@ -8,8 +8,8 @@
 -- ---------------------------------------------------------------------------
 CREATE TYPE group_role        AS ENUM ('admin', 'member', 'viewer');
 CREATE TYPE player_kind       AS ENUM ('member', 'guest', 'former', 'reserved');  -- reserved: vorgemerkt, ohne Konto (ADR-0015)
-CREATE TYPE tournament_format AS ENUM ('draft', 'commander');
-CREATE TYPE tournament_status AS ENUM ('setup', 'seated', 'drafting', 'running', 'paused', 'finished', 'cancelled');
+CREATE TYPE tournament_format AS ENUM ('draft', 'commander', 'sealed');  -- sealed seit v1.4 (ADR-0025)
+CREATE TYPE tournament_status AS ENUM ('setup', 'building', 'seated', 'drafting', 'running', 'paused', 'finished', 'cancelled');
 CREATE TYPE entry_status      AS ENUM ('invited', 'accepted', 'declined', 'removed');
 CREATE TYPE round_status      AS ENUM ('planned', 'running', 'finished');
 CREATE TYPE match_status      AS ENUM ('scheduled', 'running', 'finished');
@@ -413,7 +413,8 @@ CREATE TABLE game_night (
     created_at  timestamptz NOT NULL DEFAULT now(),
     reminded_at timestamptz,                 -- Erinnerung am Vortag (AP-5)
     sequence    integer NOT NULL DEFAULT 0,  -- Änderungen für Kalender (RFC 5545, AP-5)
-    expenses_reminded_at timestamptz         -- Erinnerung an offene Beträge (AP-8)
+    expenses_reminded_at timestamptz,        -- Erinnerung an offene Beträge (AP-8)
+    format      tournament_format            -- geplante Turnierart, leer = Draft (Phase 7, ADR-0025)
 );
 CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_at);
 
@@ -421,6 +422,10 @@ CREATE INDEX game_night_group_id_starts_at_idx ON game_night (group_id, starts_a
 ALTER TABLE tournament
     ADD COLUMN game_night_id uuid REFERENCES game_night(id) ON DELETE SET NULL;
 CREATE INDEX tournament_game_night_id_idx ON tournament (game_night_id);
+
+-- Variante des Drafts (Phase 7, ADR-0025): leer oder 'cube'; bei Cube steht der Cube-Name in set_code
+ALTER TABLE tournament
+    ADD COLUMN variant text CONSTRAINT tournament_variant_check CHECK (variant = 'cube');
 
 -- Ausgaben (AP-8): Person am Abend ist ein Spieler der Gruppe oder ein Gast mit Namen
 CREATE TABLE expense_person (
