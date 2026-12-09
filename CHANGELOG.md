@@ -28,6 +28,11 @@ section into a release; a short German "Was ist neu" for the app lives in
   (all, draft, sealed; Cube counts as Draft), the app shows "Alle · Draft ·
   Sealed" chips once the group has a Sealed; player stats show Elo per format
   with its match count, while the overall Elo stays unchanged (#263)
+- Game nights with a format: pick Draft or Sealed when fixing the date or
+  editing the night, dates show "Sealed-Abend", and "Turnier vorbereiten"
+  takes the night's format over (changeable there, also to Cube, with boosters
+  for Sealed); the legacy import template gets an optional "turnierart" column
+  (empty = Draft, Sealed, Cube) (#264)
 
 ## [1.3.3] - 2026-12-09
 

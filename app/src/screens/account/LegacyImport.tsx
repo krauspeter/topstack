@@ -2,9 +2,9 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { ImportPreview, ImportRun } from '../../api/types';
 
-/** Vorlagen wie in der Roadmap (CSV-Vorlage für Altdaten). */
+/** Vorlagen wie in der Roadmap (CSV-Vorlage für Altdaten); „turnierart“ leer = Draft, sonst Sealed oder Cube. */
 export const TEMPLATE_TOURNAMENTS =
-  'turnier_id,datum,set,spieler,platz\n2016-03-12-1,2016-03-12,SOI,Anna,1\n2016-03-12-1,2016-03-12,SOI,Ben,2\n2016-03-12-1,2016-03-12,SOI,Chris,3\n';
+  'turnier_id,datum,set,spieler,platz,turnierart\n2016-03-12-1,2016-03-12,SOI,Anna,1,\n2016-03-12-1,2016-03-12,SOI,Ben,2,\n2016-03-12-1,2016-03-12,SOI,Chris,3,\n';
 export const TEMPLATE_MATCHES =
   'turnier_id,runde,spieler_a,spieler_b,spiele_a,spiele_b\n2016-03-12-1,1,Anna,Ben,2,1\n2016-03-12-1,2,Anna,Chris,2,0\n2016-03-12-1,3,Ben,Chris,1,1\n';
 
@@ -228,7 +228,10 @@ function PreviewCard({ preview, busy, onApply }: { preview: ImportPreview; busy:
             {preview.tournaments.map((t) => (
               <tr key={t.key}>
                 <td>{day(t.held_on)}</td>
-                <td>{t.set_code}</td>
+                <td>
+                  {t.set_code}
+                  {t.format === 'sealed' ? ' · Sealed' : t.variant === 'cube' ? ' · Cube' : ''}
+                </td>
                 <td>{t.players}</td>
                 <td>{t.matches}</td>
                 <td>{t.winner}</td>

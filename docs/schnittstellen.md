@@ -47,7 +47,7 @@ Seit Phase 5 (AP-1, ADR-0018). Fremde und gelöschte Gruppen antworten mit `404`
 | GET | `/groups/{gid}/invitations` | Offene Links mit Ersteller, Ablauf, Nutzungen; Admins sehen alle, Mitglieder ihre eigenen | Admin, Mitglied |
 | DELETE | `/groups/{gid}/invitations/{id}` | Link zurückziehen (Ersteller oder Admin) | Admin, Mitglied |
 | POST | `/groups/{gid}/players/merge` | Spieler ohne Konto (`source_id`) in einen anderen (`target_id`) übernehmen; ohne `apply` nur Vorschau mit Zahl der Turniere und Matches; verweigert, wenn beide im selben Turnier stehen | Admin |
-| POST | `/groups/{gid}/imports/csv` | Altdaten als CSV (`tournaments_csv`, optional `matches_csv`, `source`); ohne `apply` nur Vorschau mit Fehlern je Datei und Zeile, mit `apply` ein Importlauf (ADR-0019) | Admin |
+| POST | `/groups/{gid}/imports/csv` | Altdaten als CSV (`tournaments_csv` mit optionaler Spalte `turnierart`: leer = Draft, `Sealed`, `Cube`; optional `matches_csv`, `source`); ohne `apply` nur Vorschau mit Fehlern je Datei und Zeile, mit `apply` ein Importlauf (ADR-0019) | Admin |
 | POST | `/groups/{gid}/imports/manual` | Ein Turnier von Papier (`held_on`, `set_code`, `entries` mit Platz, optional `matches`), sonst wie oben | Admin |
 | GET | `/groups/{gid}/imports` | Importläufe mit Quelle, Zahl der Turniere und neuen Ehemaligen | Admin |
 | DELETE | `/groups/{gid}/imports/{id}` | Importlauf zurücknehmen: seine Turniere und ungenutzte Ehemalige verschwinden | Admin |
@@ -159,20 +159,20 @@ Es zählen nur abgeschlossene Turniere der Gruppe; Gäste stehen nicht in der Ra
 | POST | `/polls/{pid}/options` | Termin ergänzen, solange offen und unter 10 Terminen |
 | POST | `/polls/{pid}/sets` | Set-Vorschlag ergänzen (nur mit Set-Frage); gleicher Name ergibt keinen zweiten |
 | PUT | `/polls/{pid}/vote` | Eigene Stimmen setzen oder ändern (`{answers: {option_id: "yes"\|"maybe"\|"no"}, set_id?}`); `409` nach Frist, Festlegen oder Absage |
-| POST | `/polls/{pid}/fix` | Termin festlegen (`{option_id, set_code?}`, Ersteller oder Admins): legt den Spieleabend an, ohne `set_code` mit dem besten Set |
+| POST | `/polls/{pid}/fix` | Termin festlegen (`{option_id, set_code?, format?}`, Ersteller oder Admins): legt den Spieleabend an, ohne `set_code` mit dem besten Set; `format` (`draft`, `sealed`) ist die Turnierart des Abends, ohne Angabe Draft (Phase 7, AP-5) |
 | DELETE | `/polls/{pid}` | Offene Umfrage absagen |
 | DELETE | `/polls/{pid}/voters/{vid}` | Stimme eines Gasts löschen (Ersteller oder Admins), z. B. wenn jemand doppelt abgestimmt hat; Mitglieder lassen sich so nicht löschen (`404`) |
 | POST | `/polls/{pid}/adopt-guest` | Mit `X-Gast-Token`: die Gast-Stimme dieses Geräts ins eigene Konto übernehmen; eigene Stimmen gehen vor, die Gast-Zeile verschwindet. Ohne passenden Gast ändert sich nichts |
 | GET | `/groups/{gid}/game-nights` | Kommende Spieleabende (früheste zuerst), danach vergangene und abgesagte |
 | GET | `/game-nights/{nid}` | Spieleabend mit Zu- und Absagen (`yes`, `maybe`, `no` als Namen) |
 | PUT | `/game-nights/{nid}/attendance` | Eigene Zu- oder Absage nach dem Festlegen (`{answer}`); der Ersteller bekommt einen Push |
-| PATCH | `/game-nights/{nid}` | Verschieben, Ort oder Set ändern (Ersteller oder Admins); neuer Termin oder Ort geht als Push an alle |
+| PATCH | `/game-nights/{nid}` | Verschieben, Ort, Set oder Turnierart (`format`, `null` = Draft) ändern (Ersteller oder Admins); neuer Termin oder Ort geht als Push an alle |
 | DELETE | `/game-nights/{nid}` | Spieleabend absagen, Push an alle |
 | POST | `/polls/{pid}/share-link` | Link für alle (`{code, url}`, `url` = `/u/<code>`); einmal erzeugt, bleibt er gleich (AP-4) |
 | GET | `/public/polls/{code}` | Ohne Anmeldung: `{poll, member_poll_id, group_name}`. Mitglieder bekommen nur `member_poll_id`; Gäste die Umfrage ohne „wer fehlt noch“. Kopfzeile `X-Gast-Token` erkennt den Gast auf diesem Gerät |
 | PUT | `/public/polls/{code}/vote` | Gast stimmt ab (`{name, answers, set_id?}`); beim ersten Mal kommt `token` zurück, danach mit `X-Gast-Token` ohne Namen. Name schon vergeben (Gast oder Mitglied): `409`. Ähnelt der Name einem Mitglied (z. B. „Benni“ und „bennikr“): `409` mit `code: "similar_member"` und `names`; mit `not_member: true` bestätigt der Gast, dass er es nicht ist |
 | GET | `/u/{code}` (außerhalb von `/api/v1`) | HTML mit Open-Graph-Angaben für Link-Vorschauen (Titel, Termine, Frist, festes Bild, nie Namen von Abstimmenden), leitet nach `/umfrage/<code>` weiter |
-| POST | `/game-nights/{nid}/tournament` | Turnier aus dem Spieleabend (`{set_code, rules?}`): Ja ist dabei (auch Gäste), Mitglieder mit Vielleicht werden eingeladen; vom Vortag bis zum Ende des Abends, sonst `409`. `POST /groups/{gid}/tournaments` hängt sich an den Abend von heute oder legt einen an; `TournamentOut.game_night_id`, `GameNightOut.tournaments`, `can_prepare`, `guests` (AP-6) |
+| POST | `/game-nights/{nid}/tournament` | Turnier aus dem Spieleabend (`{set_code, rules?, format?, variant?, boosters?, build_minutes?}`, ohne `format` die Turnierart des Abends, ohne die Draft; Phase 7, AP-5): Ja ist dabei (auch Gäste), Mitglieder mit Vielleicht werden eingeladen; vom Vortag bis zum Ende des Abends, sonst `409`. `POST /groups/{gid}/tournaments` hängt sich an den Abend von heute oder legt einen an; `TournamentOut.game_night_id`, `GameNightOut.tournaments`, `can_prepare`, `guests` (AP-6) |
 | GET | `/game-nights/{nid}/ics` | Spieleabend als .ics (RFC 5545, UTC, feste UID, `SEQUENCE` zählt Änderungen, abgesagt = `STATUS:CANCELLED`) (AP-5) |
 | GET | `/public/polls/{code}/termin.ics` | Festgelegter Termin als .ics für alle mit dem Umfrage-Link; `404`, solange nichts festgelegt ist |
 | GET | `/me/calendar` | Abo-Kalender: `{active, created_at}` |

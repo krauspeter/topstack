@@ -128,10 +128,10 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 ### AP-5 · Spieleabend und Altdaten (ca. 4 h) · Branch `feat/p7-night-format`
 
-- [ ] Spieleabend: optionale Turnierart beim Festlegen und im Abend, „Turnier vorbereiten“ übernimmt sie
-- [ ] Termine zeigen „Sealed-Abend“ statt nur des Sets
-- [ ] Altdaten-Vorlage (`docs/vorlagen/`) mit Spalte „Turnierart“ (leer = Draft), Import liest sie
-- [ ] Tests: Server, E2E für „Turnier vorbereiten“ mit Sealed
+- [x] Spieleabend: optionale Turnierart beim Festlegen und im Abend, „Turnier vorbereiten“ übernimmt sie
+- [x] Termine zeigen „Sealed-Abend“ statt nur des Sets
+- [x] Altdaten-Vorlage (`docs/vorlagen/`) mit Spalte „Turnierart“ (leer = Draft), Import liest sie
+- [x] Tests: Server, E2E für „Turnier vorbereiten“ mit Sealed (#264)
 
 **Fertig, wenn:** Ein als Sealed geplanter Abend führt mit einem Tipp zu einem Sealed-Turnier.
 
@@ -196,6 +196,13 @@ Festlegungen bei der Umsetzung von AP-2 (09.12.2026), Peter kann sie jederzeit �
 - Deckbau-Timer 5 bis 120 Minuten; Booster und Timer gibt es nur beim Sealed (sonst 422).
 - „Deckbau starten“ darf nur der Starter, wie „Draftplätze auslosen“ und „Draft starten“; es braucht mindestens 2 Zusagen und schließt die Anmeldung.
 - Der Push bei Ablauf ist ein eigenes Ereignis `build_over` („Deckbau-Zeit beim Sealed ist um“), im Profil abschaltbar. Wird Runde 1 vorher gestartet, kommt kein Push.
+
+Festlegungen bei der Umsetzung von AP-5 (09.12.2026), Peter kann sie jederzeit ändern:
+
+- Am Spieleabend gibt es nur Draft oder Sealed (`game_night.format`, Draft wird leer gespeichert). Cube wählt man erst beim „Turnier vorbereiten“; dort lässt sich die Art des Abends auch noch ändern, beim Sealed mit Booster-Zahl.
+- Ändert man die Art des Abends, behält ein schon vorbereitetes Turnier seine Art.
+- Ein Sealed ohne Spieleabend legt einen Sealed-Abend an. Kalender und Erinnerung nennen „Sealed DSK“ statt „Set DSK“.
+- Altdaten: Spalte `turnierart` mit leer/Draft, Sealed, Cube; andere Werte sind ein Fehler mit Zeilennummer.
 
 ---
 

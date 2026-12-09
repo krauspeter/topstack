@@ -3,6 +3,7 @@
  * festgelegten Termin. Keine Kopplung an WhatsApp; der Text geht über wa.me oder das Teilen-Menü.
  */
 import type { GameNight, Poll } from '../api/types';
+import { nightKind } from './format';
 import { dayMonth, weekday, when } from './poll';
 
 const MAX_DATES = 5;
@@ -33,7 +34,7 @@ export function reminderText(poll: Poll, url: string, group: string | null = nul
 
 /** Festgelegter Termin. */
 export function nightText(night: GameNight, title: string, url: string | null, group: string | null = null): string {
-  const extra = [night.location, night.set_code && `Set ${night.set_code}`].filter(Boolean).join(' · ');
+  const extra = [night.location, nightKind(night)].filter(Boolean).join(' · ');
   const lines = [`${titled(title, group)}: Der Termin steht!`, `${when(night.starts_at, night.ends_at)}${extra ? ` · ${extra}` : ''}`];
   if (url) lines.push(url);
   return lines.join('\n');

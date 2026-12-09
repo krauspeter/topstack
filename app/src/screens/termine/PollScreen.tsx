@@ -1,6 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, api, errorText } from '../../api/client';
 import { guestPollKey, pollText, reminderText } from '../../domain/share';
+import { type FormatChoice } from '../../domain/format';
+import { FormatPick } from '../tournament/FormatPick';
 import { PollGrid } from './PollGrid';
 import { ShareRow } from './ShareRow';
 import type { GameNight, GroupMembership, Poll, PollAnswer } from '../../api/types';
@@ -412,6 +414,7 @@ function FixSheet({ poll, onClose, onFixed }: { poll: Poll; onClose(): void; onF
   const [choice, setChoice] = useState(poll.suggestion ?? poll.options[0]?.id);
   const best = poll.sets.find((s) => s.id === poll.best_set)?.name ?? null;
   const [setName, setSetName] = useState<string | null>(best);
+  const [format, setFormat] = useState<FormatChoice>('draft');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const chosen = poll.options.find((o) => o.id === choice);
@@ -422,7 +425,7 @@ function FixSheet({ poll, onClose, onFixed }: { poll: Poll; onClose(): void; onF
     setBusy(true);
     setError(null);
     try {
-      onFixed(await api<GameNight>(`/polls/${poll.id}/fix`, { method: 'POST', body: { option_id: chosen.id, set_code: setName } }));
+      onFixed(await api<GameNight>(`/polls/${poll.id}/fix`, { method: 'POST', body: { option_id: chosen.id, set_code: setName, format } }));
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
@@ -450,7 +453,7 @@ function FixSheet({ poll, onClose, onFixed }: { poll: Poll; onClose(): void; onF
         </div>
         {chosen && chosen.yes < MIN_YES && (
           <p className="warn-box" role="alert">
-            Nur {chosen.yes} sichere {chosen.yes === 1 ? 'Zusage' : 'Zusagen'}. Für einen Draft braucht ihr mindestens {MIN_YES}. Trotzdem festlegen?
+            Nur {chosen.yes} sichere {chosen.yes === 1 ? 'Zusage' : 'Zusagen'}. Für {format === 'sealed' ? 'ein Sealed' : 'einen Draft'} braucht ihr mindestens {MIN_YES}. Trotzdem festlegen?
           </p>
         )}
         {poll.ask_set && poll.sets.length > 0 && (
@@ -465,6 +468,7 @@ function FixSheet({ poll, onClose, onFixed }: { poll: Poll; onClose(): void; onF
             </div>
           </div>
         )}
+        <FormatPick value={format} onChange={setFormat} />
         {error && (
           <p className="warn" role="alert">
             {error}

@@ -119,6 +119,7 @@ async def _night_out(db: Db, v: svc.NightView) -> GameNightOut:
         ends_at=n.ends_at,
         location=n.location,
         set_code=n.set_code,
+        format=n.format,  # type: ignore[arg-type]
         status=v.status,  # type: ignore[arg-type]
         created_by=v.created_by,
         can_manage=v.can_manage,
@@ -130,7 +131,13 @@ async def _night_out(db: Db, v: svc.NightView) -> GameNightOut:
         guests=v.guests,
         can_prepare=v.can_prepare,
         tournaments=[
-            NightTournament(id=t.id, set_code=t.set_code, status=t.status)
+            NightTournament(
+                id=t.id,
+                set_code=t.set_code,
+                status=t.status,
+                format=t.format,  # type: ignore[arg-type]
+                variant=t.variant,  # type: ignore[arg-type]
+            )
             for t in await nights.of_night(db, n)
         ],
     )
@@ -237,7 +244,7 @@ async def fix(pid: uuid.UUID, body: PollFix, user: CurrentUser, db: Db) -> GameN
     """Termin festlegen: Der Spieleabend entsteht, alle bekommen einen Push."""
     async with errors():
         poll, a = await svc.load_poll(db, pid, user)
-        night = await svc.fix(db, a, poll, user, body.option_id, body.set_code)
+        night = await svc.fix(db, a, poll, user, body.option_id, body.set_code, body.format)
     await db.commit()
     return await _night_out(db, await svc.night_view(db, a, night, user))
 
@@ -309,7 +316,7 @@ async def attend(nid: uuid.UUID, body: AttendanceBody, user: CurrentUser, db: Db
 async def patch_night(
     nid: uuid.UUID, body: GameNightPatch, user: CurrentUser, db: Db
 ) -> GameNightOut:
-    """Verschieben, Ort oder Set ändern (Ersteller oder Admins)."""
+    """Verschieben, Ort, Set oder Turnierart ändern (Ersteller oder Admins)."""
     async with errors("Spieleabend"):
         night, a = await svc.load_night(db, nid, user)
         await svc.edit_night(db, a, night, user, body.model_dump(exclude_unset=True))

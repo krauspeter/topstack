@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from topstack.config import settings
 from topstack.db.models import AppUser, GameNight, Membership, PlayGroup, Poll
 from topstack.domain import calendar as ics
+from topstack.domain.poll import night_kind
 from topstack.services.groups import NotFound, now
 from topstack.services.tokens import hash_token, new_token
 
@@ -31,7 +32,8 @@ def webcal(url: str) -> str:
 
 def event(night: GameNight, group_name: str, title: str | None = None) -> ics.Event:
     what = title or "Spieleabend"
-    summary = f"{group_name}: {what}" + (f" · Set {night.set_code}" if night.set_code else "")
+    kind = night_kind(night.set_code, night.format)
+    summary = f"{group_name}: {what}" + (f" · {kind}" if kind else "")
     return ics.Event(
         uid=f"game-night-{night.id}",
         starts_at=night.starts_at,

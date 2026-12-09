@@ -167,3 +167,33 @@ async def test_demo_altdaten_from_template(client, session):
     board = (await client.get(f"/api/v1/groups/{group.id}/leaderboard")).json()
     ben = next(r for r in board["rows"] if r["display_name"] == "Ben")
     assert ben["tournaments"] == 7
+
+
+async def test_import_with_format(client, session):  # TC-214
+    group, _, _ = await admin_group(client, session)
+    text = (
+        "turnier_id,datum,set,spieler,platz,turnierart\n"
+        "A,2019-05-01,DOM,Anna,1,\n"
+        "A,2019-05-01,DOM,Ben,2,\n"
+        "B,2019-06-01,M19,Anna,1,Sealed\n"
+        "B,2019-06-01,M19,Ben,2,Sealed\n"
+        "C,2019-07-01,Peters Cube,Anna,1,Cube\n"
+        "C,2019-07-01,Peters Cube,Ben,2,Cube\n"
+    )
+    body = await preview(client, group, tournaments_csv=text)
+    assert [(t["key"], t["format"], t["variant"]) for t in body["tournaments"]] == [
+        ("A", "draft", None),
+        ("B", "sealed", None),
+        ("C", "draft", "cube"),
+    ]
+    await preview(client, group, tournaments_csv=text, apply=True)
+    rows = await session.execute(
+        select(Tournament.set_code, Tournament.format, Tournament.variant)
+        .where(Tournament.group_id == group.id)
+        .order_by(Tournament.held_on)
+    )
+    assert [tuple(r) for r in rows] == [
+        ("DOM", "draft", None),
+        ("M19", "sealed", None),
+        ("Peters Cube", "draft", "cube"),
+    ]

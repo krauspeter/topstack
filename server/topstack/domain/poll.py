@@ -154,3 +154,14 @@ def can_prepare(starts_at: datetime, ends_at: datetime | None, now: datetime) ->
     Früher nicht, weil eine Gruppe nur ein offenes Turnier haben kann.
     """
     return night_is_on(starts_at, ends_at, now) or _day(starts_at) - _day(now) == 1
+
+
+def night_kind(set_code: str | None, format: str | None) -> str:
+    """Set und Turnierart für Kalender und Erinnerung (Phase 7, AP-5).
+
+    Draft ist der Normalfall und wird nicht genannt: „Set DSK“. Beim Sealed steht die Art vorn:
+    „Sealed DSK“ oder nur „Sealed“. Ohne beides leer.
+    """
+    if format == "sealed":
+        return f"Sealed {set_code}" if set_code else "Sealed"
+    return f"Set {set_code}" if set_code else ""

@@ -41,6 +41,8 @@ class PreviewTournament:
     matches: int
     winner: str
     duplicate: bool  # am selben Tag mit demselben Set gibt es schon ein Turnier
+    format: str = "draft"  # Turnierart (Phase 7, AP-5)
+    variant: str | None = None
 
 
 @dataclass
@@ -87,7 +89,15 @@ async def preview(db: AsyncSession, gid: uuid.UUID, parsed: Parsed) -> Preview:
         winner = ", ".join(e.name for e in t.entries if e.place == 1) or "–"
         out.append(
             PreviewTournament(
-                t.key, t.held_on, t.set_code, len(t.entries), len(t.matches), winner, bool(same)
+                t.key,
+                t.held_on,
+                t.set_code,
+                len(t.entries),
+                len(t.matches),
+                winner,
+                bool(same),
+                t.format,
+                t.variant,
             )
         )
         if same:
@@ -145,6 +155,8 @@ async def _import_one(db, gid, run, t: LegacyTournament, player, bonus: list[int
         group_id=gid,
         season_id=await _season_for(db, gid, t.held_on),
         set_code=t.set_code,
+        format=t.format,
+        variant=t.variant,
         status="finished",
         imported=True,
         import_run_id=run.id,
