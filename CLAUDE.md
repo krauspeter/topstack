@@ -2,7 +2,7 @@
 
 TopStack ist eine selbst gehostete App für eine Magic-the-Gathering-Spielgruppe: Life-Tracker im Spiel (offline-fähige PWA), Draft-Turniere mit Live-Ansicht und eine dauerhafte Rangliste. Später kommen weitere Formate, KI und ein eigenes Steuergerät (ESP32) dazu. Das Repo ist öffentlich und Teil von Peters Portfolio.
 
-Stand dieser Datei: 03.12.2026. **v1.2.1 geht in die Produktion (Ausgaben teilen, Tour durch die App; dazu seit v1.2.0 Terminumfrage, Gäste-Link und WhatsApp, Kalender und Erinnerungen, Turnier aus dem Spieleabend, Tab-Leiste). Offen in Phase 6 ist nur noch die Abnahme G6 an einem echten Spieleabend; Plan in [`docs/phase6/README.md`](docs/phase6/README.md). Offen in Phase 5: Altdaten importieren (kommen in einigen Wochen, `/altdaten`) und das Testturnier in zwei Gruppen für G5; Plan in [`docs/phase5/README.md`](docs/phase5/README.md).** Plan, Anforderungen und alle Festlegungen für die kommenden Phasen stehen in [`docs/roadmap.md`](docs/roadmap.md).
+Stand dieser Datei: 03.12.2026. **v1.2.1 geht in die Produktion (Ausgaben teilen, Tour durch die App; dazu seit v1.2.0 Terminumfrage, Gäste-Link und WhatsApp, Kalender und Erinnerungen, Turnier aus dem Spieleabend, Tab-Leiste). Offen in Phase 6 ist nur noch die Abnahme G6 an einem echten Spieleabend; Plan in [`docs/phase6/README.md`](docs/phase6/README.md). Offen in Phase 5: Altdaten importieren (kommen in einigen Wochen, `/altdaten`) und das Testturnier in zwei Gruppen für G5; Plan in [`docs/phase5/README.md`](docs/phase5/README.md). Phase 7 (Sealed, v1.4) ist vorgezogen und beginnt; Plan in [`docs/phase7/README.md`](docs/phase7/README.md).** Plan, Anforderungen und alle Festlegungen für die kommenden Phasen stehen in [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Mit wem du arbeitest
 
@@ -134,7 +134,7 @@ Jede Phase hatte bisher denselben Ablauf; halte ihn ein:
 
 1. Den Abschnitt der Phase in [`docs/roadmap.md`](docs/roadmap.md) lesen: Inhalt, Festlegungen aus den Befragungen, Gate.
 2. Offene Fragen mit Peter klären (kurze Multiple-Choice-Fragen), Entscheidungen mit Datum festhalten.
-3. Plan als `docs/phase<N>/README.md` anlegen, nach dem Vorbild von [`docs/phase4/README.md`](docs/phase4/README.md): Ziel und Gate, Arbeitspakete (AP-0, AP-1, …) mit Schätzung, Anforderungen und Aufgaben als Checklisten, Testfälle mit fortlaufender Nummer (Phase 6 endet bei TC-203), Entscheidungen. Architekturentscheidungen als neue ADR (nächste Nummer: 0025).
+3. Plan als `docs/phase<N>/README.md` anlegen, nach dem Vorbild von [`docs/phase4/README.md`](docs/phase4/README.md): Ziel und Gate, Arbeitspakete (AP-0, AP-1, …) mit Schätzung, Anforderungen und Aufgaben als Checklisten, Testfälle mit fortlaufender Nummer (Phase 6 endet bei TC-203, Phase 7 bei TC-214), Entscheidungen. Architekturentscheidungen als neue ADR (nächste Nummer: 0026).
 4. Die Arbeitspakete einzeln umsetzen, je ein oder mehrere PRs, und nach jedem PR den Plan abhaken.
 5. Am Ende Gate abnehmen, Release machen, Roadmap und Plan auf „abgeschlossen“ setzen.
 
