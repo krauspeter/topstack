@@ -118,11 +118,11 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 ### AP-4 · Filter, Elo und Farben (ca. 8 h) · Branch `feat/p7-stats-format`
 
-- [ ] Server: Filter `format` (alle, draft, sealed) für Rangliste, Statistik, Duelle; Cube zählt als Draft
-- [ ] Elo je Turnierart in der Statistik eines Spielers (aus denselben Matches gerechnet), Gesamt-Elo bleibt vorne
-- [ ] Farbstatistik je Turnierart mit Gesamtsicht
-- [ ] App: Chips „Alle · Draft · Sealed“ neben der Saison, Standard „Alle“; nur sichtbar, wenn die Gruppe mindestens ein Sealed hat
-- [ ] API-Tests für Filter und Elo je Art, E2E für den Filter
+- [x] Server: Filter `format` (alle, draft, sealed) für Rangliste, Statistik, Duelle; Cube zählt als Draft
+- [x] Elo je Turnierart in der Statistik eines Spielers (aus denselben Matches gerechnet), Gesamt-Elo bleibt vorne
+- [x] Farbstatistik je Turnierart mit Gesamtsicht
+- [x] App: Chips „Alle · Draft · Sealed“ neben der Saison, Standard „Alle“; nur sichtbar, wenn die Gruppe mindestens ein Sealed hat
+- [x] API-Tests für Filter und Elo je Art, E2E für den Filter (#263)
 
 **Fertig, wenn:** Rangliste und Statistik zeigen mit Filter nur die gewählte Art, ohne Filter alles wie bisher.
 

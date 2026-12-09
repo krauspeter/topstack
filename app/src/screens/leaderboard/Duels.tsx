@@ -1,24 +1,37 @@
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
-import type { H2HDuel, H2HTable } from '../../api/types';
+import type { H2HDuel, H2HTable, TournamentFormat } from '../../api/types';
 import { eloText } from '../../domain/elo';
 import { type Rival, recordText, rivals } from '../../domain/rivals';
 import { Avatar } from '../../Avatar';
 
+/** Filter nach Turnierart für die Duelle (Phase 7, AP-4); leer = alle. */
+const formatQuery = (format: '' | TournamentFormat) => (format ? `?format=${format}` : '');
+
 /** Meine Bilanz gegen jeden Gegner (Phase 5, AP-6, Entwurf B). */
-export function RivalList({ groupId, me, onOpen }: { groupId: string; me: string; onOpen(id: string): void }) {
+export function RivalList({
+  groupId,
+  me,
+  format = '',
+  onOpen,
+}: {
+  groupId: string;
+  me: string;
+  format?: '' | TournamentFormat;
+  onOpen(id: string): void;
+}) {
   const [list, setList] = useState<Rival[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    api<H2HTable>(`/groups/${groupId}/head-to-head`)
+    api<H2HTable>(`/groups/${groupId}/head-to-head${formatQuery(format)}`)
       .then((t) => active && setList(rivals(me, t.players, t.pairs)))
       .catch((err: unknown) => active && setError(errorText(err)));
     return () => {
       active = false;
     };
-  }, [groupId, me]);
+  }, [groupId, me, format]);
 
   if (error) return <p className="warn">{error}</p>;
   if (!list) return <div className="skeleton" style={{ height: 180 }} aria-label="Lade Duelle" />;
@@ -54,20 +67,32 @@ function Split({ wins, draws, losses, big = false }: { wins: number; draws: numb
 }
 
 /** Direktvergleich als Anzeigetafel mit allen Begegnungen. */
-export function Duel({ groupId, me, opponent, onClose }: { groupId: string; me: string; opponent: string; onClose(): void }) {
+export function Duel({
+  groupId,
+  me,
+  opponent,
+  format = '',
+  onClose,
+}: {
+  groupId: string;
+  me: string;
+  opponent: string;
+  format?: '' | TournamentFormat;
+  onClose(): void;
+}) {
   const [d, setD] = useState<H2HDuel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     setD(null);
-    api<H2HDuel>(`/groups/${groupId}/head-to-head/${me}/${opponent}`)
+    api<H2HDuel>(`/groups/${groupId}/head-to-head/${me}/${opponent}${formatQuery(format)}`)
       .then((x) => active && setD(x))
       .catch((err: unknown) => active && setError(errorText(err)));
     return () => {
       active = false;
     };
-  }, [groupId, me, opponent]);
+  }, [groupId, me, opponent, format]);
 
   return (
     <section className="card left duel" aria-label="Duell" data-testid="duel">
