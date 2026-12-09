@@ -165,6 +165,8 @@ AP-1 kommt zuerst, weil fast alles danach die aktive Gruppe und die Rechteprüfu
 - [ ] In der Produktion importieren, Ehemalige mit Konten zusammenführen
 - [ ] Papier-Turniere von Hand eintragen (bis Ende von Phase 5)
 
+> Verschoben am 09.12.2026 in den Meilenstein Backlog (ohne Termin): die offenen Altdaten-Punkte in #172.
+
 **Fertig, wenn:** Alle digitalen Altdaten sind in der Produktion, die ewige Tabelle stimmt mit den Unterlagen überein, und ein Probeimport auf Beta ließ sich vollständig zurücknehmen.
 
 ### AP-5 · Elo (ca. 5 h) · Branch `feat/p5-elo` · F-19, ADR-0019
@@ -252,6 +254,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 - [ ] Abnahme G5 (geteilt, E9, verschoben nach E10): Testgruppe mit zwei Testkonten spielt ein Turnier und sieht nichts von der „Draft-Runde“, die „Draft-Runde“ sieht nichts von ihr; danach die Testgruppe archivieren
 - [ ] Abnahme G5, Teil Altdaten: Altdaten in der Produktion (AP-4), nach dem Import
 
+> Verschoben am 09.12.2026 in den Meilenstein Backlog (ohne Termin): Abnahme G5 in #176.
+
 **Fertig, wenn:** G5 ist abgenommen.
 
 ### AP-9 · Awards und Erfolge (ca. 6 h) · Branch `feat/p5-awards`
@@ -295,6 +299,8 @@ Wunsch aus dem Beta-Test: Profilbilder mit Namen in der Siegerehrung, eine lusti
 
 - [x] „Was ist neu“, Release `v1.1.1` (29.11.2026)
 - [ ] Roadmap und Plan auf „abgeschlossen“, sobald die offenen Punkte erledigt sind: Altdaten in der Produktion (AP-4, G5 Teil Altdaten), Testturnier in zwei Gruppen (G5 Teil zweite Gruppe, E10)
+
+> Verschoben am 09.12.2026 in den Meilenstein Backlog (ohne Termin): Abschluss der Phase in #180. Die übrigen Issues der Phase (#168 bis #179) sind geschlossen, der Meilenstein v1.1 ebenfalls.
 
 **Fertig, wenn:** v1.1.1 läuft in der Produktion.
 
