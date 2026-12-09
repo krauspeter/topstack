@@ -28,7 +28,7 @@ section into a release; a short German "Was ist neu" for the app lives in
   editing the night, dates show "Sealed-Abend", and "Turnier vorbereiten"
   takes the night's format over (changeable there, also to Cube, with boosters
   for Sealed); the legacy import template gets an optional "turnierart" column
-  (empty = Draft, Sealed, Cube) (#263)
+  (empty = Draft, Sealed, Cube) (#264)
 
 ## [1.3.3] - 2026-12-09
 

@@ -131,7 +131,7 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 - [x] Spieleabend: optionale Turnierart beim Festlegen und im Abend, „Turnier vorbereiten“ übernimmt sie
 - [x] Termine zeigen „Sealed-Abend“ statt nur des Sets
 - [x] Altdaten-Vorlage (`docs/vorlagen/`) mit Spalte „Turnierart“ (leer = Draft), Import liest sie
-- [x] Tests: Server, E2E für „Turnier vorbereiten“ mit Sealed (#263)
+- [x] Tests: Server, E2E für „Turnier vorbereiten“ mit Sealed (#264)
 
 **Fertig, wenn:** Ein als Sealed geplanter Abend führt mit einem Tipp zu einem Sealed-Turnier.
 
