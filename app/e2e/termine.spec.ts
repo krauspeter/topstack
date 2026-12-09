@@ -88,9 +88,10 @@ async function fakeServer(page: Page) {
     return json(route, pollOut());
   });
   await page.route('**/api/v1/polls/p-1/fix', (route) => {
-    const body = route.request().postDataJSON() as { option_id: string };
+    const body = route.request().postDataJSON() as { option_id: string; format?: string };
     const o = options().find((x) => x.id === body.option_id)!;
-    state.night = { id: 'n-1', group_id: GROUP, poll_id: 'p-1', option: o.id, starts_at: o.starts_at, ends_at: null, location: null, set_code: null, status: 'planned', created_by: 'Anna', can_manage: true, can_answer: true };
+    const format = body.format === 'sealed' ? 'sealed' : null; // Draft speichert der Server leer
+    state.night = { id: 'n-1', group_id: GROUP, poll_id: 'p-1', option: o.id, starts_at: o.starts_at, ends_at: null, location: null, set_code: null, format, status: 'planned', created_by: 'Anna', can_manage: true, can_answer: true };
     return json(route, nightOut(), 201);
   });
   await page.route('**/api/v1/game-nights/n-1', (route) => json(route, nightOut()));
@@ -373,13 +374,59 @@ test('Turnier aus dem Spieleabend vorbereiten (TC-193)', async ({ page }) => {
   await expect(form.getByText('Dabei: Ben, Anna')).toBeVisible();
   await form.getByRole('button', { name: 'Turnier anlegen' }).click();
   await expect(page).toHaveURL(/\/turnier\/t-1$/);
-  expect(sent).toEqual([{ set_code: 'MKM' }]);
+  expect(sent).toEqual([{ set_code: 'MKM', format: 'draft' }]);
 
   // Danach führt der Abend zum Turnier, statt ein zweites anzubieten
   await page.goto('/termine/abend/n-1');
   await expect(page.getByRole('button', { name: 'Turnier vorbereiten' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Zum Turnier: MKM' }).click();
   await expect(page).toHaveURL(/\/turnier\/t-1$/);
+});
+
+test('Sealed-Abend: festlegen, in den Terminen sehen, Sealed vorbereiten (TC-213)', async ({ page }) => {
+  const state = await fakeServer(page);
+  state.poll = { id: 'p-1', title: 'Sealed im Januar', options: [{ id: 'o-1', starts_at: '2030-01-11T18:00:00Z' }] };
+  state.mine = { 'o-1': 'yes' };
+  const sent: unknown[] = [];
+  await page.route('**/api/v1/polls/p-1/share-link', (route) => json(route, { code: 'abcd2345', url: 'https://topstack.win/u/abcd2345' }));
+  await page.route(`**/api/v1/groups/${GROUP}`, (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404}' }));
+  await page.route('**/api/v1/game-nights/n-1/tournament', (route) => {
+    sent.push(route.request().postDataJSON());
+    state.tournaments = [{ id: 't-1', set_code: 'DSK', status: 'setup' }];
+    return json(route, { id: 't-1' }, 201);
+  });
+  await page.route('**/api/v1/tournaments/t-1', (route) => route.fulfill({ status: 404, contentType: 'application/problem+json', body: '{"status":404,"detail":"Nicht gefunden."}' }));
+
+  // Beim Festlegen Sealed wählen
+  await page.goto('/termine/umfrage/p-1');
+  await page.getByRole('button', { name: 'Termin festlegen' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Termin festlegen' });
+  const kind = sheet.getByRole('group', { name: 'Turnierart' });
+  await expect(kind.getByRole('button', { name: 'Draft' })).toHaveAttribute('aria-pressed', 'true');
+  await kind.getByRole('button', { name: 'Sealed' }).click();
+  await expect(kind.getByRole('button', { name: 'Sealed' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.getByRole('alert')).toContainText('Für ein Sealed braucht ihr');
+  await sheet.getByRole('button', { name: 'Fr 11.01. festlegen' }).click();
+  await expect.poll(() => state.night?.format).toBe('sealed');
+
+  // Termine zeigen den Sealed-Abend
+  await page.goto('/termine');
+  await expect(page.locator('.night-card.lead')).toContainText('Sealed-Abend');
+
+  // „Turnier vorbereiten“ übernimmt Sealed, Booster wählbar
+  state.canPrepare = true;
+  await page.goto('/termine/abend/n-1');
+  await expect(page.locator('.night-hero')).toContainText('Sealed-Abend');
+  await page.getByRole('button', { name: 'Turnier vorbereiten' }).click();
+  const form = page.getByRole('form', { name: 'Turnier vorbereiten' });
+  await expect(form.getByRole('group', { name: 'Turnierart' }).getByRole('button', { name: 'Sealed' })).toHaveAttribute('aria-pressed', 'true');
+  const boosters = form.getByRole('group', { name: 'Booster pro Spieler' });
+  await expect(boosters.getByRole('button', { name: '6' })).toHaveAttribute('aria-pressed', 'true');
+  await boosters.getByRole('button', { name: '7' }).click();
+  await form.getByLabel(/^Set, z\. B\./).fill('DSK');
+  await form.getByRole('button', { name: 'Sealed anlegen' }).click();
+  await expect(page).toHaveURL(/\/turnier\/t-1$/);
+  expect(sent).toEqual([{ set_code: 'DSK', format: 'sealed', boosters: 7 }]);
 });
 
 for (const width of [390, 1280]) {

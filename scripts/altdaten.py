@@ -43,6 +43,7 @@ TURNIERE = [
     ("set", 12, "Kürzel oder Name des Drafts, z. B. SOI oder Cube; leer oder ? wird UNK (unbekannt)"),
     ("spieler", 22, "Name wie in der Gruppe; dieselbe Person immer gleich schreiben (siehe Blatt „Namen“)"),
     ("platz", 8, "Endplatz 1 bis 99; geteilter Platz: beide dieselbe Zahl"),
+    ("turnierart", 12, "Freiwillig: leer = Draft, „Sealed“ = Sealed, „Cube“ = Draft mit einem Cube (Cube-Name in „set“)"),
     ("quelle", 28, "Freiwillig: woher die Zeile stammt, z. B. „2016, Zeile 4“; wird nicht importiert"),
 ]
 MATCHES = [
@@ -68,16 +69,18 @@ OFFEN = [
     ("entscheidung", 40, "Was Peter entschieden hat"),
 ]
 EXAMPLE_T = [
-    ("2016-03-12-1", "2016-03-12", "SOI", "Anna", 1, "2016, Zeile 4"),
-    ("2016-03-12-1", "2016-03-12", "SOI", "Ben", 2, "2016, Zeile 4"),
-    ("2016-03-12-1", "2016-03-12", "SOI", "Chris", 3, "2016, Zeile 4"),
+    ("2016-03-12-1", "2016-03-12", "SOI", "Anna", 1, "", "2016, Zeile 4"),
+    ("2016-03-12-1", "2016-03-12", "SOI", "Ben", 2, "", "2016, Zeile 4"),
+    ("2016-03-12-1", "2016-03-12", "SOI", "Chris", 3, "", "2016, Zeile 4"),
+    ("2016-04-09-1", "2016-04-09", "SOI", "Anna", 2, "Sealed", "2016, Zeile 9"),
+    ("2016-04-09-1", "2016-04-09", "SOI", "Ben", 1, "Sealed", "2016, Zeile 9"),
 ]
 EXAMPLE_M = [
     ("2016-03-12-1", 1, "Anna", "Ben", 2, 1, ""),
     ("2016-03-12-1", 2, "Anna", "Chris", 2, 0, ""),
     ("2016-03-12-1", 3, "Ben", "Chris", 1, 1, ""),
 ]
-TEXT_COLUMNS = {"turnier_id", "datum", "set", "spieler", "spieler_a", "spieler_b", "quelle"}
+TEXT_COLUMNS = {"turnier_id", "datum", "set", "spieler", "spieler_a", "spieler_b", "turnierart", "quelle"}
 
 
 def font(**kw) -> Font:
@@ -236,7 +239,8 @@ def export(vorlage: Path, folder: Path) -> None:
     for sheet, columns, name in (("Turniere", TURNIERE, "turniere.csv"), ("Matches", MATCHES, "matches.csv")):
         ws = wb[sheet]
         header = [str(c.value or "").strip() for c in ws[1]]
-        wanted = [c[0] for c in columns if c[0] != "quelle"]
+        # Ältere Vorlagen haben noch keine Spalte „turnierart“: dann fehlt sie auch in der CSV
+        wanted = [c[0] for c in columns if c[0] != "quelle" and c[0] in header]
         index = [header.index(n) for n in wanted]
         written = 0
         with (folder / name).open("w", encoding="utf-8", newline="") as f:

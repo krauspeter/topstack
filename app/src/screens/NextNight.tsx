@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { GameNight, Tournament, TournamentSummary } from '../api/types';
 import { lastFinished, lastNightLine } from '../domain/home';
+import { nightKind } from '../domain/format';
 import { clock, monthShort, splitNights } from '../domain/poll';
 
 const LONG_WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'] as const;
@@ -44,7 +45,7 @@ export function NextNight({ onOpen, groupId, onPoll }: { onOpen(id: string): voi
           <strong>
             {LONG_WEEKDAYS[d.getDay()]}, {clock(night.starts_at)}
           </strong>
-          <span className="muted small">{[night.location && `bei ${night.location.replace(/^bei\s+/i, '')}`, night.set_code && `Set ${night.set_code}`].filter(Boolean).join(', ') || 'Ort folgt'}</span>
+          <span className="muted small">{[night.location && `bei ${night.location.replace(/^bei\s+/i, '')}`, nightKind(night)].filter(Boolean).join(', ') || 'Ort folgt'}</span>
           <span className="muted small">{promiseLine(night)}</span>
         </span>
       </button>

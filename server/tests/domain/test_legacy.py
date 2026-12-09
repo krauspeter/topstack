@@ -73,3 +73,43 @@ def test_normalize_set():
     assert normalize_set("?") == "UNK"
     assert normalize_set("Unbekannt") == "UNK"
     assert normalize_set("Cube Weihnachten") == "Cube Weihnachten"
+
+
+def test_format_column():  # TC-214
+    text = (
+        "turnier_id,datum,set,spieler,platz,turnierart\n"
+        "A,2019-05-01,DOM,Anna,1,\n"
+        "A,2019-05-01,DOM,Ben,2,\n"
+        "B,2019-06-01,M19,Anna,1,Sealed\n"
+        "B,2019-06-01,M19,Ben,2,sealed\n"
+        "C,2019-07-01,Peters Cube,Anna,1, CUBE \n"
+        "C,2019-07-01,Peters Cube,Ben,2,Cube\n"
+        "D,2019-08-01,DOM,Anna,1,Draft\n"
+        "D,2019-08-01,DOM,Ben,2,\n"
+    )
+    parsed = parse(text, None, today=TODAY)
+    assert parsed.ok, parsed.problems
+    assert [(t.key, t.format, t.variant) for t in parsed.tournaments] == [
+        ("A", "draft", None),
+        ("B", "sealed", None),
+        ("C", "draft", "cube"),
+        ("D", "draft", None),
+    ]
+    # Ohne die Spalte bleibt alles Draft
+    [t] = parse(template_tournaments(), None, today=TODAY).tournaments
+    assert (t.format, t.variant) == ("draft", None)
+
+
+def test_format_column_problems():  # TC-214
+    text = (
+        "turnier_id,datum,set,spieler,platz,turnierart\n"
+        "A,2019-05-01,DOM,Anna,1,Sealed\n"
+        "A,2019-05-01,DOM,Ben,2,\n"  # Zeile 3: andere Turnierart
+        "B,2019-06-01,M19,Anna,1,Prerelease\n"  # Zeile 4: gibt es nicht
+    )
+    lines = [(p.line, p.message) for p in parse(text, None, today=TODAY).problems]
+    assert (
+        3,
+        "Turnier A hat in einer anderen Zeile ein anderes Datum, Set oder eine andere Turnierart.",
+    ) in lines
+    assert any(line == 4 and "Prerelease" in msg for line, msg in lines)

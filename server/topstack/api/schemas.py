@@ -708,6 +708,8 @@ class ImportTournamentOut(BaseModel):
     matches: int
     winner: str
     duplicate: bool
+    format: Literal["draft", "sealed"] = "draft"  # Turnierart (Phase 7, AP-5)
+    variant: Literal["cube"] | None = None
 
 
 class ImportPreviewOut(BaseModel):
@@ -787,9 +789,15 @@ class PollSetIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
 
 
+# Turnierart eines Spieleabends (Phase 7, AP-5, ADR-0025); leer heißt Draft. Cube ist eine
+# Variante des Drafts und wird erst beim Turnier gewählt.
+NightFormat = Literal["draft", "sealed"]
+
+
 class PollFix(BaseModel):
     option_id: uuid.UUID
     set_code: str | None = Field(default=None, max_length=100)
+    format: NightFormat | None = None
 
 
 class PollOptionOut(BaseModel):
@@ -849,6 +857,7 @@ class GameNightPatch(BaseModel):
     ends_at: AwareDatetime | None = None
     location: str | None = Field(default=None, max_length=200)
     set_code: str | None = Field(default=None, max_length=100)
+    format: NightFormat | None = None  # null setzt zurück auf Draft
 
 
 class AttendanceBody(BaseModel):
@@ -859,6 +868,8 @@ class NightTournament(BaseModel):
     id: uuid.UUID
     set_code: str
     status: str
+    format: Literal["draft", "sealed", "commander"] = "draft"
+    variant: Literal["cube"] | None = None
 
 
 class GameNightOut(BaseModel):
@@ -869,6 +880,7 @@ class GameNightOut(BaseModel):
     ends_at: datetime | None
     location: str | None
     set_code: str | None
+    format: NightFormat | None = None  # Turnierart, leer heißt Draft (Phase 7, AP-5)
     status: Literal["planned", "cancelled", "past"]
     created_by: str | None
     can_manage: bool

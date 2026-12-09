@@ -24,6 +24,11 @@ section into a release; a short German "Was ist neu" for the app lives in
   with a live update, one push to all players when the timer runs out, and
   round 1 straight from deck building with the usual colour warning; Cube runs
   as a Draft with the cube name (#262)
+- Game nights with a format: pick Draft or Sealed when fixing the date or
+  editing the night, dates show "Sealed-Abend", and "Turnier vorbereiten"
+  takes the night's format over (changeable there, also to Cube, with boosters
+  for Sealed); the legacy import template gets an optional "turnierart" column
+  (empty = Draft, Sealed, Cube) (#263)
 
 ## [1.3.3] - 2026-12-09
 

@@ -557,6 +557,11 @@ async def of_group(db: AsyncSession, a: Access, user: AppUser) -> list[PollView]
 # ---------------------------------------------------------------------------
 
 
+def night_format(value: str | None) -> str | None:
+    """Turnierart des Abends speichern: Draft ist der Normalfall und bleibt leer (ADR-0025)."""
+    return None if value in (None, "draft") else value
+
+
 async def fix(
     db: AsyncSession,
     a: Access,
@@ -564,6 +569,7 @@ async def fix(
     user: AppUser,
     option_id: uuid.UUID,
     set_name: str | None = None,
+    format: str | None = None,
 ) -> GameNight:
     _require_manage(a, poll.created_by, user)
     if poll.cancelled_at is not None:
@@ -585,6 +591,7 @@ async def fix(
         ends_at=option.ends_at,
         location=option.location,
         set_code=rules.clean(set_name, rules.MAX_SET),
+        format=night_format(format),
         created_by=poll.created_by or user.id,
     )
     db.add(night)
@@ -724,7 +731,8 @@ async def attend(
 async def edit_night(
     db: AsyncSession, a: Access, night: GameNight, user: AppUser, changes: dict[str, object]
 ) -> None:
-    """Verschieben, Ort oder Set ändern. Bei neuem Termin oder Ort geht ein Push an alle."""
+    """Verschieben, Ort, Set oder Turnierart ändern. Bei neuem Termin oder Ort geht ein Push an
+    alle; ein schon vorbereitetes Turnier behält seine Turnierart."""
     _require_manage(a, night.created_by, user)
     if night.status == "cancelled":
         raise Conflict("Der Spieleabend ist abgesagt.")
@@ -741,6 +749,8 @@ async def edit_night(
         night.location = rules.clean(changes["location"], rules.MAX_LOCATION)  # type: ignore[arg-type]
     if "set_code" in changes:
         night.set_code = rules.clean(changes["set_code"], rules.MAX_SET)  # type: ignore[arg-type]
+    if "format" in changes:
+        night.format = night_format(changes["format"])  # type: ignore[arg-type]
     night.reminded_at = None if night.starts_at != before[0] else night.reminded_at
     if (night.starts_at, night.location) != before:
         # Ein vorbereitetes, noch nicht ausgelostes Turnier zieht mit um (AP-6)

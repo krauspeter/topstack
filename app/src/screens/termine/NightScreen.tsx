@@ -1,8 +1,10 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { GameNight, GroupMembership, Poll, PollAnswer } from '../../api/types';
+import { choiceOf, type FormatChoice, nightKind } from '../../domain/format';
 import { endFrom, fromInputs, groupLabel, nightTournament, toInputs, when } from '../../domain/poll';
 import { nightText } from '../../domain/share';
+import { FormatPick } from '../tournament/FormatPick';
 import { DateLeaf } from '../Termine';
 import { ExpensesCard } from './ExpensesScreen';
 import { PrepareTournament } from './PrepareTournament';
@@ -114,7 +116,7 @@ export function NightScreen({ id, groups: myGroups, onBack, onPoll, onTournament
         <div className="nh-body">
           <strong className="nh-when">{when(night.starts_at, night.ends_at)}</strong>
           <span>{night.location ?? 'Ort folgt'}</span>
-          {night.set_code && <span className="muted">Set {night.set_code}</span>}
+          {nightKind(night) && <span className="muted">{nightKind(night)}</span>}
           {night.status === 'cancelled' && <span className="pill">abgesagt</span>}
           {night.status === 'past' && <span className="pill">vorbei</span>}
         </div>
@@ -233,6 +235,7 @@ function EditNight({ night, onSaved, onCancel }: { night: GameNight; onSaved(n: 
   const [end, setEnd] = useState(night.ends_at ? toInputs(night.ends_at).time : '');
   const [location, setLocation] = useState(night.location ?? '');
   const [setCode, setSetCode] = useState(night.set_code ?? '');
+  const [format, setFormat] = useState<FormatChoice>(choiceOf(night.format));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -244,6 +247,7 @@ function EditNight({ night, onSaved, onCancel }: { night: GameNight; onSaved(n: 
       return;
     }
     const body: Record<string, unknown> = { ends_at: endFrom(starts_at, end), location: location.trim() || null, set_code: setCode.trim() || null };
+    if (format !== choiceOf(night.format)) body.format = format === 'sealed' ? 'sealed' : null;
     if (starts_at !== night.starts_at) body.starts_at = starts_at;
     setBusy(true);
     setError(null);
@@ -280,6 +284,7 @@ function EditNight({ night, onSaved, onCancel }: { night: GameNight; onSaved(n: 
         <span>Ort</span>
         <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={80} />
       </label>
+      <FormatPick value={format} onChange={setFormat} />
       {error && (
         <p className="warn small" role="alert">
           {error}

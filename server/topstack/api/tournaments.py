@@ -390,8 +390,19 @@ async def prepare_tournament(
     """Turnier aus dem Spieleabend: Zusagen sind dabei, Vielleicht wird eingeladen (AP-6)."""
     async with poll_errors("Spieleabend"), errors():
         night, a = await polls.load_night(db, nid, user)
+        # Ohne Angabe die Turnierart des Abends (AP-5); Cube ist immer Draft
+        given = "format" in body.model_fields_set or body.variant is not None
         t, invited = await nights.prepare(
-            db, a, night, user, set_code=body.set_code, overrides=body.rules
+            db,
+            a,
+            night,
+            user,
+            set_code=body.set_code,
+            overrides=body.rules,
+            format=Format(body.format) if given else None,
+            variant=Variant(body.variant) if body.variant else None,
+            boosters=body.boosters,
+            build_minutes=body.build_minutes,
         )
         out = await reload(db, t.id, user)
         if invited:

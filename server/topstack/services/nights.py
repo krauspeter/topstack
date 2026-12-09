@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from topstack.db.models import AppUser, GameNight, Player, Tournament, TournamentEntry
 from topstack.domain import poll as rules
 from topstack.domain.reminders import local
+from topstack.domain.tournament import Format, Variant
 from topstack.services import polls, tournaments
 from topstack.services.groups import Access, Conflict, now
 
@@ -44,6 +45,7 @@ async def attach(db: AsyncSession, t: Tournament, user: AppUser) -> GameNight:
             starts_at=at.replace(second=0, microsecond=0),
             location=t.location,
             set_code=t.set_code,
+            format="sealed" if t.format == "sealed" else None,
             created_by=user.id,
         )
         db.add(night)
@@ -61,8 +63,16 @@ async def prepare(
     *,
     set_code: str,
     overrides: dict[str, Any] | None = None,
+    format: Format | None = None,
+    variant: Variant | None = None,
+    boosters: int | None = None,
+    build_minutes: int | None = None,
 ) -> tuple[Tournament, list[uuid.UUID]]:
-    """Turnier aus dem Spieleabend; liefert auch die eingeladenen Spieler für den Push."""
+    """Turnier aus dem Spieleabend; liefert auch die eingeladenen Spieler für den Push.
+
+    Ohne ``format`` übernimmt das Turnier die Turnierart des Abends, ohne die gilt Draft
+    (Phase 7, AP-5, S7). Beim Sealed gelten ohne Angabe 6 Booster und 45 Minuten Deckbau.
+    """
     if night.status == "cancelled":
         raise Conflict("Der Spieleabend ist abgesagt.")
     if not rules.can_prepare(night.starts_at, night.ends_at, now()):
@@ -75,6 +85,10 @@ async def prepare(
         location=night.location,
         rules=overrides,
         held_on=local(night.starts_at).date(),
+        format=format or Format(night.format or Format.DRAFT),
+        variant=variant,
+        boosters=boosters,
+        build_minutes=build_minutes,
     )
     t.game_night_id = night.id
     players = {

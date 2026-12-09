@@ -33,3 +33,15 @@ uv run --no-project --with openpyxl python scripts/make_altdaten_demo.py        
 ```
 
 Wer die Vorlage von Hand ausfüllt, braucht Claude nicht: Vorlage füllen, mit `csv` ausgeben, prüfen, hochladen.
+
+## Turnierart (seit Phase 7)
+
+Das Blatt „Turniere“ hat die freiwillige Spalte `turnierart` (Phase 7, AP-5, [ADR-0025](../adr/0025-turnierart.md)). Sie gilt für das ganze Turnier, also in jeder Zeile eines Turniers gleich:
+
+| `turnierart` | Wird in TopStack | Was in `set` steht |
+| --- | --- | --- |
+| leer oder `Draft` | Draft | Set-Kürzel oder Name des Drafts |
+| `Sealed` | Sealed | Set-Kürzel |
+| `Cube` | Draft mit der Variante Cube (zählt in der Rangliste als Draft) | Name des Cubes, z. B. `Peters Cube` |
+
+Groß- und Kleinschreibung ist egal. Andere Werte (z. B. „Prerelease“) lehnt die Prüfung mit Zeilennummer ab. Ältere CSV-Dateien und Vorlagen ohne die Spalte gehen weiter: Dann ist alles Draft. Die Vorschau in der App zeigt Sealed und Cube hinter dem Set.

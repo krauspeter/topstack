@@ -525,7 +525,7 @@ export interface ImportProblem {
 }
 
 export interface ImportPreview {
-  tournaments: { key: string; held_on: string; set_code: string; players: number; matches: number; winner: string; duplicate: boolean }[];
+  tournaments: { key: string; held_on: string; set_code: string; players: number; matches: number; winner: string; duplicate: boolean; format?: TournamentFormat; variant?: TournamentVariant | null }[];
   new_players: string[];
   known_players: string[];
   problems: ImportProblem[];
@@ -663,6 +663,8 @@ export interface GameNight {
   ends_at: string | null;
   location: string | null;
   set_code: string | null;
+  /** Turnierart des Abends (Phase 7, AP-5); `null` oder fehlt heißt Draft. */
+  format?: TournamentFormat | null;
   status: 'planned' | 'cancelled' | 'past';
   created_by: string | null;
   can_manage: boolean;
@@ -675,7 +677,7 @@ export interface GameNight {
   guests: string[];
   /** „Turnier vorbereiten“: vom Vortag bis zum Ende des Abends (AP-6). */
   can_prepare: boolean;
-  tournaments: { id: string; set_code: string; status: TournamentSummary['status'] }[];
+  tournaments: { id: string; set_code: string; status: TournamentSummary['status']; format?: TournamentFormat; variant?: TournamentVariant | null }[];
 }
 
 export interface PublicPoll {

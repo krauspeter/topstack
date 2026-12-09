@@ -1,9 +1,12 @@
 """Altdaten lesen und prüfen, ohne Datenbank (Phase 5, AP-4, UC-19, UC-20, ADR-0019).
 
 Zwei CSV-Dateien nach der Vorlage in der Roadmap: eine Zeile pro Spieler und Turnier
-(``turnier_id,datum,set,spieler,platz``), dazu optional eine Zeile pro Match
+(``turnier_id,datum,set,spieler,platz``, optional ``turnierart``), dazu optional eine Zeile pro
+Match
 (``turnier_id,runde,spieler_a,spieler_b,spiele_a,spiele_b``). Komma, Semikolon und Tabulator
 gehen (Excel speichert auf Deutsch mit Semikolon). Pflicht sind Datum, Spieler und Platz.
+Die Spalte ``turnierart`` (Phase 7, AP-5, ADR-0025) ist freiwillig: leer heißt Draft, „Sealed“
+wird Sealed, „Cube“ wird Draft mit der Variante Cube.
 """
 
 from __future__ import annotations
@@ -17,6 +20,13 @@ UNKNOWN_SET = "UNK"
 MAX_ROWS = 5000
 
 TOURNAMENT_COLUMNS = ("turnier_id", "datum", "spieler", "platz")
+# Turnierart aus der Spalte ``turnierart``: (format, variant); leer heißt Draft
+FORMATS: dict[str, tuple[str, str | None]] = {
+    "": ("draft", None),
+    "draft": ("draft", None),
+    "sealed": ("sealed", None),
+    "cube": ("draft", "cube"),
+}
 MATCH_COLUMNS = ("turnier_id", "runde", "spieler_a", "spieler_b", "spiele_a", "spiele_b")
 
 
@@ -40,6 +50,8 @@ class LegacyTournament:
     key: str
     held_on: date
     set_code: str
+    format: str = "draft"  # draft oder sealed (ADR-0025)
+    variant: str | None = None  # cube oder leer
     entries: list[LegacyEntry] = field(default_factory=list)
     matches: list[LegacyMatch] = field(default_factory=list)
 
@@ -116,6 +128,11 @@ def normalize_set(value: str) -> str:
     return v.upper() if len(v) <= 6 else v
 
 
+def parse_format(value: str) -> tuple[str, str | None] | None:
+    """Turnierart aus der Vorlage: leer oder Draft, Sealed, Cube; Groß/klein egal, sonst None."""
+    return FORMATS.get(" ".join(value.split()).lower())
+
+
 def check_tournament(t: LegacyTournament, file: str, today: date) -> list[Problem]:
     """Prüfungen, die für CSV und Formular gleich sind."""
     problems: list[Problem] = []
@@ -185,15 +202,27 @@ def parse(tournaments_csv: str, matches_csv: str | None, *, today: date) -> Pars
             )
             continue
         set_code = normalize_set(row.get("set", ""))
-        t = by_key.get(key)
-        if t is None:
-            t = by_key[key] = LegacyTournament(key, held_on, set_code)
-        elif (t.held_on, t.set_code) != (held_on, set_code):
+        kind = parse_format(row.get("turnierart", ""))
+        if kind is None:
             problems.append(
                 Problem(
                     "turniere",
                     line,
-                    f"Turnier {key} hat in einer anderen Zeile ein anderes Datum oder Set.",
+                    f"Turnierart „{row['turnierart']}“ gibt es nicht; "
+                    "leer, Draft, Sealed oder Cube.",
+                )
+            )
+            continue
+        t = by_key.get(key)
+        if t is None:
+            t = by_key[key] = LegacyTournament(key, held_on, set_code, *kind)
+        elif (t.held_on, t.set_code, t.format, t.variant) != (held_on, set_code, *kind):
+            problems.append(
+                Problem(
+                    "turniere",
+                    line,
+                    f"Turnier {key} hat in einer anderen Zeile ein anderes Datum, Set "
+                    "oder eine andere Turnierart.",
                 )
             )
             continue
@@ -238,10 +267,10 @@ def parse(tournaments_csv: str, matches_csv: str | None, *, today: date) -> Pars
 
 def template_tournaments() -> str:
     return (
-        "turnier_id,datum,set,spieler,platz\n"
-        "2016-03-12-1,2016-03-12,SOI,Anna,1\n"
-        "2016-03-12-1,2016-03-12,SOI,Ben,2\n"
-        "2016-03-12-1,2016-03-12,SOI,Chris,3\n"
+        "turnier_id,datum,set,spieler,platz,turnierart\n"
+        "2016-03-12-1,2016-03-12,SOI,Anna,1,\n"
+        "2016-03-12-1,2016-03-12,SOI,Ben,2,\n"
+        "2016-03-12-1,2016-03-12,SOI,Chris,3,\n"
     )
 
 

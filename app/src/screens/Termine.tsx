@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorText } from '../api/client';
 import type { GameNight, Me, Poll } from '../api/types';
+import { nightKind } from '../domain/format';
 import { badge, clock, dayMonth, groupLabel, monthShort, pollGroups, sortPolls, splitNights, votedCount, weekday, when } from '../domain/poll';
 
 interface Props {
@@ -160,7 +161,7 @@ export function Termine({ me, onGo }: Props) {
                     <strong>{longDay(n.starts_at)}</strong>
                     <span className="muted small">
                       {[clock(n.starts_at), n.location && `bei ${n.location.replace(/^bei\s+/i, '')}`].filter(Boolean).join(' ')}
-                      {n.set_code ? `, Set ${n.set_code}` : ''}
+                      {nightKind(n) ? `, ${nightKind(n)}` : ''}
                     </span>
                   </span>
                 </span>
@@ -176,7 +177,7 @@ export function Termine({ me, onGo }: Props) {
               <span className="nc-body">
                 {label(n.group_id) && <span className="group-name">{label(n.group_id)}</span>}
                 <strong>{when(n.starts_at, n.ends_at)}</strong>
-                <span className="muted small">{[n.location, n.set_code && `Set ${n.set_code}`].filter(Boolean).join(' · ') || 'Ort folgt'}</span>
+                <span className="muted small">{[n.location, nightKind(n)].filter(Boolean).join(' · ') || 'Ort folgt'}</span>
                 <span className="muted small">{attendanceLine(n)}</span>
               </span>
             </button>
@@ -251,7 +252,7 @@ export function Termine({ me, onGo }: Props) {
                       <strong>{when(n.starts_at)}</strong>
                       {label(n.group_id) && <span className="muted small">{label(n.group_id)}</span>}
                     </span>
-                    <span className="muted small">{n.status === 'cancelled' ? 'abgesagt' : n.set_code ?? attendanceLine(n)}</span>
+                    <span className="muted small">{n.status === 'cancelled' ? 'abgesagt' : ((n.format === 'sealed' ? nightKind(n) : n.set_code) ?? attendanceLine(n))}</span>
                   </button>
                 </li>
               ))}

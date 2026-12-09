@@ -152,7 +152,8 @@ async def _remind_night(db: AsyncSession, night: GameNight, at: datetime) -> Non
     night.reminded_at = at
     same_day = rules.local(night.starts_at).date() == rules.local(at).date()
     where = f" · {night.location}" if night.location else ""
-    kind = f" · Set {night.set_code}" if night.set_code else ""
+    kind = poll_rules.night_kind(night.set_code, night.format)
+    kind = f" · {kind}" if kind else ""
     msg = Message(
         title="Heute ist Spieleabend" if same_day else "Morgen ist Spieleabend",
         body=f"{poll_rules.when(night.starts_at)}{where}{kind}",

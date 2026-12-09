@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from tests.api.helpers import is_problem
 from tests.api.test_calendar import fixed_night
-from tests.api.test_polls import member
+from tests.api.test_polls import member, new_poll
 from tests.api.test_push import outbox as outbox_fixture
 from tests.api.test_push import subscribe, to
 from tests.api.test_tournaments import admin_group, as_user, start
@@ -176,3 +176,70 @@ def test_when_a_night_is_on():
     assert rules.can_prepare(start_at, None, datetime(2026, 12, 11, 8, 0, tzinfo=UTC))
     assert not rules.can_prepare(start_at, None, datetime(2026, 12, 10, 20, 0, tzinfo=UTC))
     assert not rules.can_prepare(start_at, None, datetime(2026, 12, 13, 8, 0, tzinfo=UTC))
+
+
+async def test_sealed_night_prepares_sealed(client, session):  # TC-213
+    group, _, _ = await admin_group(client, session)
+    poll = (await new_poll(client, group)).json()
+    option = poll["options"][0]["id"]
+    r = await client.post(
+        f"/api/v1/polls/{poll['id']}/fix",
+        json={"option_id": option, "set_code": "DSK", "format": "sealed"},
+    )
+    assert r.status_code == 201, r.text
+    night = r.json()
+    assert night["format"] == "sealed" and night["set_code"] == "DSK"
+    url = f"/api/v1/game-nights/{night['id']}"
+    # Unbekannte Turnierart und Cube gibt es am Abend nicht
+    assert is_problem(await client.patch(url, json={"format": "cube"}), 422)
+    await tonight(session, night)
+    # Ohne Angabe übernimmt das Turnier die Turnierart des Abends, mit Standard-Boostern
+    t = (await prepare(client, night, "DSK")).json()
+    assert t["format"] == "sealed" and t["variant"] is None
+    assert t["settings"]["boosters"] == 6 and t["settings"]["build_minutes"] == 45
+    listed = (await client.get(url)).json()["tournaments"]
+    assert [(x["format"], x["variant"]) for x in listed] == [("sealed", None)]
+    await client.post(f"/api/v1/tournaments/{t['id']}/cancel")
+    # Die App kann die Art beim Vorbereiten ändern; Booster gibt es dann nur beim Sealed
+    r = await client.post(
+        f"{url}/tournament", json={"set_code": "DSK", "format": "sealed", "boosters": 5}
+    )
+    assert r.status_code == 201, r.text
+    assert r.json()["settings"]["boosters"] == 5
+    await client.post(f"/api/v1/tournaments/{r.json()['id']}/cancel")
+    r = await client.post(f"{url}/tournament", json={"set_code": "Peters Cube", "variant": "cube"})
+    assert (r.json()["format"], r.json()["variant"]) == ("draft", "cube")
+    await client.post(f"/api/v1/tournaments/{r.json()['id']}/cancel")
+    # Zurück auf Draft: Abend ohne Turnierart, Turnier wieder Draft
+    patched = (await client.patch(url, json={"format": None})).json()
+    assert patched["format"] is None
+    t = (await prepare(client, night, "DSK")).json()
+    assert t["format"] == "draft" and t["settings"]["boosters"] is None
+
+
+async def test_edit_night_format(client, session):  # TC-213
+    group, _, _ = await admin_group(client, session)
+    _, night = await fixed_night(client, group)
+    assert night["format"] is None
+    url = f"/api/v1/game-nights/{night['id']}"
+    edited = (await client.patch(url, json={"format": "sealed"})).json()
+    assert edited["format"] == "sealed"
+    assert (await client.patch(url, json={"format": "draft"})).json()["format"] is None
+
+
+async def test_plain_sealed_start_creates_sealed_night(client, session):  # T5, AP-5
+    group, _, _ = await admin_group(client, session)
+    r = await client.post(
+        f"/api/v1/groups/{group.id}/tournaments", json={"set_code": "FDN", "format": "sealed"}
+    )
+    assert r.status_code == 201, r.text
+    own = (await client.get(f"/api/v1/game-nights/{r.json()['game_night_id']}")).json()
+    assert own["format"] == "sealed"
+
+
+def test_night_kind():
+    assert rules.night_kind(None, None) == ""
+    assert rules.night_kind("DSK", None) == "Set DSK"
+    assert rules.night_kind("DSK", "draft") == "Set DSK"
+    assert rules.night_kind("DSK", "sealed") == "Sealed DSK"
+    assert rules.night_kind(None, "sealed") == "Sealed"
