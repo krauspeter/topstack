@@ -452,6 +452,34 @@ test('Siegerehrung nach dem Abschluss', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Ergebnis' })).toHaveCount(0);
 });
 
+test('Siegerehrung: Unterlängen im Siegernamen stoßen nicht an die Zeile darunter', async ({ page }) => {
+  await mockBase(page);
+  const done = (id: string, name: string, place: number) => standing(id, name, place, { final_place: place, match_points: 3, ranking_points: 3, played: 2 });
+  const state = tournament('finished', PLAYERS, {
+    actions: [],
+    rounds: [{ number: 1, status: 'finished', bye: null, matches: [match('m1', PETER, BEN, { status: 'finished', games_a: 2 })] }],
+    standings: [done(ME_PLAYER, 'Peggy Gray', 1), done('p-chris', 'Gregory', 2), done('p-ben', 'Yvonne', 3)],
+    awards: [],
+  });
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, 200, state));
+  for (const width of [360, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/turnier/${TID}`);
+    const winner = page.getByTestId('ceremony').getByRole('listitem').first();
+    await expect(winner).toContainText('gewinnt das Turnier');
+    // Textrahmen samt Unterlängen (g, y), nicht nur die Zeilenhöhe
+    const [name, line] = await winner.evaluate((li) =>
+      ['.winner-name', '.winner-line'].map((sel) => {
+        const range = document.createRange();
+        range.selectNodeContents(li.querySelector(sel)!);
+        const r = range.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      }),
+    );
+    expect(name.bottom).toBeLessThanOrEqual(line.top);
+  }
+});
+
 test('Abbruch per Abstimmung bestätigen', async ({ page }) => {
   await mockBase(page);
   let state: Record<string, unknown> = {

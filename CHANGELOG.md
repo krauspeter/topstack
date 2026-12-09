@@ -13,6 +13,13 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Fixed
+
+- Overlapping text with long names or descenders: the winner's name in the
+  ceremony no longer runs into "gewinnt das Turnier" (e.g. "Peggy"), the
+  greeting on the start page keeps its two lines apart, and the initials in
+  the stack of attendees on Termine stay readable (#258)
+
 ## [1.3.2] - 2026-12-08
 
 ### Changed

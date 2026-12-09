@@ -339,3 +339,22 @@ test('Entwurf 3: Zuschauer ohne Umfrage und ohne Turnier-Start, ohne Turnier kei
   await expect(page.getByRole('button', { name: 'Draftplätze auslosen' })).toBeVisible();
 });
 });
+
+test('Gruß mit langem Namen: die zwei Zeilen berühren sich nicht', async ({ page }) => {
+  const ok = (route: Route, body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/v1/me', (route) =>
+    ok(route, { id: 'u1', email: 'anna@example.org', display_name: 'Jacqueline-Marie', favorite_colors: '', locale: 'de', has_passkey: true, groups: [{ id: 'g-1', name: 'Mittwochsrunde', role: 'member', player_id: 'p-anna' }] }),
+  );
+  await page.route('**/api/v1/me/polls', (route) => ok(route, []));
+  await page.route('**/api/v1/me/game-nights', (route) => ok(route, []));
+  await page.route('**/api/v1/groups/g-1/tournaments', (route) => ok(route, []));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const greeting = page.getByRole('heading', { name: /Jacqueline-Marie$/ });
+  await expect(greeting).toBeVisible();
+  // Zwei Zeilen; in der Titelschrift reichen Komma und q bei einer Zeilenhöhe unter 1 in die nächste Zeile
+  const box = (await greeting.boundingBox())!;
+  const style = await greeting.evaluate((h) => ({ size: parseFloat(getComputedStyle(h).fontSize), line: parseFloat(getComputedStyle(h).lineHeight) }));
+  expect(Math.round(box.height / style.line)).toBe(2);
+  expect(style.line / style.size).toBeGreaterThanOrEqual(1);
+});

@@ -951,7 +951,7 @@ a.btn.primary { color: var(--gold-ink); }
 .trophy .podium-step { order: 0; }
 .podium-step.winner { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; text-align: center; margin-bottom: 8px; }
 .podium-step.winner .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--gold); }
-.winner-name { font-family: var(--font-display); font-weight: 800; line-height: 0.85; letter-spacing: 0.01em; max-width: 100%; overflow-wrap: anywhere; }
+.winner-name { font-family: var(--font-display); font-weight: 800; line-height: 1; padding-bottom: 0.06em; letter-spacing: 0.01em; max-width: 100%; overflow-wrap: anywhere; }
 .winner-line { font-size: 1.125rem; font-weight: 600; }
 .podium-step.place-2, .podium-step.place-3 { display: flex; align-items: center; justify-items: start; gap: 10px; text-align: left; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--edge); }
 .step-place { font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; line-height: 1; color: var(--muted); }
@@ -1040,7 +1040,7 @@ a.btn.primary { color: var(--gold-ink); }
 .lead-people { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .faces { display: flex; }
 .face { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; color: #17140e; font-size: 0.8rem; font-weight: 700; box-shadow: 0 0 0 2px var(--surface); }
-.face + .face { margin-left: -8px; }
+.face + .face { margin-left: -6px; }
 .face.maybe { opacity: 0.55; }
 
 /* Offene Umfrage: Titel in der Titelschrift, Fortschritt als Segmente */
@@ -1067,7 +1067,7 @@ a.btn.primary { color: var(--gold-ink); }
 
 /* ---------- Startseite, Entwurf 3 „Mischung“ (Phase 6, 05.12.2026) ---------- */
 .home.signed { gap: 16px; }
-.greeting { margin: 4px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 2.9rem); line-height: 0.95; letter-spacing: 0.005em; overflow-wrap: anywhere; }
+.greeting { margin: 4px 0 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 2.9rem); line-height: 1.04; letter-spacing: 0.005em; overflow-wrap: anywhere; }
 .season-card { display: grid; gap: 12px; width: 100%; padding: 16px; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--edge); font: inherit; cursor: pointer; }
 .sc-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .sc-link { display: inline-flex; align-items: center; gap: 2px; font-size: 0.8125rem; font-weight: 500; }
