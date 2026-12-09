@@ -90,6 +90,8 @@ test('Rangliste mit Saisonfilter, Zeitraum und Spielerstatistik', async ({ page 
   await expect(page.getByText('2 Turniere. Tippe auf einen Namen für die Statistik.')).toBeVisible();
   // Spitze als Karte (Design „Spielbrett“)
   await expect(page.getByTestId('lead')).toContainText('führt');
+  // Ohne Sealed in der Gruppe keine Chips für die Turnierart (TC-211)
+  await expect(page.getByRole('group', { name: 'Turnierart' })).toHaveCount(0);
 
   // Saison 2027
   await page.getByRole('group', { name: 'Saison' }).getByRole('button', { name: /2027/ }).click();
@@ -316,4 +318,102 @@ test('Duelle: Rivalen-Liste mit Angstgegner und Duell als Anzeigetafel (AP-6)', 
   await expect(duel).toContainText('5 Niederlagen');
   await expect(duel).toContainText('Spiele 9:12 · 2 Matches aus Altdaten');
   await expect(duel.getByRole('list', { name: 'Begegnungen' }).getByRole('listitem')).toHaveText([/DSK.*1:2/, /WARAltdaten.*0:2/]);
+});
+
+test('Filter nach Turnierart in Rangliste, Statistik und Duellen (Phase 7, TC-211, TC-212)', async ({ page }) => {
+  await page.route('**/api/v1/me', (route) =>
+    json(route, 200, {
+      id: 'u1',
+      email: 'peter@example.org',
+      display_name: 'Peter',
+      favorite_colors: '',
+      locale: 'de',
+      has_passkey: true,
+      groups: [{ id: GROUP, name: 'Draft-Runde', role: 'admin', player_id: PETER }],
+    }),
+  );
+  await page.route(`**/api/v1/groups/${GROUP}/seasons`, (route) => json(route, 200, []));
+  const queries: string[] = [];
+  await page.route(`**/api/v1/groups/${GROUP}/leaderboard**`, (route) => {
+    const q = new URL(route.request().url()).search;
+    queries.push(q);
+    const sealed = q.includes('format=sealed');
+    return json(route, 200, {
+      tournaments: sealed ? 1 : 3,
+      has_sealed: true,
+      rows: sealed
+        ? [row(1, 'p-chris', 'Chris', 5, 6, 1, 1), row(2, PETER, 'Peter', 3, 3, 1)]
+        : [row(1, PETER, 'Peter', 12, 15, 3, 1), row(2, 'p-chris', 'Chris', 10, 12, 3, 1)],
+    });
+  });
+  const statsQueries: string[] = [];
+  await page.route(`**/api/v1/groups/${GROUP}/players/p-chris/stats**`, (route) => {
+    statsQueries.push(new URL(route.request().url()).search);
+    return json(route, 200, {
+      player_id: 'p-chris',
+      display_name: 'Chris',
+      elo: 1024,
+      elo_matches: 9,
+      elo_global: null,
+      elo_history: [],
+      elo_by_format: [
+        { format: 'draft', elo: 1008, matches: 7 },
+        { format: 'sealed', elo: 1016, matches: 2 },
+      ],
+      tournaments: 1,
+      tournament_wins: 1,
+      ranking_points: 5,
+      places: { '1': 1 },
+      avg_place: 1,
+      matches: { wins: 2, draws: 0, losses: 0 },
+      match_win_rate: 100,
+      games_won: 4,
+      games_lost: 0,
+      games_drawn: 0,
+      game_win_rate: 100,
+      colors: [],
+      combos: [{ key: 'WB', count: 1 }],
+      opponents: [],
+      with_colors: [{ key: 'WB', wins: 2, draws: 0, losses: 0, win_rate: 100 }],
+      vs_colors: [],
+    });
+  });
+  const h2h: string[] = [];
+  await page.route(`**/api/v1/groups/${GROUP}/head-to-head**`, (route) => {
+    h2h.push(new URL(route.request().url()).search);
+    return json(route, 200, {
+      players: [
+        { player_id: 'p-chris', display_name: 'Chris' },
+        { player_id: PETER, display_name: 'Peter' },
+      ],
+      pairs: [{ player_id: PETER, opponent_id: 'p-chris', wins: 0, draws: 0, losses: 1, games_won: 0, games_lost: 2, imported: 0 }],
+    });
+  });
+
+  await page.goto('/rangliste');
+  const chips = page.getByRole('group', { name: 'Turnierart' });
+  await expect(chips.getByRole('button')).toHaveText(['Alle', 'Draft', 'Sealed']);
+  await expect(chips.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
+  expect(queries.at(-1)).toBe('');
+
+  await chips.getByRole('button', { name: 'Sealed' }).click();
+  await expect.poll(() => queries.at(-1)).toBe('?format=sealed');
+  await expect(page.getByText('1 Turnier. Tippe auf einen Namen für die Statistik.')).toBeVisible();
+  await expect(page.getByTestId('lead')).toContainText('Chris führt');
+
+  // Statistik mit demselben Filter und Elo je Turnierart
+  await page.getByRole('button', { name: 'Statistik von Chris' }).click();
+  await expect.poll(() => statsQueries.at(-1)).toBe('?format=sealed');
+  const byFormat = page.getByTestId('elo-by-format');
+  await expect(byFormat.getByRole('listitem')).toHaveText(['1008Elo Draft · 7 Matches', '1016Elo Sealed · 2 Matches']);
+  await page.getByRole('button', { name: 'Statistik schließen' }).click();
+
+  // Duelle nur im Sealed
+  await page.getByRole('button', { name: 'Duelle', exact: true }).click();
+  await expect.poll(() => h2h.at(-1)).toBe('?format=sealed');
+  await expect(page.getByText(/Deine Bilanz gegen jeden im Sealed/)).toBeVisible();
+
+  // Zurück auf „Alle“: alles wie bisher
+  await chips.getByRole('button', { name: 'Alle' }).click();
+  await expect.poll(() => h2h.at(-1)).toBe('');
 });

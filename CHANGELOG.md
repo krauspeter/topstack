@@ -24,6 +24,10 @@ section into a release; a short German "Was ist neu" for the app lives in
   with a live update, one push to all players when the timer runs out, and
   round 1 straight from deck building with the usual colour warning; Cube runs
   as a Draft with the cube name (#262)
+- Filter by format: leaderboard, player stats and duels take `format`
+  (all, draft, sealed; Cube counts as Draft), the app shows "Alle · Draft ·
+  Sealed" chips once the group has a Sealed; player stats show Elo per format
+  with its match count, while the overall Elo stays unchanged (#263)
 - Game nights with a format: pick Draft or Sealed when fixing the date or
   editing the night, dates show "Sealed-Abend", and "Turnier vorbereiten"
   takes the night's format over (changeable there, also to Cube, with boosters

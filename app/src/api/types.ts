@@ -384,6 +384,15 @@ export interface LeaderboardRow {
 export interface Leaderboard {
   tournaments: number;
   rows: LeaderboardRow[];
+  /** Gruppe hat ein Sealed-Turnier: Filter nach Turnierart zeigen (Phase 7, AP-4). */
+  has_sealed?: boolean;
+}
+
+/** Elo nur aus den Matches einer Turnierart; Cube zählt als Draft (Phase 7, AP-4). */
+export interface EloByFormat {
+  format: TournamentFormat;
+  elo: number;
+  matches: number;
 }
 
 export interface WinRecord {
@@ -399,6 +408,8 @@ export interface PlayerStats {
   elo_matches?: number;
   elo_global?: number | null;
   elo_history?: EloPoint[];
+  /** Nur Turnierarten mit Matches, Draft zuerst. */
+  elo_by_format?: EloByFormat[];
   tournaments: number;
   tournament_wins: number;
   ranking_points: number;
