@@ -30,7 +30,7 @@ Reihenfolge der Releases (festgelegt am 22.11.2026): v1.0 → v1.1 → v1.2 → 
 | 4 · Beta & Betrieb | **v1.0** | 21. bis 27.11.2026 · **abgeschlossen** | Backups, Monitoring, automatisches Deployment, Staging, Versionen, Feedback, Rollout | die Gruppe | G4 · erreicht am 27.11.2026 (v1.0.0 und v1.0.1 am 25.11.2026) |
 | 5 · Gruppen & Altdaten | **v1.1** | ab 28.11.2026 · **gestartet** · ca. 11 Wochen, v1.1.0 Ende Jan, v1.1.1 Mitte Feb 2027 | Gruppen, Altdaten-Import, Elo, Head-to-Head, Awards, Tisch-Modus | + befreundete Gruppen per Einladung | G5 · Altdaten importiert, zweite Gruppe kann starten |
 | 6 · Terminumfrage & Ausgaben | **v1.2** | ab 29.11.2026 · **v1.2.0 Terminumfrage (30.11.2026) und v1.2.1 Ausgaben (03.12.2026) fertig**, Gate G6 offen | Spieleabende planen: Abstimmung, Kalender-Export, Erinnerung; Ausgaben teilen | alle Gruppen (auf Einladung) | G6 · Spieleabend per Terminumfrage geplant |
-| 7 · Sealed | **v1.4** | Mitte Mai bis Mitte Jun 2027 · 3–4 Wochen | Sealed-Turniere: Set, Booster-Anzahl, Deckbau-Timer, keine Draftplätze | alle Gruppen | G7 · Sealed-Turnier gespielt |
+| 7 · Sealed | **v1.4** | ab 09.12.2026 · **Plan steht, vorgezogen** (ursprünglich Mitte Mai bis Mitte Jun 2027) · 3–4 Wochen | Sealed-Turniere: Set, Booster-Anzahl, Deckbau-Timer, keine Draftplätze | alle Gruppen | G7 · Sealed-Turnier gespielt |
 | 8 · Constructed | **v1.5** | Mitte Jun bis Jul 2027 · 6–7 Wochen | Constructed-Turniere mit Format, Schweizer System, optional Top-Cut | alle Gruppen | G8 · Constructed-Turnier mit Schweizer System gespielt |
 | 9 · Sprachen, Statistik & KI | **v2.0** | Aug bis Okt 2027 · 10–12 Wochen | Englisch und Portugiesisch, Themes, Datenexport, erweiterte Statistik, KI-Zusammenfassung, KI-Prognose | alle Gruppen | G9 · App mehrsprachig, KI-Zusammenfassung nach einem Turnier |
 | 10 · Commander | **v2.1** | Nov 2027 bis Jan 2028 · 8–10 Wochen | Commander mit 3–6 Spielern, Commander-Schaden, Scryfall | alle Gruppen | G10 · Commander-Spiel mit 4 Spielern läuft |
@@ -294,7 +294,7 @@ Gestartet am 29.11.2026 (vorgezogen). **Plan mit Arbeitspaketen, Testfällen und
 
 ## Phase 7 – Release v1.4: Sealed
 
-Dauer etwa 3–4 Wochen, Mitte Mai bis Mitte Juni 2027. Sealed ist Limited wie Draft: Set als Pflichtfeld, Farben nach dem Deckbau, aber ohne Draftplätze und Passrichtung.
+Dauer etwa 3–4 Wochen; am 09.12.2026 vorgezogen, Plan in [`docs/phase7/README.md`](phase7/README.md), Datenmodell in [ADR-0025](adr/0025-turnierart.md). Sealed ist Limited wie Draft: Set als Pflichtfeld, Farben nach dem Deckbau, aber ohne Draftplätze und Passrichtung.
 
 - [ ] Turnierart beim Start wählen: Draft oder Sealed (UC-26)
 - [ ] Anzahl Booster pro Spieler einstellbar
@@ -313,6 +313,13 @@ Dauer etwa 3–4 Wochen, Mitte Mai bis Mitte Juni 2027. Sealed ist Limited wie D
 - Gemeinsame Limited-Rangliste für Draft und Sealed mit Filter, gleiche Ranglistenpunkte
 - Farbstatistik getrennt nach Draft und Sealed, mit Gesamtsicht
 - Cube kommt als Draft-Variante dazu (Cube-Name statt Set); keine weiteren Limited-Formate, keine Team-Varianten
+
+**Festgelegt (Befragung vom 09.12.2026, S1 bis S10 im Phasenplan)**
+
+- Eigener Status Deckbau; der Starter startet den Deckbau-Timer, bei 0 Push, Runde 1 von Hand
+- Booster 4 bis 8; Cube kommt mit in v1.4
+- Gesamt-Elo bleibt vorne, Elo je Turnierart in der Statistik; Filter „Alle · Draft · Sealed“ in Rangliste und Statistik
+- Spieleabend mit optionaler Turnierart
 
 **Gate G7:** Ein Sealed-Turnier wurde komplett gespielt.
 
