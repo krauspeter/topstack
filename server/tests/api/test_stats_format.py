@@ -24,6 +24,10 @@ async def mixed(client, session):
     return group, ids, before, stats_before
 
 
+def by_id(row):
+    return row["player_id"]
+
+
 async def test_no_chips_without_sealed(client, session):  # TC-211
     group, *_ = await two_tournaments(client, session)
     body = (await client.get(f"/api/v1/groups/{group.id}/leaderboard")).json()
@@ -39,7 +43,8 @@ async def test_filter_leaderboard(client, session):  # TC-211
         body = (await client.get(url, params=params)).json()
         assert body["has_sealed"] is True
         assert body["tournaments"] == before["tournaments"] == 2
-        assert body["rows"] == before["rows"]
+        # Gleichstand (Peter und Chris auf Rang 1) hat keine feste Reihenfolge
+        assert sorted(body["rows"], key=by_id) == sorted(before["rows"], key=by_id)
 
     # Sealed: nur T2 (Chris 5, Ben 3, Peter 1)
     sealed = (await client.get(url, params={"format": "sealed"})).json()
