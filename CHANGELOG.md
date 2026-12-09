@@ -33,6 +33,13 @@ section into a release; a short German "Was ist neu" for the app lives in
   takes the night's format over (changeable there, also to Cube, with boosters
   for Sealed); the legacy import template gets an optional "turnierart" column
   (empty = Draft, Sealed, Cube) (#264)
+- Sealed and Cube in the app: pick Draft, Cube or Sealed when starting a
+  tournament (boosters 4-8 and 30/45/60 min deck building for Sealed, cube
+  name instead of set), Sealed without seating and table graphic, a gold
+  "Deckbau starten" for the starter, a large countdown for everyone that
+  vibrates at 0, also in the table mode; titles like "DSK-Sealed" and
+  "Cube: Name" on the tournament, start page card, share image and spectator
+  view; the start page tile is now "Turnier starten" (#265)
 
 ## [1.3.3] - 2026-12-09
 

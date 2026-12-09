@@ -107,12 +107,12 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 ### AP-3 · Sealed und Cube: App (ca. 10 h) · Branch `feat/p7-sealed-app`
 
-- [ ] Entwurf als Artifact (1–2 Varianten): Turnierart-Auswahl beim Start, Deckbau-Ansicht mit Countdown; Peter wählt
-- [ ] Turnier starten: Auswahl Draft · Cube · Sealed; bei Sealed Booster-Stufen 4 bis 8 (Standard 6); bei Cube „Cube-Name“ statt „Set“
-- [ ] Sealed-Ablauf: kein Auslosen, keine Tischgrafik, Knopf „Deckbau starten“ (Gold, nur Starter), großer Countdown für alle, danach „Runde 1 starten“
-- [ ] Texte nach Turnierart: Badge „Deckbau läuft“, Titel „DSK-Sealed“ und „Cube: Name“, Startseiten-Karte, Teilen-Bild, Zuschauer und Tisch-Modus
-- [ ] Startseite: Kachel „Draft-Turnier starten“ wird zu „Turnier starten“; „Draftplätze auslosen“ bleibt
-- [ ] Unit-Tests für Texte und Countdown, E2E Sealed von Anmeldung bis Siegerehrung, Screenshots im PR
+- [x] Entwurf als Artifact (1–2 Varianten): Turnierart-Auswahl beim Start, Deckbau-Ansicht mit Countdown; Peter wählt (09.12.2026: Variante A)
+- [x] Turnier starten: Auswahl Draft · Cube · Sealed; bei Sealed Booster-Stufen 4 bis 8 (Standard 6); bei Cube „Cube-Name“ statt „Set“
+- [x] Sealed-Ablauf: kein Auslosen, keine Tischgrafik, Knopf „Deckbau starten“ (Gold, nur Starter), großer Countdown für alle, danach „Runde 1 starten“
+- [x] Texte nach Turnierart: Badge „Deckbau läuft“, Titel „DSK-Sealed“ und „Cube: Name“, Startseiten-Karte, Teilen-Bild, Zuschauer und Tisch-Modus
+- [x] Startseite: Kachel „Draft-Turnier starten“ wird zu „Turnier starten“; „Draftplätze auslosen“ bleibt
+- [x] Unit-Tests für Texte und Countdown, E2E Sealed von Anmeldung bis Siegerehrung, Screenshots im PR (#265)
 
 **Fertig, wenn:** Ein Sealed lässt sich in der App komplett spielen, ohne dass irgendwo „Draft“ falsch steht.
 
@@ -196,6 +196,12 @@ Festlegungen bei der Umsetzung von AP-2 (09.12.2026), Peter kann sie jederzeit �
 - Deckbau-Timer 5 bis 120 Minuten; Booster und Timer gibt es nur beim Sealed (sonst 422).
 - „Deckbau starten“ darf nur der Starter, wie „Draftplätze auslosen“ und „Draft starten“; es braucht mindestens 2 Zusagen und schließt die Anmeldung.
 - Der Push bei Ablauf ist ein eigenes Ereignis `build_over` („Deckbau-Zeit beim Sealed ist um“), im Profil abschaltbar. Wird Runde 1 vorher gestartet, kommt kein Push.
+
+Festlegungen bei der Umsetzung von AP-3 (09.12.2026); Entwurf und Deckbau-Zeit hat Peter gewählt, den Rest kann er jederzeit ändern:
+
+- Entwurf A: Turnierart als Segment-Leiste wie am Spieleabend, Countdown des Deckbaus im goldenen Ring.
+- Die Deckbau-Zeit ist beim Start wählbar: 30, 45 oder 60 Minuten (Standard 45), auch bei „Turnier vorbereiten“.
+- Titel: „DSK-Sealed“ und „Cube: Name“; der Draft bleibt beim Set-Namen. „Bester der letzten 3 Drafts“ heißt in der App jetzt „Bester der letzten 3 Turniere“, weil Sealed mitzählt; der Gäste-Link zeigt „Turnier DSK“ statt „Draft DSK“.
 
 Festlegungen bei der Umsetzung von AP-5 (09.12.2026), Peter kann sie jederzeit ändern:
 

@@ -1094,3 +1094,17 @@ a.btn.primary { color: var(--gold-ink); }
 .home.signed > .home-foot { margin-top: 0; text-align: center; }
 .foot-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; margin: 0; }
 .foot-link { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* ---------- Deckbau beim Sealed (Phase 7, AP-3, Entwurf A) ---------- */
+.build-clock { position: relative; width: min(64vw, 250px); aspect-ratio: 1; align-self: center; justify-self: center; margin-inline: auto; }
+.build-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.build-clock circle { fill: none; stroke-width: 5; }
+.build-clock .track { stroke: var(--surface-2); }
+.build-clock .left { stroke: var(--gold); stroke-linecap: round; transition: stroke-dasharray 0.9s linear; }
+.build-clock-text { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; }
+.build-clock-text strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(3.5rem, 20vw, 5.25rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.build-clock-text span { color: var(--muted); font-size: 0.9rem; }
+.build-clock.big { width: min(42vh, 46vw); }
+.build-clock.big .build-clock-text strong { font-size: min(14vh, 15vw); }
+@media (prefers-reduced-motion: reduce) { .build-clock .left { transition: none; } }
+.sealed-line { text-align: center; }

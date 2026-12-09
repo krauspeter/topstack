@@ -17,7 +17,7 @@ export const MEMBER_STEPS: TourStep[] = [
   { at: null, title: 'Willkommen bei TopStack', text: 'In einer Minute zeige ich dir, wo was ist. Du kannst jederzeit überspringen.' },
   { at: 'match', title: 'Freies Match', text: 'Der Life-Tracker für jedes Spiel: Lebenspunkte, Würfeln, wer anfängt. Läuft auch ohne Netz.' },
   { at: 'termine', title: 'Termine', text: 'Spieleabende planen: Umfrage starten, im Raster abstimmen, in WhatsApp teilen. Am Abend teilt ihr hier auch die Ausgaben.' },
-  { at: 'turnier', title: 'Turnier', text: 'Draft starten, Plätze auslosen, Ergebnisse eintragen. Freunde schauen per Link oder am Fernseher zu.' },
+  { at: 'turnier', title: 'Turnier', text: 'Draft, Cube oder Sealed starten, Ergebnisse eintragen. Freunde schauen per Link oder am Fernseher zu.' },
   { at: 'rangliste', title: 'Rangliste', text: 'Punkte der Saison, Elo und deine Bilanz gegen jeden Gegner.' },
   { at: 'profil', title: 'Profil', text: 'Profilbild, Push einschalten, Spieleabende im Kalender, PayPal.me. Hier startest du die Tour auch erneut.' },
   { at: null, title: 'Fertig', text: 'Viel Spaß! Fragen oder Ideen schickst du über „Feedback geben“ auf der Startseite.' },

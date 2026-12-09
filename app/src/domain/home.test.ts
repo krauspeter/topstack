@@ -82,3 +82,12 @@ describe('lastNightLine', () => {
     expect(lastNightLine({ set_code: 'MKM', held_on: '2026-03-05', standings: [] })).toBe('Letzter: MKM-Draft am 05.03.');
   });
 });
+
+describe('lastNightLine nach Turnierart (Phase 7, AP-3)', () => {
+  it('Sealed und Cube statt „Draft“', () => {
+    expect(lastNightLine({ set_code: 'DSK', held_on: '2026-12-27', standings: [], format: 'sealed' })).toBe('Letzter: DSK-Sealed am 27.12.');
+    expect(lastNightLine({ set_code: 'Peters Cube', held_on: '2026-12-27', standings: [], format: 'draft', variant: 'cube' })).toBe(
+      'Letzter: Cube-Draft Peters Cube am 27.12.',
+    );
+  });
+});

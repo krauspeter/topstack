@@ -95,7 +95,7 @@ export function useHold(onTap: () => void, onHold: () => void, delayMs = 450, re
 }
 
 /** Kurze Vibration als Rückmeldung (Android; iOS-Safari unterstützt das nicht). */
-export function buzz(ms = 8): void {
+export function buzz(ms: number | number[] = 8): void {
   try {
     navigator.vibrate?.(ms);
   } catch {

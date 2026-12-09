@@ -10,6 +10,7 @@
  * dann gold, wenn er etwas auslöst: Match starten, Match vorziehen, nächste Runde starten.
  */
 import type { MatchInfo, NextOpponent, Tournament } from '../api/types';
+import { tournamentTitle } from './format';
 
 /** Eine laufende Partie anderer Spieler, z. B. „Ben 12 : 7 Chris“. */
 export interface LiveLine {
@@ -81,7 +82,7 @@ export function homeCard(t: Tournament): HomeCard | null {
   const round = t.rounds.find((r) => r.number === t.current_round) ?? null;
   const base = {
     id: t.id,
-    setCode: t.set_code,
+    setCode: tournamentTitle(t),
     roundLabel:
       t.current_round && t.status !== 'finished' ? `RUNDE ${t.current_round} VON ${t.rounds.length}` : '',
     place: played ? row.rank : null,

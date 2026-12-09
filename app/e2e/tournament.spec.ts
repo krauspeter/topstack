@@ -89,7 +89,7 @@ test('Turnier starten', async ({ page }) => {
   await page.getByRole('button', { name: 'Turnier', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Turniere' })).toBeVisible();
   await page.getByLabel(/Name des Drafts/).fill('Mirrodin Besieged');
-  await page.getByRole('button', { name: 'Draft-Turnier starten' }).click();
+  await page.getByRole('button', { name: 'Turnier starten', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Mirrodin Besieged' })).toBeVisible();
   await expect(page.getByText('Anmeldung offen')).toBeVisible();
   expect(started).toEqual({ set_code: 'Mirrodin Besieged' });
@@ -250,7 +250,7 @@ test('Gast meldet sich per QR-Code an', async ({ page }) => {
     return json(route, 200, { group_name: 'Draft-Runde', set_code: 'DSK', open: true });
   });
   await page.goto('/gast/gasttoken');
-  await expect(page.getByRole('heading', { name: 'Draft DSK · Draft-Runde' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Turnier DSK · Draft-Runde' })).toBeVisible();
   await page.getByLabel('Dein Name').fill('Gina');
   await page.getByRole('button', { name: 'Als Gast mitspielen' }).click();
   await expect(page.getByRole('status')).toContainText('Du bist dabei, Gina!');

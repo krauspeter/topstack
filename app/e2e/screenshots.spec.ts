@@ -731,3 +731,64 @@ test('Startseite', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Deine Saison 2027/ })).toBeVisible();
   await shoot(page, 'startseite');
 });
+
+/** Sealed (Phase 7, AP-3): Anna startet ein Sealed, alle sehen den Countdown des Deckbaus. */
+function sealedTournament(status: string, extra: Record<string, unknown> = {}) {
+  const players: [string, string, string | null][] = [
+    [ME, 'Anna', 'UR'],
+    ['p-ben', 'Ben', 'G'],
+    ['p-chris', 'Chris', null],
+    ['p-dana', 'Dana', null],
+  ];
+  return {
+    id: TID,
+    group_id: GROUP,
+    group_name: 'Draft-Runde',
+    set_code: 'DSK',
+    format: 'sealed',
+    variant: null,
+    settings: { boosters: 6, build_minutes: 45, build_started_at: null },
+    status,
+    held_on: '2026-12-28',
+    location: null,
+    started_by: ME,
+    seating: null,
+    entries: players.map(([id, n, colors]) => ({ player_id: id, display_name: n, kind: 'member', status: 'accepted', seat_no: null, colors, is_me: id === ME })),
+    my_player_id: ME,
+    actions: ['cancel'],
+    rounds: [],
+    current_round: null,
+    open_in_current: 0,
+    rounds_left: 0,
+    standings: [],
+    suggestion: null,
+    cancel_vote: null,
+    ...extra,
+  };
+}
+
+test('Sealed: Turnier starten', async ({ page }) => {
+  await signedIn(page);
+  await page.route(`**/api/v1/groups/${GROUP}/tournaments`, (route) => json(route, []));
+  await page.route(`**/api/v1/groups/${GROUP}`, (route) => json(route, { id: GROUP, name: 'Draft-Runde', rules: {} }));
+  await page.goto('/turnier');
+  await page.getByRole('group', { name: 'Turnierart' }).getByRole('button', { name: 'Sealed' }).click();
+  await page.getByLabel('Set, z. B. DSK oder Foundations').fill('DSK');
+  await shoot(page, 'sealed-start');
+});
+
+test('Sealed: Deckbau', async ({ page }) => {
+  await signedIn(page);
+  const start = new Date('2026-12-28T19:00:00Z');
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 6 * 60_000 + 48_000));
+  const state = sealedTournament('building', {
+    settings: { boosters: 6, build_minutes: 45, build_started_at: start.toISOString() },
+    actions: ['report_colors', 'start_round', 'cancel'],
+  });
+  await page.route(`**/api/v1/tournaments/${TID}`, (route) => json(route, state));
+  await page.route(`**/api/v1/tournaments/${TID}/spectator-link`, (route) => json(route, null));
+  await page.goto(`/turnier/${TID}`);
+  await expect(page.getByTestId('build-clock')).toContainText('38:12');
+  await shoot(page, 'sealed-deckbau');
+});

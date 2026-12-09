@@ -315,7 +315,7 @@ test('Entwurf 3: Gruß, Saison-Karte, kein Abend geplant, Aktionen unten (TC-203
   await night.getByRole('button', { name: 'Umfrage' }).click();
   await expect(page).toHaveURL(/\/termine\/neu\?gruppe=g-1$/);
   await page.goBack();
-  await page.getByRole('button', { name: 'Draft-Turnier starten' }).click();
+  await page.getByRole('button', { name: 'Turnier starten', exact: true }).click();
   await expect(page).toHaveURL(/\/turnier$/);
   await page.goBack();
   await page.getByRole('button', { name: /^Deine Saison 2027/ }).click();
@@ -335,7 +335,7 @@ test('Entwurf 3: Zuschauer ohne Umfrage und ohne Turnier-Start, ohne Turnier kei
   await expect(night).toContainText('Kein Spieleabend geplant');
   await expect(night.getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Deine Saison/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Draft-Turnier starten' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Turnier starten', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Draftplätze auslosen' })).toBeVisible();
 });
 });
