@@ -7,6 +7,12 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.4.0': [
+    'Neu: Sealed-Turniere. Beim Turnierstart wählst du Draft, Cube oder Sealed; bei Sealed legst du die Booster fest und startest den Deckbau mit Countdown.',
+    'Cube-Drafts laufen wie ein Draft, nur mit dem Namen des Cubes statt des Sets.',
+    'Rangliste und Statistik lassen sich nach Draft und Sealed filtern, sobald eure Gruppe ein Sealed gespielt hat.',
+    'Spieleabende können schon als Sealed-Abend geplant werden; „Turnier vorbereiten“ übernimmt das.',
+  ],
   '1.3.3': [
     'Siegerehrung: Lange Namen und Buchstaben wie g oder y stoßen nicht mehr an „gewinnt das Turnier“.',
     'Startseite und Termine: Lange Namen und die Kreise mit den Initialen sind wieder gut lesbar.',
