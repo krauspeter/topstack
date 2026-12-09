@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { GameNight, Tournament } from '../../api/types';
-import { BOOSTERS_DEFAULT, choiceOf, type FormatChoice, formatBody, nameLabel } from '../../domain/format';
+import { BOOSTERS_DEFAULT, BUILD_MINUTES_DEFAULT, choiceOf, type FormatChoice, formatBody, nameLabel } from '../../domain/format';
 import { draftName, takeover } from '../../domain/poll';
-import { BoosterPick, FormatPick } from '../tournament/FormatPick';
+import { BoosterPick, BuildPick, FormatPick } from '../tournament/FormatPick';
 import { type RuleDraft, TournamentRulesForm } from '../tournament/TournamentRulesForm';
 
 /**
@@ -15,6 +15,7 @@ export function PrepareTournament({ night, onDone, onCancel }: { night: GameNigh
   const [name, setName] = useState(() => draftName(night.set_code));
   const [format, setFormat] = useState<FormatChoice>(() => choiceOf(night.format));
   const [boosters, setBoosters] = useState(BOOSTERS_DEFAULT);
+  const [buildMinutes, setBuildMinutes] = useState(BUILD_MINUTES_DEFAULT);
   const [rules, setRules] = useState<Partial<RuleDraft>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export function PrepareTournament({ night, onDone, onCancel }: { night: GameNigh
     setBusy(true);
     setError(null);
     try {
-      const body = { set_code: name.trim(), ...formatBody(format, boosters), ...(Object.keys(rules).length > 0 ? { rules } : {}) };
+      const body = { set_code: name.trim(), ...formatBody(format, boosters, buildMinutes), ...(Object.keys(rules).length > 0 ? { rules } : {}) };
       const t = await api<Tournament>(`/game-nights/${night.id}/tournament`, { method: 'POST', body });
       onDone(t.id);
     } catch (err) {
@@ -42,7 +43,12 @@ export function PrepareTournament({ night, onDone, onCancel }: { night: GameNigh
         <span>{nameLabel(format)}</span>
         <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={20} autoComplete="off" />
       </label>
-      {format === 'sealed' && <BoosterPick value={boosters} onChange={setBoosters} />}
+      {format === 'sealed' && (
+        <>
+          <BoosterPick value={boosters} onChange={setBoosters} />
+          <BuildPick value={buildMinutes} onChange={setBuildMinutes} />
+        </>
+      )}
       <p className="small">
         <strong>Dabei:</strong> {who.accepted.length > 0 ? who.accepted.join(', ') : 'bisher niemand'}
       </p>

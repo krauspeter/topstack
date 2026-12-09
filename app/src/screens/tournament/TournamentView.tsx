@@ -7,6 +7,8 @@ import type { GameEvent } from '../../domain/lifeEvents';
 import type { MatchConfig } from '../../domain/match';
 import { COLORLESS, type ColorChoice, MANA, choiceName, describeColors, toggleColor } from '../../domain/colors';
 import { BOOSTERS_PER_PLAYER, drawSeats, neighbour } from '../../domain/seating';
+import { sealedLine, tournamentTitle } from '../../domain/format';
+import { BuildCountdown } from './BuildCountdown';
 import { buzz } from '../../hooks';
 import { choiceSurface } from '../../theme';
 import { DraftTable } from '../DraftTable';
@@ -92,7 +94,7 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
   // Wer im laufenden Turnier mitspielt, hat den Bildschirm den ganzen Abend an (AP-13, N-06)
   const playing =
     t !== null &&
-    ['seated', 'drafting', 'running', 'paused'].includes(t.status) &&
+    ['seated', 'drafting', 'building', 'running', 'paused'].includes(t.status) &&
     t.entries.some((e) => e.is_me && e.status === 'accepted');
   const wakeRefused = useWakeLock(playing);
 
@@ -148,7 +150,11 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
   const mine = t.entries.find((e) => e.is_me);
   const accepted = t.entries.filter((e) => e.status === 'accepted');
   const seated = [...accepted].filter((e) => e.seat_no !== null).sort((a, b) => (a.seat_no ?? 0) - (b.seat_no ?? 0));
-  const missingColors = seated.filter((e) => e.colors === null).length;
+  // Sealed: keine Plätze, alle Zusagen melden Farben (Phase 7, AP-3)
+  const sealed = t.format === 'sealed';
+  const players = sealed ? accepted : seated;
+  const missingColors = players.filter((e) => e.colors === null).length;
+  const starterName = t.entries.find((e) => e.player_id === t.started_by)?.display_name;
 
   const makeGuestLink = () =>
     run(async () => setGuestLink(await api<GuestLink>(`/tournaments/${id}/guest-link`, { method: 'POST' })));
@@ -180,7 +186,7 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
           ‹ Zurück
         </button>
         <div className="title">
-          <h2>{t.set_code}</h2>
+          <h2>{tournamentTitle(t)}</h2>
           <span className={['running', 'drafting', 'building'].includes(t.status) ? 'badge live' : 'badge'}>{STATUS_TEXT[t.status]}</span>
           {t.imported && <span className="badge">importiert</span>}
         </div>
@@ -190,6 +196,12 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
         <button className="btn ghost night-link" onClick={() => onNight(t.game_night_id!)}>
           Spieleabend ansehen
         </button>
+      )}
+
+      {sealed && ['setup', 'building'].includes(t.status) && (
+        <p className="muted small sealed-line" data-testid="sealed-line">
+          {sealedLine(t.settings)}
+        </p>
       )}
 
       {t.rules && t.rules.custom.length > 0 && (
@@ -261,7 +273,7 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
                 <h2>Gäste scannen diesen Code</h2>
                 <QrCode text={guestLink.url} label="QR-Code für Gäste" />
                 <p className="muted small break">{guestLink.url}</p>
-                <p className="muted small">Gültig 12 Stunden, bis zur Auslosung.</p>
+                <p className="muted small">Gültig 12 Stunden, bis {sealed ? 'zum Deckbau' : 'zur Auslosung'}.</p>
                 <button className="btn" onClick={() => setGuestLink(null)}>
                   QR-Code ausblenden
                 </button>
@@ -277,6 +289,29 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
               Plätze auslosen
             </button>
           )}
+
+          {/* Sealed: kein Auslosen, der Starter startet den Deckbau (S2) */}
+          {sealed && (
+            <p className="muted small sealed-line">
+              Kein Auslosen beim Sealed. Mit dem Deckbau schließt die Anmeldung, und der Countdown läuft auf allen Handys.
+            </p>
+          )}
+          {can('start_build') ? (
+            <button className="btn primary big" onClick={() => act('/build')} disabled={accepted.length < 2}>
+              Deckbau starten
+            </button>
+          ) : (
+            sealed &&
+            mine?.status === 'accepted' &&
+            starterName && <p className="muted small sealed-line">Gleich startet {starterName} den Deckbau.</p>
+          )}
+        </section>
+      )}
+
+      {t.status === 'building' && (
+        <section className="stack">
+          <BuildCountdown settings={t.settings} />
+          <p className="muted small sealed-line">Bei 0 vibriert das Handy, und alle bekommen eine Nachricht.</p>
         </section>
       )}
 
@@ -322,27 +357,27 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
         </p>
       )}
 
-      {['seated', 'drafting', 'running', 'paused', 'finished'].includes(t.status) && (
+      {['seated', 'drafting', 'building', 'running', 'paused', 'finished'].includes(t.status) && (
         <a className="btn ghost big" href={`/turnier/${t.id}/tisch`} onClick={(e) => (e.preventDefault(), onTable())}>
           Tisch-Modus (Großbild)
         </a>
       )}
-      {isMember && ['seated', 'drafting', 'running', 'paused'].includes(t.status) && <SpectatorShare tournamentId={t.id} />}
+      {isMember && ['seated', 'drafting', 'building', 'running', 'paused'].includes(t.status) && <SpectatorShare tournamentId={t.id} />}
 
       {t.status === 'seated' && (
         <p className="muted small">Die Farben trägt jeder nach dem Draft beim Deckbau ein.</p>
       )}
 
-      {(t.status === 'drafting' || t.status === 'running') && (
+      {(t.status === 'drafting' || t.status === 'building' || t.status === 'running') && (
         <section className="stack">
           <h3>{t.status === 'running' ? 'Farben' : 'Farben nach dem Deckbau'}</h3>
           <p className="muted small" data-testid="colors-missing">
             {missingColors === 0
               ? 'Alle Farben gemeldet.'
-              : `Noch ${missingColors} von ${seated.length} offen. Fehlen beim Start von Runde 1 noch Farben, fragt die App nach; nachtragen geht auch später.`}
+              : `Noch ${missingColors} von ${players.length} offen. Fehlen beim Start von Runde 1 noch Farben, fragt die App nach; nachtragen geht auch später.`}
           </p>
           <ul className="color-list" aria-label="Farben">
-            {seated.map((e) => (
+            {players.map((e) => (
               <li key={e.player_id}>
                 <div className="color-head">
                   <strong className="entry-name">{e.display_name}</strong>
@@ -376,6 +411,12 @@ export function TournamentView({ id, me, onBack, onDeleted, onPlay, onTable, onN
             ))}
           </ul>
         </section>
+      )}
+
+      {t.status === 'building' && can('start_round') && (
+        <button className="btn primary big" onClick={() => void startRound()}>
+          Runde 1 starten
+        </button>
       )}
 
       {error && (

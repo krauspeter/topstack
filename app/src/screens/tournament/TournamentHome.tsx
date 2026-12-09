@@ -1,7 +1,16 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { api, errorText } from '../../api/client';
 import type { Me, Tournament, TournamentSummary } from '../../api/types';
+import {
+  BOOSTERS_DEFAULT,
+  BUILD_MINUTES_DEFAULT,
+  type FormatChoice,
+  formatBody,
+  nameLabel,
+  tournamentTitle,
+} from '../../domain/format';
 import { useActiveGroup } from '../../store/activeGroup';
+import { BoosterPick, BuildPick, FormatPick } from './FormatPick';
 import { GroupSwitcher } from '../GroupSwitcher';
 import { type RuleDraft, TournamentRulesForm } from './TournamentRulesForm';
 
@@ -29,6 +38,9 @@ export function TournamentHome({ me, onOpen, onBack }: Props) {
   const [group, selectGroup] = useActiveGroup(me.groups);
   const [list, setList] = useState<TournamentSummary[] | null>(null);
   const [setCode, setSetCode] = useState('');
+  const [format, setFormat] = useState<FormatChoice>('draft');
+  const [boosters, setBoosters] = useState(BOOSTERS_DEFAULT);
+  const [buildMinutes, setBuildMinutes] = useState(BUILD_MINUTES_DEFAULT);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rules, setRules] = useState<Partial<RuleDraft>>({});
@@ -71,7 +83,9 @@ export function TournamentHome({ me, onOpen, onBack }: Props) {
     setBusy(true);
     setError(null);
     try {
-      const body = Object.keys(rules).length > 0 ? { set_code: setCode.trim(), rules } : { set_code: setCode.trim() };
+      // Draft ohne Angaben wie bisher, damit auch ältere Server den Start verstehen
+      const kind = format === 'draft' ? {} : formatBody(format, boosters, buildMinutes);
+      const body = { set_code: setCode.trim(), ...kind, ...(Object.keys(rules).length > 0 ? { rules } : {}) };
       const t = await api<Tournament>(`/groups/${group.id}/tournaments`, { method: 'POST', body });
       onOpen(t.id);
     } catch (err) {
@@ -100,7 +114,7 @@ export function TournamentHome({ me, onOpen, onBack }: Props) {
 
       {open ? (
         <section className="card">
-          <h2>Offenes Turnier: {open.set_code}</h2>
+          <h2>Offenes Turnier: {tournamentTitle(open)}</h2>
           <p className="muted">
             {STATUS[open.status]} · {open.players} Spieler
           </p>
@@ -112,8 +126,9 @@ export function TournamentHome({ me, onOpen, onBack }: Props) {
         list !== null &&
         canStart && (
           <form className="stack" onSubmit={start}>
+            <FormatPick value={format} onChange={setFormat} choices={['draft', 'cube', 'sealed']} hint />
             <label className="field">
-              <span>Name des Drafts, z. B. Mirrodin oder DSK</span>
+              <span>{nameLabel(format)}</span>
               <input
                 value={setCode}
                 onChange={(e) => setSetCode(e.target.value)}
@@ -125,9 +140,15 @@ export function TournamentHome({ me, onOpen, onBack }: Props) {
               />
               <small className="muted">{setCode.trim().length}/20 Zeichen</small>
             </label>
+            {format === 'sealed' && (
+              <>
+                <BoosterPick value={boosters} onChange={setBoosters} />
+                <BuildPick value={buildMinutes} onChange={setBuildMinutes} />
+              </>
+            )}
             <TournamentRulesForm key={group.id} groupId={group.id} onChange={setRules} />
             <button type="submit" className="btn primary big" disabled={busy || setCode.trim().length < 2}>
-              Draft-Turnier starten
+              Turnier starten
             </button>
           </form>
         )
@@ -148,7 +169,7 @@ export function TournamentHome({ me, onOpen, onBack }: Props) {
               .map((t) => (
                 <li key={t.id}>
                   <button className="btn ghost row-btn" onClick={() => onOpen(t.id)}>
-                    <strong>{t.set_code}</strong>
+                    <strong>{tournamentTitle(t)}</strong>
                     <span className="muted small">
                       {new Date(t.held_on).toLocaleDateString('de-DE')} · {t.players} Spieler · {STATUS[t.status]}
                       {t.imported && ' · importiert'}

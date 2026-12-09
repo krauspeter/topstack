@@ -93,7 +93,7 @@ export function Home({
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 14h4v4h-4zM7 21h10" />
                 </svg>
-                <span>Draft-Turnier starten</span>
+                <span>Turnier starten</span>
               </button>
             )}
           </div>

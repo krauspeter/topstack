@@ -1,4 +1,5 @@
 import type { LeaderboardRow, SeasonInfo, Tournament, TournamentSummary } from '../api/types';
+import { tournamentKind } from './format';
 
 /** Gruß nach Tageszeit (Startseite, Entwurf 3). */
 export function greeting(now: Date): string {
@@ -40,10 +41,10 @@ export function lastFinished(list: readonly TournamentSummary[]): TournamentSumm
   return [...list].filter((t) => t.status === 'finished').sort((a, b) => time(b) - time(a))[0] ?? null;
 }
 
-/** „Letzter: DSK-Draft am 27.11., Dana gewinnt“; ohne bekannten Sieger ohne den Nachsatz. */
-export function lastNightLine(t: Pick<Tournament, 'set_code' | 'held_on' | 'standings'>): string {
+/** „Letzter: DSK-Draft am 27.11., Dana gewinnt“ (Sealed: „DSK-Sealed“); ohne bekannten Sieger ohne den Nachsatz. */
+export function lastNightLine(t: Pick<Tournament, 'set_code' | 'held_on' | 'standings' | 'format' | 'variant'>): string {
   const [, m, d] = t.held_on.slice(0, 10).split('-');
   const winner = t.standings.find((s) => s.final_place === 1)?.display_name;
-  const base = `Letzter: ${t.set_code}-Draft am ${d}.${m}.`;
+  const base = `Letzter: ${tournamentKind(t)} am ${d}.${m}.`;
   return winner ? `${base}, ${winner} gewinnt` : base;
 }

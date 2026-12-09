@@ -426,7 +426,7 @@ test('Sealed-Abend: festlegen, in den Terminen sehen, Sealed vorbereiten (TC-213
   await form.getByLabel(/^Set, z\. B\./).fill('DSK');
   await form.getByRole('button', { name: 'Sealed anlegen' }).click();
   await expect(page).toHaveURL(/\/turnier\/t-1$/);
-  expect(sent).toEqual([{ set_code: 'DSK', format: 'sealed', boosters: 7 }]);
+  expect(sent).toEqual([{ set_code: 'DSK', format: 'sealed', boosters: 7, build_minutes: 45 }]);
 });
 
 for (const width of [390, 1280]) {

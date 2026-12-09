@@ -68,7 +68,7 @@ test('Umschalter: Turniere und Rangliste folgen der gewählten Gruppe', async ({
   await page.goto('/turnier');
   const switcher = page.getByLabel('Gruppe wählen');
   await expect(switcher).toHaveValue(A.id);
-  await expect(page.getByRole('button', { name: 'Draft-Turnier starten' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Turnier starten', exact: true })).toBeVisible();
 
   await switcher.selectOption(B.id);
   await expect.poll(() => asked.at(-1)).toBe(`/api/v1/groups/${B.id}/tournaments`);
@@ -83,7 +83,7 @@ test('Archivierte Gruppe: nur lesen, kein Turnier-Start', async ({ page }) => {
   await page.route('**/api/v1/groups/*/tournaments', (route) => json(route, []));
   await page.goto('/turnier');
   await expect(page.getByText('Diese Gruppe ist archiviert und nur noch lesbar.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Draft-Turnier starten' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Turnier starten', exact: true })).toHaveCount(0);
 });
 
 test('Gruppe anlegen, Regeln vormerken und Rollen vergeben', async ({ page }) => {
@@ -243,7 +243,7 @@ test('Turnier mit eigenen Regeln starten (AP-3)', async ({ page }) => {
   await page.getByText('Regeln für dieses Turnier anpassen').click();
   await page.getByLabel('Matchformat').selectOption('1');
   await page.getByLabel('Startleben').fill('30');
-  await page.getByRole('button', { name: 'Draft-Turnier starten' }).click();
+  await page.getByRole('button', { name: 'Turnier starten', exact: true }).click();
   await expect.poll(() => body).toEqual({ set_code: 'DSK', rules: { games_to_win: 1, starting_life: 30 } });
 });
 

@@ -3,6 +3,7 @@ import type { Standing, Tournament } from '../../api/types';
 import sprite from '../../avatars/sprite.svg?raw';
 import { AWARD_NAMES, coinColor } from '../../domain/awards';
 import { avatarView, initials } from '../../domain/avatars';
+import { tournamentTitle } from '../../domain/format';
 import { MANA_HEX, SHARE_HEIGHT, SHARE_WIDTH, fileName, pickAwards, presetSvg, subtitle } from '../../domain/shareImage';
 import { AWARD_PATHS } from './Awards';
 
@@ -144,7 +145,7 @@ export async function renderShareImage(t: Tournament): Promise<Blob> {
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
   ctx.font = `800 170px ${DISPLAY}`;
-  ctx.fillText(fitText(ctx, t.set_code.toUpperCase(), W - 2 * M), M, 300);
+  ctx.fillText(fitText(ctx, tournamentTitle(t).toUpperCase(), W - 2 * M), M, 300);
   ctx.fillStyle = MUTED;
   ctx.font = `400 38px ${TEXT}`;
   ctx.fillText(subtitle(t), M, 362);
@@ -252,7 +253,7 @@ export function ShareImageButton({ t }: { t: Tournament }) {
       const file = new File([blob], fileName(t), { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: `TopStack: ${t.set_code}` });
+          await navigator.share({ files: [file], title: `TopStack: ${tournamentTitle(t)}` });
         } catch {
           // abgebrochen
         }

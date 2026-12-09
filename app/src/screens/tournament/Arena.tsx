@@ -4,7 +4,9 @@ import { Avatar } from '../../Avatar';
 import { LOW_TIME_MS, clockText, duelText, remaining, tickerText } from '../../domain/arena';
 import { coinColor } from '../../domain/awards';
 import { type CurvePoint, stepPath } from '../../domain/lifeCurve';
+import { tournamentTitle } from '../../domain/format';
 import { useNow } from '../../hooks';
+import { BuildCountdown } from './BuildCountdown';
 import { lineColor } from '../LifeCurve';
 import { QrCode } from '../QrCode';
 import { AwardCoin } from './Awards';
@@ -58,7 +60,7 @@ export function Arena({
   return (
     <main className="spectate" data-testid="spectate">
       <header className="spectate-head">
-        <h1 className="spectate-title">{t.set_code.toUpperCase()}</h1>
+        <h1 className="spectate-title">{tournamentTitle(t).toUpperCase()}</h1>
         <p className="spectate-meta">
           {t.group_name}
           {t.current_round !== null && !finished && ` · Runde ${t.current_round} von ${totalRounds}`}
@@ -104,6 +106,8 @@ export function Arena({
             {round === null &&
               (t.status === 'cancelled' ? (
                 <p className="muted">Das Turnier wurde abgebrochen.</p>
+              ) : t.status === 'building' ? (
+                <BuildCountdown settings={t.settings} big />
               ) : t.seating && seated.length > 0 ? (
                 <div className="arena-seating">
                   <SeatingView tournament={t} seated={seated} />

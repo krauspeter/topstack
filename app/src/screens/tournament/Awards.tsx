@@ -138,7 +138,7 @@ const SHELF = ['phoenix', 'unbeaten', 'player_of_the_night', 'blitz', 'tremble',
 
 /**
  * Award-Regal (AP-9): alle Awards mit Anzahl, noch nicht erreichte blass; darüber der
- * Langzeit-Titel „Bester der letzten 3 Drafts“, wenn der Spieler ihn hält.
+ * Langzeit-Titel „Bester der letzten 3 Turniere“, wenn der Spieler ihn hält.
  */
 export function AwardShelf({
   counts,
@@ -156,7 +156,7 @@ export function AwardShelf({
         <div className="best3" data-testid="best-of-3">
           <AwardCoin kind="best_of_last_3" size={44} />
           <div>
-            <b>Bester der letzten 3 Drafts</b>
+            <b>Bester der letzten 3 Turniere</b>
             <p className="muted small">
               Plätze {best.places.join(', ')} · Schnitt {best.average.toLocaleString('de-DE', { maximumFractionDigits: 2 })}
             </p>

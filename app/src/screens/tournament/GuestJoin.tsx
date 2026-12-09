@@ -77,7 +77,7 @@ export function GuestJoin({ token, onDone }: { token: string; onDone(): void }) 
     <main className="page center">
       <section className="card">
         <h2>
-          Draft {info.set_code} · {info.group_name}
+          Turnier {info.set_code} · {info.group_name}
         </h2>
         {info.open ? (
           <form className="stack" onSubmit={submit}>

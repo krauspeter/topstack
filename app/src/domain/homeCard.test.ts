@@ -197,6 +197,8 @@ describe('Turnier-Karte auf der Startseite', () => {
     // Deckbau beim Sealed (Phase 7, ADR-0025)
     const building = homeCard(tournament({ status: 'building', format: 'sealed', current_round: null }))!;
     expect(building.state).toEqual({ kind: 'prep', label: 'Deckbau läuft' });
+    expect(building.setCode).toBe('DSK-Sealed');
+    expect(homeCard(tournament({ set_code: 'Peters Cube', format: 'draft', variant: 'cube' }))!.setCode).toBe('Cube: Peters Cube');
     const invited = tournament({ status: 'setup' });
     invited.entries[0] = { ...invited.entries[0], status: 'invited' };
     expect(homeCard(invited)!.state).toEqual({ kind: 'invited' });
