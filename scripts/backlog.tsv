@@ -28,3 +28,11 @@ v3.0	v3.0,hardware	Firmware: Entprellung, MQTT, Puffer, OTA	Topics siehe docs/sc
 v3.0	v3.0,hardware	Platine (KiCad) und Gehäuse (3D-Druck)	Gate G11.
 v3.1	v3.1	Design & Marke: Redesign, Logo, App-Icon, Store-Material	Roadmap Phase 12.
 v4.0	v4.0	Öffentlicher Start und App-Stores	F-24, F-25, N-05, UC-24, UC-25. Roadmap Phase 13.
+v1.4	v1.4,docs	P7 AP-0 Plan und Backlog	Siehe docs/phase7/README.md, AP-0. Fragen S1 bis S10 (09.12.2026), Plan, ADR-0025, Backlog auf GitHub.
+v1.4	v1.4,server	P7 AP-1 Datenmodell und Zustände	Siehe docs/phase7/README.md, AP-1. Migration 0018, Turnierart, Status Deckbau, Cube als Draft-Variante (ADR-0025). Testfälle TC-204, TC-205.
+v1.4	v1.4,server	P7 AP-2 Sealed auf dem Server	Siehe docs/phase7/README.md, AP-2. Sealed anlegen, Deckbau starten, Timer-Push, Cube. Testfälle TC-206 bis TC-209.
+v1.4	v1.4,app	P7 AP-3 Sealed und Cube in der App	Siehe docs/phase7/README.md, AP-3. Turnierart-Auswahl, Deckbau-Countdown, Texte nach Turnierart. Testfall TC-210.
+v1.4	v1.4,server,app	P7 AP-4 Filter, Elo und Farben nach Turnierart	Siehe docs/phase7/README.md, AP-4. Testfälle TC-211, TC-212.
+v1.4	v1.4,server,app	P7 AP-5 Spieleabend und Altdaten mit Turnierart	Siehe docs/phase7/README.md, AP-5. Testfälle TC-213, TC-214.
+v1.4	v1.4,devops	P7 AP-6 Release v1.4.0-rc.1 und Test-Sealed auf Beta	Siehe docs/phase7/README.md, AP-6. Release-Kandidat auf Beta, Test-Sealed mit der Testgruppe.
+v1.4	v1.4,devops	P7 AP-7 Release v1.4.0 und Gate G7	Siehe docs/phase7/README.md, AP-7. Korrekturen aus dem Beta-Test, Release v1.4.0, Gate G7: ein echtes Sealed-Turnier komplett gespielt.
