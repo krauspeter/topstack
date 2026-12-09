@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '../../api/client';
-import type { Leaderboard as Board, LeaderboardRow, Me, PlayerStats, SeasonInfo, WinRecord } from '../../api/types';
+import type { Leaderboard as Board, LeaderboardRow, Me, PlayerStats, SeasonInfo, TournamentFormat, WinRecord } from '../../api/types';
 import { describeColors } from '../../domain/colors';
 import { useActiveGroup } from '../../store/activeGroup';
 import { GroupSwitcher } from '../GroupSwitcher';
@@ -8,19 +8,29 @@ import { ManaPips } from '../ManaPips';
 import { Avatar } from '../../Avatar';
 import { AwardShelf } from '../tournament/Awards';
 import { Duel, RivalList } from './Duels';
-import { EloDuel, EloLadder, EloSteps } from './Elo';
+import { EloDuel, EloFormats, EloLadder, EloSteps } from './Elo';
 
 interface Props {
   me: Me;
   onBack(): void;
 }
 
-/** Filter als Query-String: Saison und Zeitraum (TC-71). */
-export function filterQuery(season: string, from: string, to: string): string {
+/** Turnierart im Filter (Phase 7, AP-4): leer = alle; Cube zählt als Draft. */
+export type FormatFilter = '' | TournamentFormat;
+
+export const FORMAT_CHIPS: { id: FormatFilter; label: string }[] = [
+  { id: '', label: 'Alle' },
+  { id: 'draft', label: 'Draft' },
+  { id: 'sealed', label: 'Sealed' },
+];
+
+/** Filter als Query-String: Saison, Zeitraum (TC-71) und Turnierart (TC-211). */
+export function filterQuery(season: string, from: string, to: string, format: FormatFilter = ''): string {
   const q = new URLSearchParams();
   if (season) q.set('season', season);
   if (from) q.set('from', from);
   if (to) q.set('to', to);
+  if (format) q.set('format', format);
   const s = q.toString();
   return s ? `?${s}` : '';
 }
@@ -36,13 +46,19 @@ export function Leaderboard({ me, onBack }: Props) {
   const [season, setSeason] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [format, setFormat] = useState<FormatFilter>('');
   const [board, setBoard] = useState<Board | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<BoardMode>(loadMode);
   const [duelWith, setDuelWith] = useState<string | null>(null);
-  const query = useMemo(() => filterQuery(season, from, to), [season, from, to]);
+  const query = useMemo(() => filterQuery(season, from, to, format), [season, from, to, format]);
+  // Ohne Sealed in der Gruppe gibt es keine Chips, also auch keinen Filter (z. B. nach Gruppenwechsel)
+  const hasSealed = board?.has_sealed ?? false;
+  useEffect(() => {
+    if (board && !board.has_sealed) setFormat('');
+  }, [board]);
   const chooseMode = (m: BoardMode) => {
     setMode(m);
     saveMode(m);
@@ -112,6 +128,21 @@ export function Leaderboard({ me, onBack }: Props) {
             </button>
           ))}
         </div>
+        {hasSealed && (
+          <div className="chips-select" role="group" aria-label="Turnierart">
+            {FORMAT_CHIPS.map((f) => (
+              <button
+                key={f.id || 'all'}
+                type="button"
+                className={format === f.id ? 'chip on' : 'chip'}
+                aria-pressed={format === f.id}
+                onClick={() => setFormat(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="row date-range">
           <label className="field">
             <span className="muted small">Von</span>
@@ -143,8 +174,8 @@ export function Leaderboard({ me, onBack }: Props) {
 
       {board && board.rows.length === 0 && (
         <p className="muted" data-testid="empty">
-          Noch keine abgeschlossenen Turniere
-          {query ? ' in diesem Zeitraum' : ''}.
+          Noch keine abgeschlossenen {format === 'sealed' ? 'Sealed-Turniere' : format === 'draft' ? 'Draft-Turniere' : 'Turniere'}
+          {season || from || to ? ' in diesem Zeitraum' : ''}.
         </p>
       )}
 
@@ -167,11 +198,11 @@ export function Leaderboard({ me, onBack }: Props) {
             {shown === 'elo'
               ? 'Elo zählt über alle Saisons, ohne Gäste und Altdaten · Tippen für die Statistik'
               : shown === 'duels'
-                ? 'Deine Bilanz gegen jeden, über alle Zeit und mit Altdaten · Tippen für das Duell'
+                ? `Deine Bilanz gegen jeden${format === 'sealed' ? ' im Sealed' : format === 'draft' ? ' im Draft' : ''}, über alle Zeit und mit Altdaten · Tippen für das Duell`
                 : `${board.tournaments} ${board.tournaments === 1 ? 'Turnier' : 'Turniere'}. Tippe auf einen Namen für die Statistik.`}
           </p>
           {shown === 'duels' && myPlayer ? (
-            <RivalList groupId={groupId} me={myPlayer} onOpen={setDuelWith} />
+            <RivalList groupId={groupId} me={myPlayer} format={format} onOpen={setDuelWith} />
           ) : shown === 'elo' ? (
             <EloLadder rows={board.rows} myPlayer={myPlayer} selected={selected} onSelect={setSelected} />
           ) : (
@@ -180,7 +211,7 @@ export function Leaderboard({ me, onBack }: Props) {
         </section>
       )}
 
-      {duelWith && myPlayer && <Duel groupId={groupId} me={myPlayer} opponent={duelWith} onClose={() => setDuelWith(null)} />}
+      {duelWith && myPlayer && <Duel groupId={groupId} me={myPlayer} opponent={duelWith} format={format} onClose={() => setDuelWith(null)} />}
 
       {stats && selected && (
         <StatsCard
@@ -188,6 +219,7 @@ export function Leaderboard({ me, onBack }: Props) {
           row={board?.rows.find((r) => r.player_id === selected) ?? null}
           season={seasons.find((x) => x.id === season)?.name ?? null}
           me={board?.rows.find((r) => r.player_id === myPlayer) ?? null}
+          byFormat={hasSealed}
           onClose={() => setSelected(null)}
           onDuel={myPlayer && selected !== myPlayer ? () => setDuelWith(selected) : undefined}
         />
@@ -369,6 +401,7 @@ function StatsCard({
   row,
   season,
   me,
+  byFormat,
   onClose,
   onDuel,
 }: {
@@ -378,6 +411,8 @@ function StatsCard({
   /** Name der gewählten Saison, sonst Gesamt. */
   season: string | null;
   me: LeaderboardRow | null;
+  /** Elo je Turnierart zeigen; nur, wenn die Gruppe ein Sealed hat (AP-4). */
+  byFormat: boolean;
   onClose(): void;
   /** Direktvergleich mit mir öffnen (AP-6); fehlt bei mir selbst. */
   onDuel?(): void;
@@ -406,6 +441,7 @@ function StatsCard({
       {s.elo !== undefined && (
         <section className="stack" aria-label="Elo">
           <EloDuel stats={s} me={me} />
+          {byFormat && <EloFormats list={s.elo_by_format ?? []} />}
           <EloSteps history={s.elo_history ?? []} />
           {onDuel && (
             <button className="btn" onClick={onDuel}>

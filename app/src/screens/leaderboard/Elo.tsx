@@ -1,4 +1,4 @@
-import type { EloPoint, LeaderboardRow, PlayerStats } from '../../api/types';
+import type { EloByFormat, EloPoint, LeaderboardRow, PlayerStats } from '../../api/types';
 import { START, deltaText, direction, eloText, sparkPath, stakes } from '../../domain/elo';
 import { Avatar } from '../../Avatar';
 
@@ -106,5 +106,28 @@ export function EloSteps({ history, limit = 5 }: { history: readonly EloPoint[];
         </li>
       ))}
     </ul>
+  );
+}
+
+const FORMAT_NAME = { draft: 'Draft', sealed: 'Sealed' } as const;
+
+/**
+ * Elo je Turnierart (Phase 7, AP-4): aus denselben Matches, nur nach Art getrennt gerechnet.
+ * Das Gesamt-Elo oben bleibt maßgeblich (S4); Cube zählt als Draft.
+ */
+export function EloFormats({ list }: { list: readonly EloByFormat[] }) {
+  return (
+    <div className="stat-tiles two" role="list" aria-label="Elo je Turnierart" data-testid="elo-by-format">
+      {(['draft', 'sealed'] as const).map((f) => {
+        const e = list.find((x) => x.format === f);
+        const label = `Elo ${FORMAT_NAME[f]} · ${!e ? 'keine Matches' : e.matches === 1 ? '1 Match' : `${e.matches} Matches`}`;
+        return (
+          <div key={f} className="stat-tile" role="listitem" aria-label={`${label}${e ? `: ${eloText(e.elo)}` : ''}`}>
+            <b>{e ? eloText(e.elo) : '–'}</b>
+            <span>{label}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 }

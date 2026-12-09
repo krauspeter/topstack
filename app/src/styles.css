@@ -994,6 +994,7 @@ a.btn.primary { color: var(--gold-ink); }
 .stats-head > div { display: grid; gap: 4px; min-width: 0; }
 .stats-head h3 { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; overflow-wrap: anywhere; }
 .stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stat-tile { display: grid; gap: 6px; padding: 14px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); text-align: left; }
 .profile-head .stat-tile { background: var(--surface); }
 .stat-tile b { font-family: var(--font-display); font-weight: 800; font-size: 2.1rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }

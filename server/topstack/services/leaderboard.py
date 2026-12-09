@@ -31,6 +31,8 @@ class Filter:
     season_id: uuid.UUID | None = None
     since: date | None = None
     until: date | None = None
+    # Turnierart (Phase 7, AP-4): ``draft`` (mit Cube) oder ``sealed``; ``None`` = alle
+    format: str | None = None
 
 
 def _own_points(t: Tournament, group: MatchPointRules) -> MatchPointRules | None:
@@ -68,6 +70,20 @@ async def seasons(db: AsyncSession, gid: uuid.UUID) -> list[Season]:
     )
 
 
+async def has_sealed(db: AsyncSession, gid: uuid.UUID) -> bool:
+    """Hat die Gruppe ein Sealed-Turnier? Dann zeigt die App den Filter nach Turnierart."""
+    found = await db.scalar(
+        select(Tournament.id)
+        .where(
+            Tournament.group_id == gid,
+            Tournament.format == "sealed",
+            Tournament.status != "cancelled",
+        )
+        .limit(1)
+    )
+    return found is not None
+
+
 async def load(db: AsyncSession, gid: uuid.UUID, f: Filter) -> Results:
     stmt = select(Tournament).where(Tournament.group_id == gid, Tournament.status == "finished")
     if f.season_id is not None:
@@ -76,6 +92,9 @@ async def load(db: AsyncSession, gid: uuid.UUID, f: Filter) -> Results:
         stmt = stmt.where(Tournament.held_on >= f.since)
     if f.until is not None:
         stmt = stmt.where(Tournament.held_on <= f.until)
+    if f.format is not None:
+        # Cube ist ``format = 'draft'`` mit ``variant = 'cube'`` und zählt damit als Draft
+        stmt = stmt.where(Tournament.format == f.format)
     tournaments = list(await db.scalars(stmt.order_by(Tournament.held_on)))
     ids = [t.id for t in tournaments]
 

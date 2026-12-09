@@ -222,6 +222,7 @@ test('Rangliste', async ({ page }) => {
   await page.route(`**/api/v1/groups/${GROUP}/leaderboard**`, (route) =>
     json(route, {
       tournaments: 6,
+      has_sealed: true, // Filter nach Turnierart (Phase 7, AP-4)
       rows: [
         row(1, 'p-dana', 'Dana', 38, 41, 6, 2),
         row(2, ME, 'Anna', 35, 39, 6, 2),
@@ -251,6 +252,10 @@ function annaStats() {
     display_name: 'Anna',
     elo: 1512,
     elo_matches: 24,
+    elo_by_format: [
+      { format: 'draft', elo: 1508, matches: 20 },
+      { format: 'sealed', elo: 1504, matches: 4 },
+    ],
     elo_history: [
       { played_on: '2027-11-20', rating: 1512, delta: 8, opponent_id: 'p-ben', opponent: 'Ben' },
       { played_on: '2027-11-20', rating: 1504, delta: -10, opponent_id: 'p-dana', opponent: 'Dana' },

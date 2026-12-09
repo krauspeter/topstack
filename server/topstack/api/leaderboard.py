@@ -3,7 +3,7 @@
 import uuid
 from collections import Counter
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
@@ -26,6 +26,8 @@ router = APIRouter(tags=["Rangliste"])
 # Filter nach Turnierdatum, in der URL als ?from=JJJJ-MM-TT&to=JJJJ-MM-TT
 Since = Annotated[date | None, Query(alias="from")]
 Until = Annotated[date | None, Query(alias="to")]
+# Turnierart (Phase 7, AP-4): ?format=draft|sealed; ohne Angabe oder „all“ alle Turniere
+FormatQ = Annotated[Literal["all", "draft", "sealed"] | None, Query(alias="format")]
 
 
 class SeasonOut(BaseModel):
@@ -55,6 +57,7 @@ class LeaderboardRowOut(BaseModel):
 class LeaderboardOut(BaseModel):
     tournaments: int  # abgeschlossene Turniere im Filter
     rows: list[LeaderboardRowOut]
+    has_sealed: bool = False  # Gruppe hat ein Sealed: App zeigt den Filter nach Turnierart
 
 
 class RecordOut(BaseModel):
@@ -86,6 +89,14 @@ class EloPointOut(BaseModel):
     opponent: str | None
 
 
+class EloFormatOut(BaseModel):
+    """Elo nur aus den Matches einer Turnierart (Phase 7, AP-4); Cube zählt als Draft."""
+
+    format: str  # draft | sealed
+    elo: float
+    matches: int
+
+
 class BestOfThreeOut(BaseModel):
     """„Bester der letzten 3 Drafts“: Plätze in den letzten drei Turnieren der Gruppe."""
 
@@ -99,6 +110,7 @@ class PlayerStatsOut(BaseModel):
     elo: float  # Gruppen-Elo über alle Saisons, unabhängig vom Filter (AP-5)
     elo_matches: int
     elo_global: float | None  # über alle Gruppen, nur mit Konto
+    elo_by_format: list[EloFormatOut] = []  # nur Arten mit Matches, Draft zuerst
     elo_history: list[EloPointOut]  # nach jedem Match
     tournaments: int
     tournament_wins: int
@@ -120,10 +132,19 @@ class PlayerStatsOut(BaseModel):
     best_of_last_3: BestOfThreeOut | None = None  # nur, wenn der Spieler den Titel hält
 
 
-def _filter(season: uuid.UUID | None, since: date | None, until: date | None) -> svc.Filter:
+FORMATS = ("draft", "sealed")
+
+
+def _format(fmt: str | None) -> str | None:
+    return None if fmt in (None, "all") else fmt
+
+
+def _filter(
+    season: uuid.UUID | None, since: date | None, until: date | None, fmt: str | None = None
+) -> svc.Filter:
     if since and until and since > until:
         raise problem(422, "„Von“ liegt nach „bis“.")
-    return svc.Filter(season, since, until)
+    return svc.Filter(season, since, until, _format(fmt))
 
 
 async def _member(db: Db, gid: uuid.UUID, user: CurrentUser) -> None:
@@ -157,14 +178,17 @@ async def get_leaderboard(
     season: uuid.UUID | None = None,
     since: Since = None,
     until: Until = None,
+    fmt: FormatQ = None,
 ) -> LeaderboardOut:
-    """Rangliste: ohne ``season`` gesamt; ``from``/``to`` grenzen nach Turnierdatum ein."""
+    """Rangliste: ohne ``season`` gesamt; ``from``/``to`` grenzen nach Turnierdatum ein,
+    ``format`` nach Turnierart. Die Elo-Spalte bleibt das Gesamt-Elo (S4)."""
     await _member(db, gid, user)
-    res = await svc.load(db, gid, _filter(season, since, until))
+    res = await svc.load(db, gid, _filter(season, since, until, fmt))
     pics = await avatars.for_players(db, res.players)
     elo = await elo_svc.group_elo(db, gid)
     return LeaderboardOut(
         tournaments=len(res.tournaments),
+        has_sealed=await svc.has_sealed(db, gid),
         rows=[
             LeaderboardRowOut(
                 rank=r.rank,
@@ -195,10 +219,11 @@ async def get_player_stats(
     season: uuid.UUID | None = None,
     since: Since = None,
     until: Until = None,
+    fmt: FormatQ = None,
 ) -> PlayerStatsOut:
     """Basis-Statistik eines Spielers mit demselben Filter wie die Rangliste."""
     await _member(db, gid, user)
-    res = await svc.load(db, gid, _filter(season, since, until))
+    res = await svc.load(db, gid, _filter(season, since, until, fmt))
     player = res.players.get(pid) or await db.get(Player, pid)
     if player is None or player.group_id != gid:
         raise problem(404, "Spieler nicht gefunden.")
@@ -210,6 +235,11 @@ async def get_player_stats(
         else None
     )
     names = {k: p.display_name for k, p in res.players.items()}
+    by_format = []
+    for f in FORMATS:
+        st = (await elo_svc.group_elo(db, gid, f)).get(pid)
+        if st is not None and st.matches > 0:
+            by_format.append(EloFormatOut(format=f, elo=round(st.rating, 1), matches=st.matches))
 
     def counts(c: Counter[str]) -> list[CountOut]:
         return [CountOut(key=k, count=n) for k, n in c.most_common()]
@@ -245,6 +275,7 @@ async def get_player_stats(
         elo=round(own.rating, 1),
         elo_matches=own.matches,
         elo_global=round(glob.rating, 1) if glob else None,
+        elo_by_format=by_format,
         elo_history=[
             EloPointOut(
                 played_on=p.played_on,
@@ -338,10 +369,12 @@ class H2HDuelOut(RecordOut):
 
 
 @router.get("/groups/{gid}/head-to-head")
-async def head_to_head_table(gid: uuid.UUID, user: CurrentUser, db: Db) -> H2HTableOut:
+async def head_to_head_table(
+    gid: uuid.UUID, user: CurrentUser, db: Db, fmt: FormatQ = None
+) -> H2HTableOut:
     """Alle Paarungen der Gruppe über alle Zeit, mit Altdaten (markiert)."""
     await _member(db, gid, user)
-    found, players = await h2h_svc.meetings(db, gid)
+    found, players = await h2h_svc.meetings(db, gid, _format(fmt))
     pairs = matrix(found)
     pics = await avatars.for_players(db, players)
     return H2HTableOut(
@@ -370,7 +403,12 @@ async def head_to_head_table(gid: uuid.UUID, user: CurrentUser, db: Db) -> H2HTa
 
 @router.get("/groups/{gid}/head-to-head/{pid}/{oid}")
 async def head_to_head_duel(
-    gid: uuid.UUID, pid: uuid.UUID, oid: uuid.UUID, user: CurrentUser, db: Db
+    gid: uuid.UUID,
+    pid: uuid.UUID,
+    oid: uuid.UUID,
+    user: CurrentUser,
+    db: Db,
+    fmt: FormatQ = None,
 ) -> H2HDuelOut:
     """Direktvergleich zweier Spieler; auch ohne gemeinsame Matches."""
     await _member(db, gid, user)
@@ -385,7 +423,7 @@ async def head_to_head_duel(
         out.avatar = pics.get(x)
     if pid == oid:
         raise problem(422, "Bitte zwei verschiedene Spieler wählen.")
-    found, _ = await h2h_svc.meetings(db, gid)
+    found, _ = await h2h_svc.meetings(db, gid, _format(fmt))
     d = pair(found, pid, oid)
     elo = await elo_svc.group_elo(db, gid)
     return H2HDuelOut(

@@ -17,7 +17,7 @@ from topstack.db.models import Match, Player, Tournament
 from topstack.domain.elo import EloMatch, EloState, ratings
 
 
-async def _matches(db: AsyncSession, gid: uuid.UUID | None):
+async def _matches(db: AsyncSession, gid: uuid.UUID | None, fmt: str | None = None):
     pa, pb = aliased(Player), aliased(Player)
     stmt = (
         select(Match, Tournament.held_on, pa, pb)
@@ -35,12 +35,20 @@ async def _matches(db: AsyncSession, gid: uuid.UUID | None):
     )
     if gid is not None:
         stmt = stmt.where(Tournament.group_id == gid)
+    if fmt is not None:
+        stmt = stmt.where(Tournament.format == fmt)
     return (await db.execute(stmt)).all()
 
 
-async def group_elo(db: AsyncSession, gid: uuid.UUID) -> dict[uuid.UUID, EloState]:
-    """Gruppen-Elo je Spieler der Gruppe."""
-    rows = await _matches(db, gid)
+async def group_elo(
+    db: AsyncSession, gid: uuid.UUID, fmt: str | None = None
+) -> dict[uuid.UUID, EloState]:
+    """Gruppen-Elo je Spieler der Gruppe.
+
+    Mit ``fmt`` nur aus den Matches dieser Turnierart gerechnet (Phase 7, AP-4); das
+    Gesamt-Elo vorne bleibt das ohne ``fmt`` (S4). Cube zählt als Draft.
+    """
+    rows = await _matches(db, gid, fmt)
     return ratings(
         EloMatch(m.player_a_id, m.player_b_id, m.games_a, m.games_b, held) for m, held, _, _ in rows
     )
