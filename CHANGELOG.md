@@ -13,6 +13,13 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Added
+
+- Tournament format in the data model and API: Sealed as a second format next
+  to Draft, Cube as a Draft variant, a deck-building status between sign-up and
+  round 1 with its own state rules, and an optional format for game nights;
+  all existing tournaments stay Draft (#261)
+
 ## [1.3.3] - 2026-12-09
 
 ### Fixed

@@ -14,6 +14,7 @@ import { SeatingView } from './TournamentView';
 
 const PHASE: Partial<Record<Tournament['status'], string>> = {
   setup: 'Anmeldung läuft',
+  building: 'Deckbau läuft',
   seated: 'Plätze ausgelost',
   drafting: 'Draft läuft',
   paused: 'Pause',

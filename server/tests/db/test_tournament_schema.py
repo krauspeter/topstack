@@ -116,3 +116,32 @@ async def test_cancel_vote_only_from_participants(session: AsyncSession):
         async with session.begin_nested():
             session.add(TournamentCancelVote(tournament_id=tournament.id, player_id=outsider.id))
             await session.flush()
+
+
+async def test_sealed_and_building(session: AsyncSession):
+    """Phase 7 (ADR-0025): Turnierart Sealed und Status Deckbau, ohne Variante."""
+    tournament = await make_tournament(session, players=2)
+    assert tournament.variant is None
+    tournament.format = "sealed"
+    tournament.status = "building"
+    await session.flush()
+    await session.refresh(tournament)
+    assert (tournament.format, tournament.status) == ("sealed", "building")
+
+
+async def test_variant_only_cube(session: AsyncSession):
+    tournament = await make_tournament(session, players=2)
+    tournament.variant = "cube"
+    await session.flush()
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            tournament.variant = "chaos"
+            await session.flush()
+
+
+async def test_building_counts_as_open(session: AsyncSession):
+    group = await make_group(session)
+    await make_tournament(session, group=group, status="building")
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await make_tournament(session, group=group)

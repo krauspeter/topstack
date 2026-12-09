@@ -70,9 +70,9 @@ Turnier-Antworten enthalten `actions`: was der angemeldete Nutzer im aktuellen S
 
 | Methode | Pfad | Zweck | UC |
 | --- | --- | --- | --- |
-| POST | `/groups/{gid}/tournaments` | Turnier starten; `set_code` = Name des Drafts oder Set-Kürzel, 2 bis 20 Zeichen. Optional `rules` mit `games_to_win` (1–3), `starting_life`, `match_time_limit_min`, `match_points_win`/`_draw`/`_loss` für dieses Turnier; gespeichert wird nur, was von den Gruppenregeln abweicht (AP-3). Die Antwort jedes Turniers enthält `rules` mit den gültigen Werten und `custom`. Fehlt die Saison für heute, beginnt hier die nächste und übernimmt vorgemerkte Regeln (ADR-0018) | UC-03 |
-| GET | `/tournaments/{tid}` | Turnier mit Teilnehmern, Runden, Matches | – |
-| GET | `/groups/{gid}/tournaments` | Turniere der Gruppe, offenes zuerst, höchstens 20 | – |
+| POST | `/groups/{gid}/tournaments` | Turnier starten; `set_code` = Name des Drafts oder Set-Kürzel, 2 bis 20 Zeichen. Optional `rules` mit `games_to_win` (1–3), `starting_life`, `match_time_limit_min`, `match_points_win`/`_draw`/`_loss` für dieses Turnier; gespeichert wird nur, was von den Gruppenregeln abweicht (AP-3). Die Antwort jedes Turniers enthält `rules` mit den gültigen Werten und `custom`. Fehlt die Saison für heute, beginnt hier die nächste und übernimmt vorgemerkte Regeln (ADR-0018). Optional `format` (`draft` Standard, `sealed`) und `variant` (`cube`, nur bei Draft; dann ist `set_code` der Cube-Name), sonst `422` (Phase 7, ADR-0025) | UC-03 |
+| GET | `/tournaments/{tid}` | Turnier mit Teilnehmern, Runden, Matches. Seit v1.4 mit `format` (`draft`, `sealed`; alte Turniere `draft`), `variant` (`null` oder `cube`) und `settings` (`boosters`, `build_minutes`, `build_started_at`; bei Draft alle `null`, bei Sealed Standard 6 und 45). Status `building` = Deckbau beim Sealed; `actions` enthält dann `start_build` statt `seat` (ADR-0025) | – |
+| GET | `/groups/{gid}/tournaments` | Turniere der Gruppe, offenes zuerst, höchstens 20; mit `format` und `variant` | – |
 | POST | `/tournaments/{tid}/entries` | Mitglieder und vorgemerkte Spieler einladen (`{player_ids}`); vorgemerkte sind sofort zugesagt | UC-04 |
 | PUT | `/tournaments/{tid}/entries/me` | Eigene Einladung zusagen oder absagen (`{accept}`) | UC-04 |
 | DELETE | `/tournaments/{tid}/entries/{pid}` | Teilnehmer vor der Auslosung entfernen | UC-04 |
@@ -83,8 +83,8 @@ Turnier-Antworten enthalten `actions`: was der angemeldete Nutzer im aktuellen S
 | PUT | `/tournaments/{tid}/vote` | Stimme für den „Spieler des Abends“ (`{player_id}`); nur Teilnehmer mit Konto, nicht für sich selbst, änderbar bis 6 Uhr am Morgen nach dem Turnier (AP-9) | Teilnehmer |
 | PUT | `/groups/{gid}/awards` | Abgeschaltete Awards der Gruppe (`{off: [...]}`, Arten wie unten); Antwort ist die Gruppe mit `awards_off`; gilt ab dem nächsten Abschluss (AP-9) | Admin |
 | GET | `/spectate/{token}` | Öffentlich, ohne Anmeldung: Turnierstand wie `GET /tournaments/{tid}`, aber ohne Aktionen, „ich“, nächsten Gegner und Abbruch-Abstimmung, nur Wesen statt Fotos; `404` unbekannt, `410` abgelaufen oder gesperrt | F-15 |
-| POST | `/tournaments/{tid}/seating` | Draftplätze auslosen (erneut = neu auslosen); Antwort enthält `seating.seed` und `seating.draw` für die gleiche Animation auf allen Handys | UC-06 |
-| POST | `/tournaments/{tid}/draft` | Draft beginnen (`seated` → `drafting`) | – |
+| POST | `/tournaments/{tid}/seating` | Draftplätze auslosen (erneut = neu auslosen); bei Sealed `409`; Antwort enthält `seating.seed` und `seating.draw` für die gleiche Animation auf allen Handys | UC-06 |
+| POST | `/tournaments/{tid}/draft` | Draft beginnen (`seated` → `drafting`); bei Sealed `409` | – |
 | PUT | `/tournaments/{tid}/entries/{pid}/colors` | Farben melden, z. B. `"UB"`, farblos `""`; für Gäste und vorgemerkte Spieler auch durch Starter oder Admin | UC-07 |
 | POST | `/tournaments/{tid}/cancel` | Abbrechen: vor Runde 1 Starter oder Admin, danach nur Admin (ADR-0013) | – |
 | DELETE | `/tournaments/{tid}` | Abgebrochenes Turnier löschen (Starter oder Admin) oder abgeschlossenes, fehlerhaftes Turnier (nur Admin); Gäste des Turniers werden mit gelöscht | – |

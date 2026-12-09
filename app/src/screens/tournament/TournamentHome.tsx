@@ -15,6 +15,7 @@ const STATUS: Record<TournamentSummary['status'], string> = {
   setup: 'Anmeldung',
   seated: 'Plätze ausgelost',
   drafting: 'Draft läuft',
+  building: 'Deckbau läuft',
   running: 'läuft',
   paused: 'pausiert',
   finished: 'beendet',

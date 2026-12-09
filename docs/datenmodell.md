@@ -32,7 +32,7 @@ erDiagram
 | Spieler | `player` | Identität **in einer Gruppe**: Mitglied (mit Konto), Gast oder Ehemaliger (Altdaten). Alle Ergebnisse hängen am Spieler. |
 | Gruppe | `play_group` + `group_rules` | Spielgruppe mit eigenen Regeln. Seit v1.1 mehrere (ADR-0018): archivierbar (`archived_at`), 30 Tage im Papierkorb (`deleted_at`), Regeln für die nächste Saison in `pending_rules`, Gruppenbild. |
 | Mitgliedschaft | `membership` | Rolle Admin, Mitglied oder Zuschauer. |
-| Turnier | `tournament` | Draft-Turnier mit Set. Nur eines pro Gruppe gleichzeitig offen (Teilindex). |
+| Turnier | `tournament` | Turnier mit Set und Turnierart (`format`: `draft` oder `sealed`; Cube ist Draft mit `variant = 'cube'` und dem Cube-Namen in `set_code`). Sealed-Einstellungen (`boosters`, `build_minutes`, `build_started_at`) stehen in `settings` (ADR-0025). Nur eines pro Gruppe gleichzeitig offen (Teilindex). |
 | Teilnahme | `tournament_entry` | Einladung, Draftplatz, Farben, Endplatz, Ranglistenpunkte. |
 | Runde | `round` | Feste Runde aus dem Spielplan, optional mit Pause-Spieler. |
 | Match | `match` | Best-of-3 zwischen zwei Spielern, Ergebnis als Spiele A : B : Unentschieden. |
@@ -40,7 +40,7 @@ erDiagram
 | Ereignis | `game_event` | Unveränderliche Änderung: Lebenspunkte, W20, Rückgängig, Spielende. |
 | Terminumfrage | `poll`, `poll_option`, `poll_voter`, `poll_vote` | Seit v1.2 (ADR-0023): Umfrage einer Gruppe mit bis zu 10 Terminen (Beginn, Ende, Ort), Frist und Notiz. Abstimmende sind Konten oder Gäste mit Namen (`poll_voter`), je Termin Ja, Vielleicht oder Nein. |
 | Set-Frage | `poll_set`, `poll_set_vote` | Freie Set-Vorschläge einer Umfrage und eine Stimme je Abstimmendem. |
-| Spieleabend | `game_night` | Festgelegter Termin einer Gruppe mit Ort, Set und Status (geplant, abgesagt). Zu- und Absagen sind die Stimmen auf dem gewählten Termin der Umfrage. Turniere hängen am Abend (`tournament.game_night_id`); ohne Umfrage legt das Turnier ihn selbst an. |
+| Spieleabend | `game_night` | Festgelegter Termin einer Gruppe mit Ort, Set, optionaler Turnierart (`format`, leer = Draft) und Status (geplant, abgesagt). Zu- und Absagen sind die Stimmen auf dem gewählten Termin der Umfrage. Turniere hängen am Abend (`tournament.game_night_id`); ohne Umfrage legt das Turnier ihn selbst an. |
 | Ausgaben | `expense`, `expense_share`, `expense_person`, `settlement` | Posten eines Spieleabends in Cent mit Aufteilung je Person; eine Person ist ein Spieler der Gruppe oder ein Gast mit Namen. Abgehakte Überweisungen (`settlement`) zählen als Zahlung. |
 
 ## Änderungen gegenüber dem Entwurf aus Phase 0
@@ -49,6 +49,7 @@ erDiagram
 - `Deck` entfernt, stattdessen `colors` (WUBRG) – Archetypen und Decklisten sind bewusst nicht vorgesehen.
 - Ereignisart `Gift` und `Commander-Schaden` entfernt (keine Zähler in v1.0). Commander kommt in v2.0 als neue Ereignisart dazu.
 - Neu: Gruppe, Mitgliedschaft mit Rolle, Gruppenregeln, Spieleridentität pro Gruppe, Runde, Korrekturprotokoll, Einladung, Passkeys/Sitzungen, Push, Elo, Award, Terminumfrage.
+- Phase 7, AP-1 (09.12.2026): Enum `tournament_format` + `sealed`, `tournament_status` + `building` (Deckbau, zwischen `setup` und Runde 1), Spalten `tournament.variant` (leer oder `cube`) und `game_night.format` (Migration 0018, ADR-0025). Alle bestehenden Turniere bleiben Draft.
 - Phase 5, AP-15 (28.11.2026): `app_user.avatar_url` ersetzt durch `avatar` (Schlüssel eines Wesens oder `image`), `avatar_image` (bytea, höchstens 300 kB), `avatar_image_type`, `avatar_updated_at`; `player.avatar` für Spieler ohne Konto (Migration 0008).
 - Phase 5, AP-9 (29.11.2026): neue Tabelle `award_vote` (Stimme je Teilnehmer und Turnier für den „Spieler des Abends“, Migration 0012).
 - Phase 5, AP-9 (29.11.2026): `group_rules.awards_off` (abgeschaltete Awards), Index `award_tournament_id_idx`; `award` wird beim Turnierabschluss gefüllt (Migration 0011).
