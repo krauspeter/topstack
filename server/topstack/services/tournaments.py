@@ -38,6 +38,8 @@ from topstack.domain.groups import (
 )
 from topstack.domain.seating import draw_seats
 from topstack.domain.tournament import (
+    BOOSTERS_DEFAULT,
+    BUILD_MINUTES_DEFAULT,
     Action,
     Actor,
     Forbidden,
@@ -266,6 +268,8 @@ async def start(
     held_on: date | None = None,
     format: Format = Format.DRAFT,
     variant: Variant | None = None,
+    boosters: int | None = None,
+    build_minutes: int | None = None,
 ) -> Tournament:
     """UC-03: jedes Mitglied darf starten; nur ein offenes Turnier pro Gruppe.
 
@@ -273,7 +277,8 @@ async def start(
     Fehlt die Saison für den Tag, beginnt hier die nächste (ADR-0018). ``rules``: Matchformat,
     Zeitlimit, Startleben und Punkte für dieses Turnier (AP-3); gespeichert wird nur, was von
     den Gruppenregeln abweicht. ``format``/``variant``: Turnierart, ohne Angabe Draft;
-    Cube nur als Variante des Drafts (ADR-0025).
+    Cube nur als Variante des Drafts (ADR-0025). ``boosters``/``build_minutes``: nur beim
+    Sealed, gespeichert in ``settings`` mit Standardwerten 6 und 45 (AP-2).
     """
     a = await group_access(db, group_id, user, Permission.PLAY, write=True)
     player = a.player
@@ -287,8 +292,12 @@ async def start(
     if rules:
         group_rules = group_svc.rules_dict(await group_repo.get_rules(db, group_id))
         overrides = tournament_overrides(group_rules, rules)
+    t_settings: dict[str, Any] = {"rules": overrides} if overrides else {}
+    if format is Format.SEALED:
+        t_settings["boosters"] = boosters or BOOSTERS_DEFAULT
+        t_settings["build_minutes"] = build_minutes or BUILD_MINUTES_DEFAULT
     tournament = Tournament(
-        settings={"rules": overrides} if overrides else {},
+        settings=t_settings,
         group_id=group_id,
         season_id=season.id if season else None,
         set_code=set_code,
@@ -458,6 +467,26 @@ async def seat(db: AsyncSession, ctx: Context) -> None:
 async def start_draft(db: AsyncSession, ctx: Context) -> None:
     check(Action.START_DRAFT, ctx.status, ctx.actor, ctx.format)
     ctx.tournament.status = Status.DRAFTING
+    await db.flush()
+
+
+async def start_build(db: AsyncSession, ctx: Context) -> None:
+    """Sealed: Deckbau starten (ADR-0025). Schließt die Anmeldung und startet den Timer.
+
+    Nur der Starter, nur aus der Anmeldung. Offene Einladungen gelten als abgesagt, wie beim
+    Auslosen. Der Startzeitpunkt steht in ``settings.build_started_at``; daraus rechnen alle
+    Handys denselben Countdown, und die Erinnerungsschleife schickt bei 0 den Push.
+    """
+    check(Action.START_BUILD, ctx.status, ctx.actor, ctx.format)
+    t = ctx.tournament
+    rows = await entries_with_players(db, t.id)
+    if sum(1 for e, _ in rows if e.status == "accepted") < 2:
+        raise Conflict("Zum Deckbau braucht es mindestens 2 Zusagen.")
+    for entry, _ in rows:
+        if entry.status == "invited":
+            entry.status = "declined"  # Anmeldung ist zu
+    t.settings = {**(t.settings or {}), "build_started_at": now().isoformat()}
+    t.status = Status.BUILDING
     await db.flush()
 
 

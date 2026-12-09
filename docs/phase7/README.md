@@ -96,12 +96,12 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 ### AP-2 · Sealed: Server (ca. 6 h) · Branch `feat/p7-sealed-server`
 
-- [ ] Sealed anlegen mit Set und Booster-Zahl; jedes Mitglied darf (S9)
-- [ ] „Deckbau starten“ (`START_BUILD`): setzt `build_started_at`, Live-Nachricht an `tournament:<id>`
-- [ ] Push bei Ablauf des Deckbau-Timers an alle Teilnehmer, einmalig (Zeitstempel in `settings`), in der Erinnerungsschleife; Ruhe im Match gilt
-- [ ] Runde 1 aus `building` mit Farbwarnung wie beim Draft; Paarung jeder gegen jeden unverändert
-- [ ] Cube: Draft mit `variant = cube`, Cube-Name im Feld Set
-- [ ] API-Tests je Rolle: Mitglied startet Sealed, Zuschauer nicht; Draftplätze bei Sealed 409
+- [x] Sealed anlegen mit Set und Booster-Zahl; jedes Mitglied darf (S9)
+- [x] „Deckbau starten“ (`START_BUILD`): setzt `build_started_at`, Live-Nachricht an `tournament:<id>`
+- [x] Push bei Ablauf des Deckbau-Timers an alle Teilnehmer, einmalig (Zeitstempel in `settings`), in der Erinnerungsschleife; Ruhe im Match gilt
+- [x] Runde 1 aus `building` mit Farbwarnung wie beim Draft; Paarung jeder gegen jeden unverändert
+- [x] Cube: Draft mit `variant = cube`, Cube-Name im Feld Set
+- [x] API-Tests je Rolle: Mitglied startet Sealed, Zuschauer nicht; Draftplätze bei Sealed 409
 
 **Fertig, wenn:** Ein Sealed-Turnier läuft per API von der Anmeldung bis zum Ende, und der Push kommt einmal.
 
@@ -190,6 +190,12 @@ Befragung vom 09.12.2026:
 | S8 | Datenmodell | `tournament.format` + `sealed`, `tournament.variant` für Cube, Einstellungen in `settings` (ADR-0025) |
 | S9 | Wer darf Sealed starten | Jedes Mitglied, wie beim Draft (Festlegung vom 22.11.2026) |
 | S10 | Zeitpunkt | Jetzt bauen statt im Mai 2027 |
+
+Festlegungen bei der Umsetzung von AP-2 (09.12.2026), Peter kann sie jederzeit ändern:
+
+- Deckbau-Timer 5 bis 120 Minuten; Booster und Timer gibt es nur beim Sealed (sonst 422).
+- „Deckbau starten“ darf nur der Starter, wie „Draftplätze auslosen“ und „Draft starten“; es braucht mindestens 2 Zusagen und schließt die Anmeldung.
+- Der Push bei Ablauf ist ein eigenes Ereignis `build_over` („Deckbau-Zeit beim Sealed ist um“), im Profil abschaltbar. Wird Runde 1 vorher gestartet, kommt kein Push.
 
 ---
 

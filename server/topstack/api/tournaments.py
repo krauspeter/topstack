@@ -376,6 +376,8 @@ async def start_tournament(
             rules=body.rules,
             format=Format(body.format),
             variant=Variant(body.variant) if body.variant else None,
+            boosters=body.boosters,
+            build_minutes=body.build_minutes,
         )
         await nights.attach(db, t, user)  # Spieleabend von heute oder ein eigener (T5)
         return await reload(db, t.id, user)
@@ -538,6 +540,16 @@ async def start_draft(tid: uuid.UUID, user: CurrentUser, db: Db) -> TournamentOu
         return await reload(db, tid, user)
 
 
+@router.post("/tournaments/{tid}/build")
+async def start_build(tid: uuid.UUID, user: CurrentUser, db: Db) -> TournamentOut:
+    """Sealed: Deckbau starten (nur der Starter); alle sehen danach denselben Countdown."""
+    async with errors():
+        await svc.start_build(db, await svc.load(db, tid, user, lock=True))
+        await db.commit()
+        await live.tournament_changed(tid, "build_started")
+        return await tournament_out(db, await svc.load(db, tid, user))
+
+
 @router.put("/tournaments/{tid}/entries/{pid}/colors")
 async def report_colors(
     tid: uuid.UUID, pid: uuid.UUID, body: ColorsBody, user: CurrentUser, db: Db
@@ -578,7 +590,7 @@ async def start_round(
     """
     async with errors():
         ctx = await svc.load(db, tid, user, lock=True)
-        if ctx.status is Status.DRAFTING:
+        if ctx.status in (Status.DRAFTING, Status.BUILDING):  # Runde 1 nach Draft oder Deckbau
             await rounds.start_round_one(db, ctx, confirm=body.confirm)
         else:
             await rounds.next_round(db, ctx, confirm=body.confirm)

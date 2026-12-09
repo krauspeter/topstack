@@ -210,6 +210,23 @@ def valid_boosters(boosters: int) -> bool:
     return BOOSTERS_MIN <= boosters <= BOOSTERS_MAX
 
 
+BUILD_MINUTES_MIN = 5
+BUILD_MINUTES_MAX = 120
+
+
+def valid_build_minutes(minutes: int) -> bool:
+    """Deckbau-Timer beim Sealed: 5 bis 120 Minuten (AP-2)."""
+    return BUILD_MINUTES_MIN <= minutes <= BUILD_MINUTES_MAX
+
+
+def build_over(settings: dict[str, Any] | None, now: datetime) -> bool:
+    """Ist der Deckbau-Timer abgelaufen und noch kein Push dazu verschickt (AP-2)?"""
+    if (settings or {}).get("build_end_notified_at"):
+        return False
+    left = build_remaining(settings, now)
+    return left is not None and left <= timedelta(0)
+
+
 def build_minutes(settings: dict[str, Any] | None) -> int:
     """Dauer des Deckbaus in Minuten; ohne Angabe 45."""
     return int((settings or {}).get("build_minutes") or BUILD_MINUTES_DEFAULT)
