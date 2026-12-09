@@ -7,6 +7,10 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.3.3': [
+    'Siegerehrung: Lange Namen und Buchstaben wie g oder y stoßen nicht mehr an „gewinnt das Turnier“.',
+    'Startseite und Termine: Lange Namen und die Kreise mit den Initialen sind wieder gut lesbar.',
+  ],
   '1.3.2': [
     'Neue Startseite: Gruß mit deinem Namen und deine Saison auf einen Blick, mit Platz, Punkten und Elo-Verlauf.',
     'Ist kein Spieleabend geplant, siehst du den letzten Sieger und startest mit einem Tipp eine Umfrage.',
