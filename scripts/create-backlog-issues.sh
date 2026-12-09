@@ -12,9 +12,11 @@ cd "$(dirname "$0")"
 repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
 echo "Repo: $repo"
 
-# Fälligkeit nach dem Zeitplan in docs/roadmap.md (Stand 27.11.2026)
+# Fälligkeit nach dem Zeitplan in docs/roadmap.md (Stand 09.12.2026: v1.3 Design eingeschoben und
+# veröffentlicht, v1.4 Sealed vorgezogen, Constructed auf v1.5)
 declare -A due=(
-  ["v1.1"]="2027-02-15" ["v1.2"]="2027-05-15" ["v1.3"]="2027-06-15" ["v1.4"]="2027-07-31"
+  ["v1.1"]="2027-02-15" ["v1.2"]="2026-12-03" ["v1.3"]="2026-12-04" ["v1.4"]="2027-01-31"
+  ["v1.5"]="2027-07-31"
   ["v2.0"]="2027-10-31" ["v2.1"]="2028-01-31" ["v3.0"]="2028-05-31" ["v3.1"]="2028-08-31"
   ["v4.0"]="2028-11-30" ["Backlog"]=""
 )

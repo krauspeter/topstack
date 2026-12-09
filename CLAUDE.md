@@ -138,4 +138,4 @@ Jede Phase hatte bisher denselben Ablauf; halte ihn ein:
 4. Die Arbeitspakete einzeln umsetzen, je ein oder mehrere PRs, und nach jedem PR den Plan abhaken.
 5. Am Ende Gate abnehmen, Release machen, Roadmap und Plan auf „abgeschlossen“ setzen.
 
-Noch offen aus früheren Phasen: das Backlog-Skript (`scripts/backlog.tsv`, `scripts/create-backlog-issues.sh`) muss vor dem Ausführen an den Versionsplan vom 22.11.2026 angepasst werden; und die Punkte unter „Nach Phase 4“ im [Phase-4-Plan](docs/phase4/README.md) (Draftabend 27.12.2026, Push im echten Turnier, iPhone-Test).
+Noch offen aus früheren Phasen: die Punkte unter „Nach Phase 4“ im [Phase-4-Plan](docs/phase4/README.md) (Draftabend 27.12.2026, Push im echten Turnier, iPhone-Test).

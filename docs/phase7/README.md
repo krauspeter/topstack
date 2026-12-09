@@ -81,7 +81,7 @@ Nach AP-1 laufen AP-2, AP-4 und AP-5 unabhängig voneinander.
 
 - [x] Fragen geklärt (09.12.2026), Entscheidungen S1 bis S10
 - [x] Plan und ADR-0025
-- [ ] Backlog-Issues für Phase 7 (nach Anpassung von `scripts/backlog.tsv`)
+- [x] Backlog-Issues für Phase 7: `scripts/backlog.tsv` an den Versionsplan angepasst (v1.3 Design, v1.4 Sealed, v1.5 Constructed), Issues P7 AP-0 bis AP-7 im Meilenstein v1.4 (#267)
 
 ### AP-1 · Datenmodell und Zustände (ca. 6 h) · Branch `feat/p7-format`
 
