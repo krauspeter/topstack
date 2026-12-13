@@ -68,14 +68,7 @@ Ausfüllen:
 
 Ab AP-3 und AP-8 kommen weitere Werte dazu: der API-Schlüssel von Resend für die Magic-Link-Mails (Entscheidung E2) und die VAPID-Schlüssel für Push (siehe „Push einrichten“ unter Abschnitt 5).
 
-Passwortdatei für den MQTT-Broker anlegen (wird erst in Phase 6 genutzt, muss aber existieren):
-
-```bash
-docker run --rm -v "$PWD":/work eclipse-mosquitto:2 \
-  mosquitto_passwd -c -b /work/mosquitto.passwd topstack "$(openssl rand -hex 24)"
-sudo chown 1883:1883 mosquitto.passwd   # Mosquitto läuft im Container als Benutzer 1883
-sudo chmod 600 mosquitto.passwd
-```
+Einen MQTT-Broker bringt TopStack nicht mehr mit. Er gehört seit [ADR-0026](../adr/0026-gemeinsamer-mqtt-broker.md) zum Plattform-Stack im Repo [`heimserver`](https://github.com/krauspeter/heimserver); TopStack braucht ihn erst für das Steuergerät (v3.0).
 
 ## 4. Cloudflare Tunnel
 
@@ -152,7 +145,7 @@ Seit Phase 4 (AP-3, [ADR-0016](../adr/0016-betrieb-backup-monitoring-deployment.
 
 Nach einem Merge steht das Update also nach etwa 10 bis 15 Minuten auf dem Startbildschirm: ein paar Minuten CI, dann höchstens 5 Minuten bis zum nächsten Lauf.
 
-Automatisch kommen nur die eigenen Images (`topstack-api`, `topstack-web`, `topstack-backup`). Fremde Images wie PostgreSQL, Mosquitto, cloudflared und Uptime Kuma ab und zu von Hand aktualisieren, am besten mit gesetzter Deploy-Sperre: `docker compose --env-file .env --profile ops pull && docker compose --env-file .env up -d`.
+Automatisch kommen nur die eigenen Images (`topstack-api`, `topstack-web`, `topstack-backup`). Fremde Images wie PostgreSQL, cloudflared und Uptime Kuma ab und zu von Hand aktualisieren, am besten mit gesetzter Deploy-Sperre: `docker compose --env-file .env --profile ops pull && docker compose --env-file .env up -d`.
 
 ### Einrichten (einmalig, auf dem Heimserver)
 
@@ -213,12 +206,10 @@ Danach den Fehler im Repo beheben und die Sperre wieder aufheben.
 | Cloudflare zeigt Fehler 1033, obwohl `cloudflared` „Registered tunnel connection“ meldet | DNS-CNAME zeigt auf einen alten Tunnel (so am 19.11.2026) | **DNS → Records**: CNAME `topstack.win` auf `<ID von topstack>.cfargotunnel.com` ändern; Route `topstack.win` im alten Tunnel löschen |
 | Cloudflare zeigt Fehler 1033, Logs ohne „Registered“ | Tunnel nicht verbunden | `docker compose logs cloudflared`; bei QUIC-Problemen `--protocol http2` vor `run` im `command` ergänzen; bei „Unauthorized“ Token neu eintragen |
 | Cloudflare zeigt Fehler 502 | Route zeigt auf falschen Dienst | Service URL der Route muss `http://caddy:80` sein |
-| `mqtt` steht auf `Restarting (13)` | Mosquitto (Benutzer 1883) darf `mosquitto.passwd` nicht lesen | `sudo chown 1883:1883 mosquitto.passwd`, dann `docker compose restart mqtt` |
 | `pull` meldet „denied“ für `topstack-web` oder `topstack-api` | Das Paket auf GitHub ist privat | GitHub → Profil → **Packages** → Paket → **Package settings** → **Change visibility** → **Public** |
 | App zeigt nach einem Update noch die alte Version | Service Worker hat die alte App zwischengespeichert | App schließen und neu öffnen; die neue Version lädt beim zweiten Start |
 | `api` startet neu und neu, Log zeigt `alembic` | Migration schlägt fehl | `docker compose logs api`; die API startet bewusst erst nach erfolgreicher Migration |
 | `api` startet neu und neu | Datenbank nicht erreichbar oder Migration schlägt fehl | `docker compose logs api` |
-| `mosquitto.passwd` ist ein Ordner | Datei fehlte beim ersten Start, Docker hat einen Ordner angelegt | Ordner löschen, Schritt 3 wiederholen |
 
 ## Vor dem Spieleabend: Datenbank sichern
 
@@ -389,17 +380,16 @@ Solange diese Verbindung offen ist, im Browser `http://localhost:3001` öffnen. 
 ### 4. Uptime Kuma einrichten (im Browser über den Tunnel)
 
 1. **Einstellungen** → **Benachrichtigungen** → **Benachrichtigung einrichten**: Typ **ntfy**, Server `https://ntfy.sh`, Thema wie oben, **Standardmäßig aktiviert** und **Auf alle bestehenden Monitore anwenden** anhaken, **Test** drücken.
-2. Vier Monitore anlegen (**Neuen Monitor hinzufügen**):
+2. Drei Monitore anlegen (**Neuen Monitor hinzufügen**):
 
    | Anzeigename | Typ | Ziel | Intervall | Besonderheit |
    | --- | --- | --- | --- | --- |
    | `App` | HTTP(s) | `https://topstack.win` | 60 s | „Zertifikatsablauf-Benachrichtigung“ anhaken |
    | `API und Datenbank` | HTTP(s) – Schlüsselwort | `https://topstack.win/api/v1/health`, Schlüsselwort `"status":"ok"` | 60 s | antwortet 503, wenn die Datenbank fehlt |
-   | `MQTT` | TCP-Port | Host `mqtt`, Port `1883` | 60 s | nur im Docker-Netz |
    | `Wächter healthchecks.io` | HTTP(s) | Ping-URL von `TopStack Heimserver` | 300 s | meldet „ich lebe“ nach außen |
 
    Bei allen: **Wiederholungen** 2, damit ein kurzer Aussetzer keinen Alarm auslöst.
-3. Nach ein paar Minuten sind alle vier grün, und der Check `TopStack Heimserver` bei healthchecks.io steht auf „up“.
+3. Nach ein paar Minuten sind alle drei grün, und der Check `TopStack Heimserver` bei healthchecks.io steht auf „up“.
 
 ### 5. Probealarme (TC-100 bis TC-103)
 
@@ -603,17 +593,16 @@ Für den Fall, dass der Mini-PC weg ist, und als Probe für Gate G4 (TC-94). Geb
    cat > /c/topstack-probe/backups/key.txt
    ```
    Einfügen, Enter, Strg+D. Prüfen: `grep -c AGE-SECRET-KEY /c/topstack-probe/backups/key.txt` ergibt `1`. Entscheidend ist die Zeile `AGE-SECRET-KEY-1…`; die beiden Kommentarzeilen mit `#` sind optional. Die R2-Zugangsdaten werden für die Probe nicht gebraucht.
-6. Minimale `.env` (ohne Tunnel, ohne echte Geheimnisse) und Passwortdatei für MQTT, das die API beim Start braucht:
+6. Minimale `.env` (ohne Tunnel, ohne echte Geheimnisse):
    ```bash
    printf 'POSTGRES_PASSWORD=probe\nTOPSTACK_PUBLIC_ORIGIN=http://localhost\nCF_TUNNEL_TOKEN=unbenutzt\nBACKUP_DIR=C:/topstack-probe/backups\nBACKUP_OFFSITE=off\n' > .env
-   docker run --rm -v "$(pwd -W)":/work eclipse-mosquitto:2 mosquitto_passwd -c -b /work/mosquitto.passwd topstack probe
    ```
 
 **Wiederherstellen**
 
 7. Stack ohne Tunnel starten, dann die API anhalten:
    ```bash
-   docker compose --env-file .env up -d --wait caddy api db mqtt
+   docker compose --env-file .env up -d --wait caddy api db
    docker compose --env-file .env stop api
    ```
 8. Entschlüsseln und einspielen:

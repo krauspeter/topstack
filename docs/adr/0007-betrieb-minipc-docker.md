@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 2026-11-15
+- Geändert durch: [ADR-0026](0026-gemeinsamer-mqtt-broker.md) (Broker `mqtt` gehört nicht mehr zu diesem Stack)
 
 ## Kontext
 Selbst gehostet, rund um die Uhr, wenig Strom. Keine offenen Ports am Router.

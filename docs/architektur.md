@@ -46,7 +46,7 @@ flowchart LR
 | App | `app/` | React 18, TypeScript, Vite, vite-plugin-pwa, IndexedDB (Dexie) | Life-Tracker, Turnierablauf, Live-Ansicht, Rangliste |
 | Backend | `server/` | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic | REST-API, WebSocket, Domänenlogik, Push |
 | Datenbank | `infra/` | PostgreSQL 16 | Alle dauerhaften Daten |
-| Broker | `infra/` | Mosquitto 2 | Ereignisse vom Steuergerät, Live-Daten an das Steuergerät |
+| Broker | Repo [`heimserver`](https://github.com/krauspeter/heimserver) ([ADR-0026](adr/0026-gemeinsamer-mqtt-broker.md)) | Mosquitto 2 | Ereignisse vom Steuergerät, Live-Daten an das Steuergerät |
 | Proxy | `infra/` | Caddy 2 | TLS, statische App-Dateien, `/api` und `/ws` an das Backend |
 | Firmware | `firmware/` | PlatformIO, ESP32 (Arduino-Framework), Unity-Tests | Steuergerät ab Phase 6 |
 | Doku | `docs/` | Markdown, Mermaid | Architektur, ADRs, Schnittstellen, Datenmodell |

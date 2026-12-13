@@ -13,6 +13,12 @@ section into a release; a short German "Was ist neu" for the app lives in
 
 ## [Unreleased]
 
+### Changed
+
+- The MQTT broker is no longer part of the TopStack stack; the home server's
+  platform stack (repo `heimserver`) runs one broker for all projects.
+  TopStack did not use it yet, so nothing changes in the app (#277)
+
 ## [1.4.0] - 2026-12-09
 
 ### Added

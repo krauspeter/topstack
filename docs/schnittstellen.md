@@ -237,7 +237,7 @@ Die Nachrichten sind Hinweise: Die App lädt danach `GET /tournaments/{tid}` (Ru
 
 ## 3. MQTT (Steuergerät, ab Phase 6)
 
-Broker Mosquitto, nur im Heimnetz erreichbar, Anmeldung pro Gerät mit Benutzer und Passwort, später TLS. Nutzlast JSON, UTF-8.
+Broker Mosquitto aus dem Plattform-Stack im Repo `heimserver` ([ADR-0026](adr/0026-gemeinsamer-mqtt-broker.md)), nur im Heimnetz erreichbar, Anmeldung pro Gerät mit Benutzer und Passwort, später TLS. Nutzlast JSON, UTF-8.
 
 | Topic | Richtung | QoS | Retain | Inhalt |
 | --- | --- | --- | --- | --- |

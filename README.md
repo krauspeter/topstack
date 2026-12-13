@@ -148,7 +148,7 @@ Anleitungen: [Roadmap](docs/roadmap.md) · [Heimserver einrichten](docs/phase3/h
 | [`app/`](app) | PWA: React, TypeScript, Vite, offline-fähig |
 | [`server/`](server) | Backend: FastAPI, PostgreSQL; Domänenlogik in `topstack/domain/` |
 | [`firmware/`](firmware) | Steuergerät: ESP32, PlatformIO, Unity-Tests |
-| [`infra/`](infra) | Docker Compose, Caddy, Mosquitto, Skripte für Backup, Deployment und Staging |
+| [`infra/`](infra) | Docker Compose, Caddy, Skripte für Backup, Deployment und Staging |
 | [`docs/`](docs) | Architektur, Datenmodell, Schnittstellen, ADRs, Pläne der Phasen |
 | [`scripts/`](scripts) | Release, Staging umschalten, Push mit CI-Anzeige |
 

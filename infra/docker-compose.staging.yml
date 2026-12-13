@@ -5,7 +5,8 @@
 # Start von Hand: docker compose -f docker-compose.staging.yml --env-file .env up -d
 #
 # Kein eigener Tunnel und kein MQTT: Den Tunnel stellt die Produktion (Netz topstack-edge), MQTT
-# braucht die API noch nicht; das Steuergerät bekommt in v3.0 einen eigenen Bereich.
+# braucht die API noch nicht (Broker: Repo heimserver, ADR-0026); das Steuergerät bekommt in v3.0
+# einen eigenen Bereich.
 name: topstack-beta
 
 services:
