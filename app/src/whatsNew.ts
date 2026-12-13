@@ -7,6 +7,10 @@
  * eigenen gibt.
  */
 export const WHATS_NEW: Record<string, string[]> = {
+  '1.4.1': [
+    'Diese Version räumt nur im Hintergrund auf dem Server auf.',
+    'In der App bleibt alles, wie du es kennst.',
+  ],
   '1.4.0': [
     'Neu: Sealed-Turniere. Beim Turnierstart wählst du Draft, Cube oder Sealed; bei Sealed legst du die Booster fest und startest den Deckbau mit Countdown.',
     'Cube-Drafts laufen wie ein Draft, nur mit dem Namen des Cubes statt des Sets.',
