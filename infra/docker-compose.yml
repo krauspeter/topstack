@@ -1,4 +1,5 @@
 # TopStack auf dem Heimserver (ADR-0007). Start: docker compose --env-file .env up -d
+# Kein MQTT-Broker: Den stellt der Plattform-Stack im Repo heimserver (ADR-0026).
 name: topstack
 
 services:
@@ -20,7 +21,6 @@ services:
     environment:
       TOPSTACK_ENVIRONMENT: ${TOPSTACK_ENVIRONMENT:-prod}
       TOPSTACK_DATABASE_URL: postgresql+asyncpg://topstack:${POSTGRES_PASSWORD}@db:5432/topstack
-      TOPSTACK_MQTT_HOST: mqtt
       TOPSTACK_PUBLIC_ORIGIN: ${TOPSTACK_PUBLIC_ORIGIN}
       TOPSTACK_RESEND_API_KEY: ${RESEND_API_KEY:-}
       # Feedback aus der App als GitHub-Issue (AP-5); leer = Feedback bleibt in der Datenbank
@@ -30,7 +30,6 @@ services:
       TOPSTACK_VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     depends_on:
       db: { condition: service_healthy }
-      mqtt: { condition: service_started }
 
   db:
     image: postgres:16
@@ -44,15 +43,6 @@ services:
       test: ["CMD-SHELL", "pg_isready -U topstack"]
       interval: 10s
       retries: 5
-
-  mqtt:
-    image: eclipse-mosquitto:2
-    restart: unless-stopped
-    ports: ["1883:1883"]      # nur im Heimnetz, nicht über den Tunnel
-    volumes:
-      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ./mosquitto.passwd:/mosquitto/config/passwd:ro
-      - mqtt-data:/mosquitto/data
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -113,4 +103,3 @@ volumes:
   uptime-kuma-data:
   caddy-data:
   db-data:
-  mqtt-data:

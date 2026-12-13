@@ -181,11 +181,8 @@ jobs:
       - name: Geheimnisse für den Test
         run: |
           printf 'POSTGRES_PASSWORD=ci\nTOPSTACK_PUBLIC_ORIGIN=http://localhost\nCF_TUNNEL_TOKEN=unused\n' > .env
-          docker run --rm -v "$PWD":/work eclipse-mosquitto:2 \
-            mosquitto_passwd -c -b /work/mosquitto.passwd topstack ci
-          sudo chown 1883:1883 mosquitto.passwd
       - name: Stack bauen und starten
-        run: docker compose --env-file .env up -d --build --wait --wait-timeout 180 caddy api db mqtt
+        run: docker compose --env-file .env up -d --build --wait --wait-timeout 180 caddy api db
       - name: API antwortet über Caddy
         run: curl -fsS http://localhost/api/v1/health | grep -q '"status":"ok"'
       - name: App wird ausgeliefert, auch für Unterseiten

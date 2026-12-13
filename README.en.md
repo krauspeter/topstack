@@ -148,7 +148,7 @@ Guides (in German): [roadmap](docs/roadmap.md) · [set up the home server](docs/
 | [`app/`](app) | PWA: React, TypeScript, Vite, works offline |
 | [`server/`](server) | Backend: FastAPI, PostgreSQL; domain logic in `topstack/domain/` |
 | [`firmware/`](firmware) | Controller: ESP32, PlatformIO, Unity tests |
-| [`infra/`](infra) | Docker Compose, Caddy, Mosquitto, scripts for backup, deployment and staging |
+| [`infra/`](infra) | Docker Compose, Caddy, scripts for backup, deployment and staging |
 | [`docs/`](docs) | Architecture, data model, interfaces, ADRs, phase plans |
 | [`scripts/`](scripts) | Release, switching staging, push with live CI output |
 
