@@ -2,7 +2,7 @@
 # rclone aus dem offiziellen Image, fest auf eine Version: Debians rclone 1.60 fragt nach dem
 # Upload mit ?versionId nach, das R2 nicht kennt (501 Not Implemented). Dependabot hält die
 # Version aktuell (.github/dependabot.yml).
-FROM rclone/rclone:1.76.0 AS rclone
+FROM rclone/rclone:1.76.1 AS rclone
 
 # Gleiche PostgreSQL-Version wie die Datenbank, damit pg_dump und pg_restore passen.
 FROM postgres:16
